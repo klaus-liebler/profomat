@@ -1,11 +1,13 @@
 @*
-    Stände der Maßnahmen aus den Listen der Fakultät: SQM-Excel (FA-704) und Investitionen per KI-Chat (FA-703).
+    Stände der Maßnahmen aus den Listen der Fakultät: SQM-Excel (FA-704), Investitionen per KI-Chat (FA-703) und die Beschlussliste der
+    Investitionsanträge per KI-Chat (FA-719) oder direkt über die Claude-API mit dem eigenen Schlüssel (FA-720).
 *@
 @using ProfOMat.Application.Finanzen
 @inject Vorgang Vorgang
 @inject NotificationService Hinweise
 @inject IJSRuntime JS
 @inject NavigationManager Navigation
+@inject Microsoft.Extensions.Options.IOptions<KiOptionen> KiEinstellungen
 @implements IAsyncDisposable
 
 <section class="pm-card">
@@ -31,40 +33,76 @@
     }
 </section>
 
-<section class="pm-card">
-    <h2>Investitionsanträge (Beschlussliste) per KI-Chat</h2>
+<section class="pm-card" id="beschlussliste">
+    <h2>Investitionsanträge (Beschlussliste)</h2>
     <p class="pm-small pm-muted">Grunddaten der Investitionsmaßnahmen aus der „Liste der Investitionsanträge“ des Fakultätsrats: Antragsnummer, Innenauftrag, Antragsteller,
-        Verwendungszweck, Sachkosten, Neu/Ersatz und Begründung. Zuerst diese Liste übernehmen, danach den Stand. Wie beim Stand: Prompt kopieren, mit dem PDF in einen
-        KI-Chat geben, JSON hier einfügen. Übernommen werden nur Anträge dieses Teams – vorhandene Töpfe oder Anträge, bei denen eine Person aus dem Team unter den
-        Antragstellern ist; alle anderen werden nur gezählt.</p>
+        Verwendungszweck, Sachkosten, Neu/Ersatz und Begründung. Zuerst diese Liste übernehmen, danach den Stand. Das PDF liest entweder Claude direkt
+        (eigener API-Schlüssel) oder ein KI-Chat Ihrer Wahl; das Ergebnis sehen Sie vor dem Speichern. Übernommen werden nur Anträge dieses Teams – vorhandene
+        Töpfe oder Anträge, bei denen eine Person aus dem Team unter den Antragstellern ist; alle anderen werden nur gezählt.</p>
     <div class="pm-fields">
         <div class="pm-field">
             <label class="pm-lbl" for="an-bereich">Laborbereich (optional)</label>
             <input id="an-bereich" class="pm-input" @bind="laborbereich" @bind:event="oninput" placeholder="z. B. Automatisierungstechnik" />
+            <span class="pm-hilfe">Mit Laborbereich werden nur dessen Anträge ausgelesen – schneller und günstiger.</span>
         </div>
     </div>
-    <details class="pm-za-tabelle">
-        <summary>Prompt anzeigen</summary>
-        <pre class="pm-signiertext">@InvestitionsantraegeJson.Prompt(laborbereich)</pre>
-    </details>
-    <div class="pm-row">
-        <button type="button" class="pm-btn" @onclick="() => KopierenAsync(true)">Prompt kopieren</button>
-        @if (kopiertAntraege is { } ka)
-        {
-            <span class="pm-small @(ka ? "pm-muted" : "pm-za-krit")">@(ka ? "In der Zwischenablage." : "Kopieren nicht möglich – den Prompt oben markieren und kopieren.")</span>
-        }
+
+    <div class="pm-ki-wege">
+        <div class="pm-ki-weg">
+            <h3>Weg 1: Direkt mit Claude</h3>
+            @if (kiFreigabe is { Erlaubt: false } kf)
+            {
+                <p class="pm-alert pm-warn">@kf.Begruendung <a href="profil#ki-zugang">Zum Profil</a></p>
+            }
+            <div class="pm-ablage @(kiFreigabe is { Erlaubt: true } && !kiLaeuft ? "" : "pm-ablage-aus")" @ref="ablage">
+                <InputFile id="an-pdf" OnChange="PdfGewaehltAsync" accept=".pdf,application/pdf" class="pm-ablage-eingabe"
+                           disabled="@(kiFreigabe is not { Erlaubt: true } || kiLaeuft)" aria-describedby="an-pdf-hilfe" />
+                <span class="pm-ablage-text">
+                    @if (kiLaeuft)
+                    {
+                        <b>Claude liest „@pdfName“ …</b><br /><span class="pm-small pm-muted">Das dauert meist ein bis drei Minuten.</span>
+                    }
+                    else
+                    {
+                        <b>PDF hierher ziehen</b><br /><span class="pm-small pm-muted">oder klicken und auswählen</span>
+                    }
+                </span>
+            </div>
+            <span id="an-pdf-hilfe" class="pm-hilfe">Das PDF geht mit dem Prompt über ProfOMat an die Claude-API und wird nicht gespeichert. Kosten trägt Ihr Kontingent.</span>
+        </div>
+        <div class="pm-ki-weg">
+            <h3>Weg 2: Über einen KI-Chat</h3>
+            <p class="pm-small">1. Prompt kopieren, 2. zusammen mit dem PDF in einen KI-Chat geben, 3. das JSON aus der Antwort unten einfügen.</p>
+            <details class="pm-za-tabelle">
+                <summary>Prompt anzeigen</summary>
+                <pre class="pm-signiertext">@InvestitionsantraegeJson.Prompt(laborbereich)</pre>
+            </details>
+            <div class="pm-row">
+                <button type="button" class="pm-btn" @onclick="() => KopierenAsync(true)">Prompt kopieren</button>
+                @if (kopiertAntraege is { } ka)
+                {
+                    <span class="pm-small @(ka ? "pm-muted" : "pm-za-krit")">@(ka ? "In der Zwischenablage." : "Kopieren nicht möglich – den Prompt oben markieren und kopieren.")</span>
+                }
+            </div>
+        </div>
     </div>
+
     <div class="pm-field">
-        <label class="pm-lbl" for="an-json">Antwort des KI-Chats (JSON)</label>
+        <label class="pm-lbl" for="an-json">Ergebnis (JSON) – von Claude eingetragen oder aus dem KI-Chat eingefügt, hier noch änderbar</label>
         <textarea id="an-json" class="pm-textarea pm-mono" rows="8" @bind="antraegeJson" placeholder="{ &quot;format&quot;: &quot;profomat-investitionsantraege-v1&quot;, … }"></textarea>
     </div>
     <div class="pm-row">
         <BegruendeterButton Text="Prüfen" Click="AntraegePruefenAsync" Beschaeftigt="@beschaeftigt"
-                            Freigabe="@(string.IsNullOrWhiteSpace(antraegeJson) ? Freigabe.Nein("Erst das JSON einfügen.") : Freigabe.Ja)" />
+                            Freigabe="@(string.IsNullOrWhiteSpace(antraegeJson) ? Freigabe.Nein("Erst das JSON einfügen oder ein PDF von Claude lesen lassen.") : Freigabe.Ja)" />
+        @if (antraege is not null)
+        {
+            <span class="pm-small pm-muted">Nach Änderungen am JSON erneut prüfen.</span>
+        }
     </div>
     @if (antraege is not null)
     {
-        <p class="pm-small pm-muted">Beschluss vom @(antraege.Beschluss?.ToString("dd.MM.yyyy") ?? "–")@(antraege.Uebrige > 0 ? $" · {antraege.Uebrige} Anträge anderer Personen übergangen" : "")</p>
+        <p class="pm-small pm-muted">Sichtprüfung: Beschluss vom @(antraege.Beschluss?.ToString("dd.MM.yyyy") ?? "–")@(antraege.Uebrige > 0 ? $" · {antraege.Uebrige} Anträge anderer Personen übergangen" : "")
+            · Summe @Geld.Text(antraege.Antraege.Sum(a => a.Sachkosten))</p>
         @if (antraege.Antraege.Count == 0)
         {
             <p class="pm-alert pm-warn">Kein Antrag dieses Teams in der Liste.</p>
@@ -80,7 +118,7 @@
                             var nr = a.Antragsnummer;
                             <tr>
                                 <td class="pm-nowrap"><b>@nr</b><br /><span class="pm-small pm-muted">@a.Innenauftrag<br />@a.Antragsteller</span></td>
-                                <td class="pm-small">@a.Investition@(a.Anschaffung is { } art ? $" ({art})" : "")</td>
+                                <td class="pm-small">@a.Investition@(a.Anschaffung is { } art ? $" ({art})" : "")@(a.Laborbereich is { Length: > 0 } lb ? $" · {lb}" : "")</td>
                                 <td class="pm-geld">@Geld.Text(a.Sachkosten)</td>
                                 <td class="pm-small">@(a.TopfId is null ? "neu" : a.Aenderungen.Count == 0 ? "unverändert" : string.Join("; ", a.Aenderungen))</td>
                                 <td>
@@ -165,6 +203,65 @@
     private Antragsimport? antraege;
     private readonly HashSet<string> antraegeAnlegen = new(StringComparer.Ordinal);
     private IJSObjectReference? modul;
+    private Freigabe? kiFreigabe;
+    private bool kiLaeuft;
+    private string? pdfName;
+    private ElementReference ablage;
+
+    protected override async Task OnInitializedAsync()
+        => kiFreigabe = FinanzDienst.KiFreigabe(await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<ProfOMat.Application.Konten.KontoDienst>().EigenesKontoAsync()));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                await ModulAsync();
+                await modul!.InvokeVoidAsync("ablage", ablage);
+            }
+            catch (JSException)
+            {
+                // ohne Hervorhebung beim Ziehen geht es auch
+            }
+        }
+    }
+
+    private async Task<IJSObjectReference> ModulAsync()
+        => modul ??= await JS.InvokeAsync<IJSObjectReference>("import", Navigation.ToAbsoluteUri("finanzen.js").ToString());
+
+    /// <summary>PDF per Ziehen oder Auswahl: an Claude, Ergebnis ins JSON-Feld, gleich prüfen – gespeichert wird erst mit „Übernehmen“.</summary>
+    private async Task PdfGewaehltAsync(InputFileChangeEventArgs e)
+    {
+        fehler = null;
+        var max = KiEinstellungen.Value.MaxPdfMegabyte * 1024L * 1024L;
+        if (e.File.Size > max)
+        {
+            fehler = $"Das PDF ist größer als {KiEinstellungen.Value.MaxPdfMegabyte} MB.";
+            return;
+        }
+
+        (kiLaeuft, pdfName, antraege) = (true, e.File.Name, null);
+        StateHasChanged();
+        try
+        {
+            using var puffer = new MemoryStream();
+            await e.File.OpenReadStream(max).CopyToAsync(puffer);
+            var pdf = puffer.ToArray();
+            var bereich = laborbereich;
+            antraegeJson = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<FinanzDienst>().AntraegeAusPdfAsync(TeamId, pdf, bereich));
+            kiLaeuft = false;
+            await AntraegePruefenAsync();
+        }
+        catch (Exception ex) when (ex is FachlicherFehler or IOException)
+        {
+            fehler = ex.Message;
+        }
+        finally
+        {
+            kiLaeuft = false;
+        }
+    }
 
     private async Task SqmGewaehltAsync(InputFileChangeEventArgs e)
     {
@@ -254,8 +351,7 @@
         bool ok;
         try
         {
-            modul ??= await JS.InvokeAsync<IJSObjectReference>("import", Navigation.ToAbsoluteUri("finanzen.js").ToString());
-            ok = await modul.InvokeAsync<bool>("kopieren", fuerAntraege ? InvestitionsantraegeJson.Prompt(laborbereich) : InvestitionenJson.Prompt(laborbereich));
+            ok = await (await ModulAsync()).InvokeAsync<bool>("kopieren", fuerAntraege ? InvestitionsantraegeJson.Prompt(laborbereich) : InvestitionenJson.Prompt(laborbereich));
         }
         catch (JSException)
         {

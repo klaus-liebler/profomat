@@ -16,7 +16,7 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128115839_Initial";
+    public override string LastMigrationId => "20261128183000_KiSchluessel";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2110,6 +2110,14 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Kennung")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<string>("KiSchluessel")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("KiSchluesselHinweis")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
 
                 b.Property<string>("Nachname")
                     .IsRequired()

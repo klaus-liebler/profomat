@@ -37,6 +37,9 @@ public static class Registrierung
         dienste.AddSingleton<ProfOMat.Application.Klausuren.IKlausurDokumente, KlausurDokumente>();
         dienste.AddSingleton<ProfOMat.Application.Finanzen.IFinanzDokumente, FinanzDokumente>();
         dienste.AddSingleton<ProfOMat.Application.Finanzen.ISqmListenLeser, SqmListenLeser>();
+        // Claude-API (FA-720): je Person eigener Schlüssel, verschlüsselt mit Data Protection; Zeitlimit aus „Ki:ZeitlimitSekunden“
+        dienste.AddSingleton<ProfOMat.Application.Finanzen.IKiSchluesselschutz, KiSchluesselschutz>();
+        dienste.AddHttpClient<ProfOMat.Application.Finanzen.IKiDokumentleser, ClaudeDokumentleser>().RedactLoggedHeaders(["x-api-key"]);
         dienste.Configure<SmtpOptionen>(konfiguration.GetSection(SmtpOptionen.Abschnitt));
         dienste.AddSingleton<IMailZustellung, SmtpZustellung>();
 

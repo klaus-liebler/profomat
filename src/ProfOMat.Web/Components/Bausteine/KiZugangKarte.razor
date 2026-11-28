@@ -1,0 +1,83 @@
+@*
+    Eigener API-Schlüssel für Claude (FA-720). Anders als private Signaturschlüssel muss er zum Server: ProfOMat ruft die Claude-API in Ihrem Namen auf.
+    Er wird dort sofort verschlüsselt gespeichert und nie wieder angezeigt (nur das Erkennungszeichen); das Eingabefeld wird danach geleert.
+*@
+@using ProfOMat.Application.Konten
+@inject Vorgang Vorgang
+@inject NotificationService Hinweise
+
+<section class="pm-card" id="ki-zugang">
+    <h2>KI-Zugang (Claude)</h2>
+    <p>Mit Ihrem eigenen API-Schlüssel liest ProfOMat PDFs der Fakultät (z. B. die Beschlussliste der Investitionsanträge) direkt über die Claude-API aus.
+        Die Kosten laufen über Ihr eigenes Kontingent bei Anthropic. Ohne Schlüssel geht es weiter über einen KI-Chat Ihrer Wahl.</p>
+    @if (hinweis is { } h)
+    {
+        <p><StatusPille Stil="gut">hinterlegt</StatusPille> <span class="pm-mono">@h</span></p>
+    }
+    else
+    {
+        <p><StatusPille Stil="neutral">kein Schlüssel</StatusPille></p>
+    }
+    <ol class="pm-small">
+        <li>Unter <span class="pm-mono">console.anthropic.com</span> → <i>API Keys</i> einen Schlüssel erzeugen (am besten eigens für ProfOMat, mit Ausgabenlimit).</li>
+        <li>Hier einfügen und speichern. ProfOMat prüft ihn bei Anthropic (kostenlos) und speichert ihn verschlüsselt – angezeigt wird er nie wieder.</li>
+    </ol>
+    <div class="pm-field" @key="feld">
+        <label class="pm-lbl" for="ki-schluessel">@(hinweis is null ? "API-Schlüssel" : "Neuen API-Schlüssel eintragen")</label>
+        <input id="ki-schluessel" type="password" class="pm-input pm-mono" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"
+               @onchange="e => eingabe = e.Value as string" />
+    </div>
+    @if (fehler is not null)
+    {
+        <div class="pm-alert pm-crit" role="alert">@fehler</div>
+    }
+    <div class="pm-row">
+        <BegruendeterButton Text="Prüfen und speichern" Haupt="true" Click="SpeichernAsync" Beschaeftigt="@beschaeftigt"
+                            Freigabe="@(string.IsNullOrWhiteSpace(eingabe) ? Freigabe.Nein("Erst den Schlüssel einfügen.") : Freigabe.Ja)" />
+        @if (hinweis is not null)
+        {
+            <BegruendeterButton Text="Schlüssel entfernen" Gefahr="true" Click="EntfernenAsync" />
+        }
+    </div>
+</section>
+
+@code {
+    private string? hinweis, eingabe, fehler;
+    private bool beschaeftigt;
+    private int feld;
+
+    protected override async Task OnInitializedAsync() => await LadenAsync();
+
+    private async Task LadenAsync()
+        => hinweis = (await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<KontoDienst>().EigenesKontoAsync()))?.KiSchluesselHinweis;
+
+    private async Task SpeichernAsync()
+    {
+        fehler = null;
+        beschaeftigt = true;
+        try
+        {
+            var s = eingabe;
+            await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<KontoDienst>().KiSchluesselSetzenAsync(s));
+            Hinweise.Notify(NotificationSeverity.Success, "API-Schlüssel geprüft und verschlüsselt gespeichert.");
+            await LadenAsync();
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+        }
+        finally
+        {
+            (eingabe, beschaeftigt) = (null, false);
+            feld++;   // Eingabefeld neu aufbauen, damit der Schlüssel nicht im Feld stehen bleibt
+        }
+    }
+
+    private async Task EntfernenAsync()
+    {
+        fehler = null;
+        await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<KontoDienst>().KiSchluesselEntfernenAsync());
+        Hinweise.Notify(NotificationSeverity.Success, "API-Schlüssel entfernt.");
+        await LadenAsync();
+    }
+}

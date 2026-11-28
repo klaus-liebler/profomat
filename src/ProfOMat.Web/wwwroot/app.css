@@ -407,3 +407,15 @@ kbd { font-family: var(--pm-mono); font-size: 11.5px; border: 1px solid var(--pm
 }
 
 .pm-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* Beschlussliste der Investitionsanträge: zwei Wege (Claude-API, KI-Chat) nebeneinander, auf schmalen Bildschirmen untereinander */
+.pm-ki-wege { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.pm-ki-weg { border: 1px solid var(--pm-line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pm-ablage { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 110px; padding: 16px;
+    border: 2px dashed var(--pm-line); border-radius: 8px; background: var(--pm-surface-2); }
+.pm-ablage:hover, .pm-ablage:focus-within, .pm-ablage.pm-ablage-aktiv { border-color: var(--pm-accent); background: var(--pm-accent-weak); }
+.pm-ablage-eingabe { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pm-ablage-eingabe:disabled { cursor: not-allowed; }
+.pm-ablage.pm-ablage-aus { opacity: 0.7; }
+.pm-ablage.pm-ablage-aus:hover { border-color: var(--pm-line); background: var(--pm-surface-2); }
+.pm-ablage-text { pointer-events: none; }

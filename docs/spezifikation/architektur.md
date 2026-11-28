@@ -284,6 +284,15 @@ Für die echte Quelle kommt infrage (mit dem IT-Service zu klären, welches Camp
 - **Beschlussliste (FA-719):** zweiter KI-Prompt; Zuordnung über die Antragsnummer, Zugehörigkeit zum Team über die Nachnamen der Mitglieder
   (eine Person unter mehreren Antragstellern genügt). Felder am `Topf` (Schema 17): `Zweck`, `Begruendung`, `Anschaffung` (Neu/Ersatz),
   `Laborbereich`, `Beschluss`. Erst die Beschlussliste, dann den Stand übernehmen; der Stand-Import findet die Töpfe über die Antragsnummer.
+- **Claude-API (FA-720):** Port `IKiDokumentleser` (Anwendung), Umsetzung `ClaudeDokumentleser` (Infrastruktur) per `HttpClient` gegen die
+  Messages API (`anthropic-version: 2026-10-21`) – ohne zusätzliches Paket. Das PDF geht als Dokumentblock (Base64) vor dem Prompt, die
+  Antwort kommt gestreamt (SSE; Text aller Textblöcke, Denkblöcke übergangen). Lehnt das Modell ab, antwortet ein serverseitiges
+  Ausweichmodell (`fallbacks: "default"`, Beta `server-side-fallback-2026-07-01`, abschaltbar). Abbrüche (`refusal`, `max_tokens`, 401, 429,
+  529 …) werden als `FachlicherFehler` erklärt. Schlüssel je Konto in `Konten.KiSchluessel` (Data Protection, Zweck
+  `ProfOMat.Ki.ApiSchluessel.v1`, wie die TOTP-Geheimnisse) und `KiSchluesselHinweis`; Migration `KiSchluessel`, SQLite-Aufwertung 20 → 21.
+  Der Klartext existiert nur während des Aufrufs im Server; der Header `x-api-key` ist im HTTP-Log maskiert. Einstellungen (Abschnitt `Ki`):
+  `Modell` (Standard `claude-opus-5-5`, günstiger `claude-sonnet-5-5`), `MaxTokens` (64000), `Aufwand` (leer = Standard des Modells),
+  `Ausweichmodelle` (für Haiku aus), `ZeitlimitSekunden` (600), `MaxPdfMegabyte` (20). Der Server braucht ausgehend HTTPS zu `api.anthropic.com`.
 
 ### Stand per KI-Chat (FA-703)
 

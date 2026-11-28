@@ -21,8 +21,11 @@ namespace ProfOMat.Infrastructure.Datenbank;
 /// </summary>
 public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> optionen) : DbContext(optionen)
 {
-    /// <summary>Letzte Schemaversion der SQLite-Zeit (Tabelle Schemainfo). Die Übernahme wertet ältere Dateien vorher bis hierhin auf.</summary>
-    public const int Schemaversion = 20;
+    /// <summary>
+    /// Schemaversion der SQLite-Zeit (Tabelle Schemainfo). Die Übernahme wertet ältere Dateien vorher bis hierhin auf; kommt im Modell eine Spalte
+    /// dazu (EF-Migration), braucht auch die Aufwertung in SqliteAltbestand einen Schritt, sonst fehlt sie beim Kopieren.
+    /// </summary>
+    public const int Schemaversion = 21;
 
     /// <summary>Tabellen, die mit Version 10 dazugekommen sind (Aufwertung 9 → 10 legt nur diese an).</summary>
     internal static readonly string[] TabellenAbVersion10 = ["Hausarbeiten", "HausarbeitThemen", "HausarbeitPersonen", "HausarbeitTeams", "Teammitglieder", "Mailentwuerfe", "Mailsignaturen", "MailsignaturBilder"];
@@ -85,6 +88,8 @@ public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> option
             e.Property(k => k.SicherheitsStempel).HasMaxLength(64);
             e.Property(k => k.AuthenticatorSchluessel).HasMaxLength(1000);
             e.Property(k => k.Wiederherstellungscodes).HasMaxLength(2000);
+            e.Property(k => k.KiSchluessel).HasMaxLength(2000);
+            e.Property(k => k.KiSchluesselHinweis).HasMaxLength(40);
         });
         m.Entity<ExterneAnmeldung>(e =>
         {
