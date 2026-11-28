@@ -115,10 +115,15 @@ function Achtung([string[]] $zeilen) {
     Write-Host ""
 }
 
+# Schritt auf dem Server mit sudo. Immer als eigene Anweisung aufrufen und danach $LASTEXITCODE prüfen – NIE das Ergebnis abfangen
+# ($x = Auf-Server … bzw. if ((Auf-Server …) …)): Dann leitet PowerShell die Ausgabe von ssh um, und die sudo-Abfrage, alle Meldungen
+# und die Eingabe des Passworts landen unsichtbar in einer Variablen (Fehlerbild: nur „Connection to … closed.“).
+# Deshalb startet Start-Process ssh direkt an der Konsole (erbt sie, nichts umgeleitet), und der Exitcode steht danach in $LASTEXITCODE.
 function Auf-Server([string] $befehl, [string] $was) {
     Write-Host ("» {0} (sudo fragt nach dem Passwort auf {1})" -f $was, $Ziel) -ForegroundColor Cyan
-    ssh @sshArgs -t $Ziel "sudo bash $kitOrdner/$befehl"
-    return $LASTEXITCODE
+    $argumente = @($sshArgs | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) + @("-t", $Ziel, ('"sudo bash {0}/{1}"' -f $kitOrdner, $befehl))
+    $p = Start-Process -FilePath "ssh" -ArgumentList ($argumente -join ' ') -NoNewWindow -Wait -PassThru
+    $global:LASTEXITCODE = $p.ExitCode
 }
 
 if (-not $Modus) { $Modus = if ($MitRuntime) { "self-contained" } elseif ($konfig["MODUS"]) { $konfig["MODUS"] } else { "framework" } }
@@ -128,14 +133,16 @@ if ($SqliteUebernehmen -and ($SqliteIgnorieren -or $DbNeu)) { throw "-SqliteUebe
 if ($Schritt) {
     if ($Schritt -notmatch '^[a-z0-9-]+$' -or -not (Test-Path (Join-Path $PSScriptRoot "schritte\$Schritt.sh"))) { throw "Unbekannter Schritt '$Schritt' (Dateien in deploy\server\schritte)." }
     Kit-Hochladen
-    if ((Auf-Server "schritte/$Schritt.sh" "Schritt $Schritt") -ne 0) { throw "Schritt $Schritt fehlgeschlagen – Meldung oben." }
+    Auf-Server "schritte/$Schritt.sh" "Schritt $Schritt"
+    if ($LASTEXITCODE -ne 0) { throw "Schritt $Schritt fehlgeschlagen – Meldung oben." }
     return
 }
 if ($Zurueck -or $Neustart) {
     if ($DbNeu -or $Pruefen -or $NurKit -or $NurBauen -or ($Zurueck -and $Neustart)) { throw "-Zurueck bzw. -Neustart steht allein." }
     Kit-Hochladen
     $art = if ($Zurueck) { "--zurueck" } else { "--neustart" }
-    if ((Auf-Server "schritte/ausrollen.sh $art" $(if ($Zurueck) { "Rückweg" } else { "Neustart" })) -ne 0) { throw "Abgebrochen – Meldung oben." }
+    Auf-Server "schritte/ausrollen.sh $art" $(if ($Zurueck) { "Rückweg" } else { "Neustart" })
+    if ($LASTEXITCODE -ne 0) { throw "Abgebrochen – Meldung oben." }
     return
 }
 
@@ -207,7 +214,7 @@ if ($Pruefen) { $optionen += "--pruefen" }
 if ($SqliteUebernehmen) { $optionen += "--sqlite-uebernehmen" }
 if ($SqliteIgnorieren) { $optionen += "--sqlite-ignorieren" }
 if ($Wartezeit -gt 0) { $optionen += @("--wartezeit", $Wartezeit) }
-$code = Auf-Server "schritte/ausrollen.sh $($optionen -join ' ') /tmp/$dienst.tar.gz" $(if ($Pruefen) { "auf dem Server prüfen" } else { "einspielen" })
-if ($code -ne 0) { throw "Abgebrochen – Meldung oben. Eine vorhandene Version läuft unverändert weiter bzw. wurde wiederhergestellt." }
+Auf-Server "schritte/ausrollen.sh $($optionen -join ' ') /tmp/$dienst.tar.gz" $(if ($Pruefen) { "auf dem Server prüfen" } else { "einspielen" })
+if ($LASTEXITCODE -ne 0) { throw "Abgebrochen – Meldung oben. Eine vorhandene Version läuft unverändert weiter bzw. wurde wiederhergestellt." }
 if ($Pruefen) { Write-Host "✓ Prüfung bestanden – auf dem Server wurde nichts geändert." -ForegroundColor Green; return }
 Write-Host ("✓ ausgerollt: https://{0}{1}/" -f $konfig["HOST"], $konfig["PFAD"]) -ForegroundColor Green
