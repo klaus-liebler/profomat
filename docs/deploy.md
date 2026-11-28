@@ -41,32 +41,22 @@ self-contained, Docker), Datenbank PostgreSQL 17 im eigenen Container, nginx dav
 - **Systemsiegel:** Der Schlüssel entsteht beim ersten Start in `/var/lib/profomat/schluessel/systemsiegel.pem`. Geht er verloren,
   sind bestehende Siegel nicht mehr prüfbar – deshalb sichert `profomat-sicherung.sh` den Ordner mit. `-DbNeu` lässt ihn unberührt.
 
-## Umstellung SQLite → PostgreSQL (einmalig, 11/2026)
+## Umstellung SQLite → PostgreSQL (erledigt am 28.11.2026)
 
-Bis 11/2026 lag die Datenbank als SQLite-Datei in `/var/lib/profomat/profomat.db`. Übernommen wird sie **einmal** und **prüfbar**:
+Bis 11/2026 lag die Datenbank als SQLite-Datei in `/var/lib/profomat/profomat.db`. Am 28.11.2026 ist sie auf liebler übernommen worden
+(Probe in einer Wegwerf-Datenbank, dann echte Übernahme mit Zeilen- und SHA-256-Vergleich je Tabelle in einer Transaktion). Die Datei liegt
+seitdem unter `/var/lib/profomat/beiseite/profomat.db.uebernommen-<Zeit>`, der Bericht unter `/var/backups/profomat/uebernahme-<Zeit>.txt`.
 
-```powershell
-.\deploy\server\deploy.ps1 -Schritt einrichten         # Kit-Stand auf dem Server: Unit-Ergänzungen, neue Sicherung, Prüferkonto
-.\deploy\server\deploy.ps1 -Schritt postgresql         # Container profomat-db, Passwort, Verbindung in profomat.env
-.\deploy\server\deploy.ps1 -Pruefen -SqliteUebernehmen # Trockenlauf mit Probe-Übernahme in eine Wegwerf-Datenbank
-.\deploy\server\deploy.ps1 -SqliteUebernehmen          # echte Übernahme und Start
+Das Deploy-Kit kennt die Übernahme seitdem nicht mehr (`deploy.ps1` macht nur noch Updates). Die Anwendung kann es weiterhin, falls je
+noch eine alte Datei zu übernehmen ist – von Hand, bei angehaltenem Dienst und in eine **leere** Datenbank:
+
+```bash
+sudo -u profomat bash -c 'set -a; . /etc/profomat/profomat.env; cd /opt/profomat; ./ProfOMat.Web --sqlite-uebernehmen <datei> --probe'   # erst Probe
+sudo -u profomat bash -c 'set -a; . /etc/profomat/profomat.env; cd /opt/profomat; ./ProfOMat.Web --sqlite-uebernehmen <datei>'           # dann echt
 ```
 
-Was dabei passiert (`ProfOMat.Web --sqlite-uebernehmen <datei> [--probe]`, `SqliteUebernahme.cs`):
-
-1. Die Quelle wird nie verändert: Die App zieht eine konsistente Kopie (SQLite-Backup, auch bei WAL) und wertet die **Kopie** mit der
-   bekannten Kette (Schemaversion 7 bis 20) auf den letzten SQLite-Stand auf.
-2. Das Ziel muss leer sein. Es wird vollständig migriert und dann Tabelle für Tabelle per `COPY` befüllt – in **einer** Transaktion.
-   Werte gehen roh über (verschlüsselte Felder bleiben Geheimtext, Zeitpunkte Millisekunden, Passwort-Hashes unverändert).
-3. Vor dem Festschreiben vergleicht sie je Tabelle **Zeilenzahl und SHA-256 über alle Zeilen** aus Quelle und Ziel; weicht etwas ab,
-   wird zurückgerollt. Danach lädt EF jede Entität einmal (Konverter, Pflichtfelder).
-4. Das Kit macht das zweimal: in Schritt 1 als **Probe** (Wegwerf-Datenbank `profomat_uebernahmeprobe`, danach gelöscht, alte Version
-   läuft weiter), in Schritt 4 echt bei angehaltener alter Version. Danach liegt die SQLite-Datei unter
-   `/var/lib/profomat/beiseite/profomat.db.uebernommen-<Zeit>`, der Bericht unter `/var/backups/profomat/uebernahme-<Zeit>.txt`.
-5. Scheitert der Start, setzt der automatische Rückweg die vorige (SQLite-)Version mit ihrer Datei wieder ein; die neue Datenbank
-   bleibt als `profomat_verworfen_<Zeit>` im Container.
-
-Wer die alten Daten nicht braucht: `deploy.ps1 -SqliteIgnorieren` (startet leer, die Datei bleibt liegen).
+Ablauf in `SqliteUebernahme.cs`: Kopie der Quelle per SQLite-Backup, Aufwertung der Kopie (Schemaversion 7 bis 20), Ziel migrieren,
+`COPY` je Tabelle, Vergleich von Zeilenzahl und Prüfsumme, sonst Rückrollen; danach lädt EF jede Entität einmal.
 
 ## Erstinstallation (neuer Server)
 

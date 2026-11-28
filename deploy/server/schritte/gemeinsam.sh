@@ -25,7 +25,6 @@ DB_NAME="${DB_NAME:-$DIENST}"
 DB_PORT="${DB_PORT:?DB_PORT fehlt in konfiguration.env}"
 VERBINDUNG="${VERBINDUNG:?VERBINDUNG fehlt in konfiguration.env}"
 DOCKER_ORDNER="/opt/$DIENST-docker"
-SQLITE_ALT="${SQLITE_ALT:-}"
 SICHERN_ORDNER="${SICHERN_ORDNER:-schluessel}"
 VERBOTEN_MUSTER="${VERBOTEN_MUSTER:-^\s*(Anmeldung__TestanmeldungErlaubt|Demodaten__Anlegen)\s*=\s*[Tt]rue}"
 
@@ -83,7 +82,7 @@ umgebung_zeilen() {   # <nativ|docker>
 _platzhalter() {
     sed -e "s|@HOST@|$HOST|g" -e "s|@PFAD@|$PFAD|g" -e "s|@PORT@|$PORT|g" -e "s|@DIENST@|$DIENST|g" -e "s|@APP@|$APP|g" \
         -e "s|@SYSTEM@|$SYSTEM|g" -e "s|@DB_PORT@|$DB_PORT|g" -e "s|@DB_NAME@|$DB_NAME|g" -e "s|@DB_CONTAINER@|$DB_CONTAINER|g" \
-        -e "s|@DB_NETZ@|$DB_NETZ|g" -e "s|@VERBINDUNG@|$VERBINDUNG|g" -e "s|@SICHERN_ORDNER@|$SICHERN_ORDNER|g"         -e "s|@SICHERN_ORDNER_TEXT@|${SICHERN_ORDNER// /, }|g" -e "s|@SQLITE_ALT@|$SQLITE_ALT|g"
+        -e "s|@DB_NETZ@|$DB_NETZ|g" -e "s|@VERBINDUNG@|$VERBINDUNG|g" -e "s|@SICHERN_ORDNER@|$SICHERN_ORDNER|g"         -e "s|@SICHERN_ORDNER_TEXT@|${SICHERN_ORDNER// /, }|g"
 }
 # Vorlage aus dem Kit füllen und ausgeben. Zeilen „@UMGEBUNG_SYSTEMD@“ bzw. „@UMGEBUNG_COMPOSE@“ werden durch umgebung.kit ersetzt.
 vorlage_fuellen() {   # <pfad-im-kit>

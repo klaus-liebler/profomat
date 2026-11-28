@@ -2,7 +2,7 @@
 # Stellt die Anwendung im Test dar (Vertrag des Deploy-Kits, siehe server/README.md). Steuerdateien im Programmordner:
 #   MIGRATIONEN  bekannte Migrationen, eine je Zeile     VERHALTEN  gut | absturz | haengt | spaet-absturz | neuaufbau
 # Datenbank: das lokale PostgreSQL der Simulation (psql über den Socket), Tabellen __EFMigrationsHistory und "Konten".
-import os, sys, sqlite3, subprocess, http.server, threading, time
+import os, sys, subprocess, http.server, threading, time
 ordner = os.path.dirname(os.path.abspath(__file__))
 migrationen = [l.strip() for l in open(os.path.join(ordner, "MIGRATIONEN")) if l.strip()]
 verhalten = open(os.path.join(ordner, "VERHALTEN")).read().strip()
@@ -51,24 +51,6 @@ if sys.argv[1:2] == ["--datenbankstand"]:
     if fremd:
         print(f"DATENBANKSTAND|anwendung|{db}|Fremd|{len(ist)}|{len(offen)}|kennt {','.join(fremd)}"); sys.exit(4)
     print(f"DATENBANKSTAND|anwendung|{db}|{'Migrierbar' if offen else 'Aktuell'}|{len(ist)}|{len(offen)}|"); sys.exit(0)
-
-if sys.argv[1:2] == ["--sqlite-uebernehmen"]:
-    quelle, probe = sys.argv[2], "--probe" in sys.argv
-    ziel = db + "_uebernahmeprobe" if probe else db
-    if probe:
-        sql("postgres", f'DROP DATABASE IF EXISTS "{ziel}"')
-    migrieren(ziel)
-    if sql(ziel, 'SELECT count(*) FROM "Konten"') != "0":
-        print("UEBERNAHME_ERGEBNIS|fehler|Zieldatenbank ist nicht leer"); sys.exit(1)
-    zeilen = [r[0] for r in sqlite3.connect(f"file:{quelle}?mode=ro", uri=True).execute("SELECT Kennung FROM Konten")]
-    for k in zeilen:
-        sql(ziel, f"INSERT INTO \"Konten\" VALUES ('{k}')")
-    n = sql(ziel, 'SELECT count(*) FROM "Konten"')
-    print("Quelle: " + quelle)
-    print(f"UEBERNAHME|Konten|{len(zeilen)}|{n}|{'gleich' if int(n) == len(zeilen) else 'ABWEICHUNG'}")
-    if probe:
-        sql("postgres", f'DROP DATABASE IF EXISTS "{ziel}"')
-    print(f"UEBERNAHME_ERGEBNIS|ok|1 Tabellen|{n} Zeilen|{n} Datensätze per EF gelesen|{'Probe' if probe else 'übernommen'}"); sys.exit(0)
 
 print("[10:00:00 INF] Starte Anwendung (Test)", flush=True)
 if verhalten == "absturz":

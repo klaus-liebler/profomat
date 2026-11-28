@@ -52,11 +52,8 @@ Damit das Kit eine Anwendung ausrollen kann, muss sie Folgendes können (alle vi
   `Fremd`, `Geschuetzt` oder `NichtLesbar`. Exitcode 0 = startbereit (auch neu oder mit Migration), 3 = nur mit neu aufgebauter
   Datenbank (`-DbNeu`), 4 = nicht startbar und `-DbNeu` hilft nicht bzw. ist verboten, 5 = keine Verbindung.
 - **Migrationen beim Start**: Ein Start legt eine fehlende Datenbank an und spielt offene Migrationen ein.
-- optional **`<APP> --sqlite-uebernehmen <datei> [--probe]`** für die einmalige Übernahme einer alten SQLite-Datenbank (`SQLITE_ALT`):
-  je Tabelle `UEBERNAHME|tabelle|zeilen-quelle|zeilen-ziel|gleich`, zuletzt `UEBERNAHME_ERGEBNIS|ok|…` bzw. `|fehler|…`.
-  `--probe` arbeitet in einer Wegwerf-Datenbank `<db>_uebernahmeprobe` und löscht sie wieder.
 
-Beide Werkzeug-Aufrufe startet das Kit mit der **neuen** Version, als Dienstbenutzer und mit der Umgebung des Dienstes (nativ über
+Den Prüflauf startet das Kit mit der **neuen** Version, als Dienstbenutzer und mit der Umgebung des Dienstes (nativ über
 `systemd-run`, im Modus docker über `docker run` mit dem neuen Abbild) – während die alte Version weiterläuft.
 
 ## Erstinstallation
@@ -83,11 +80,10 @@ Danach Geheimnisse und Schalter in `/etc/<dienst>/<dienst>.env` eintragen (Vorla
 1. **Prüfen** (ändert nichts): System, Programme, Docker, Port (mit Prozessname), Platz (auch für die Sicherung), Prüfsumme,
    Paketinhalt (keine Daten/Schlüssel), Runtime bzw. Basisabbild, systemd-Unit (fehlt → anlegen; fehlende Einträge → Drop-in;
    Widerspruch → Abbruch), nginx (fremde Dateien mit unserem Pfad oder Port → Abbruch), verbotene Schalter (`VERBOTEN_MUSTER`),
-   **Datenbankstand der neuen Version** und ggf. **Probe-Übernahme** der alten SQLite-Daten.
+   **Datenbankstand der neuen Version**.
 2. **Sichern**: jede Datenbank per `pg_dump` mit Rücksicherungsprobe, die Schlüsselordner (`SICHERN_ORDNER`), Stand für den Rückweg.
 3. **Ergänzen**: Unit bzw. Drop-in, nginx-Snippets und `liebler.d/<dienst>.conf` (mit `nginx -t`, sonst sofort zurück).
-4. **Umschalten**: alte Version anhalten, ggf. `-DbNeu` (Hauptdatenbank → `<db>_alt_<Zeit>`) bzw. echte SQLite-Übernahme
-   (eine Transaktion, je Tabelle Zeilen und Prüfsumme verglichen; die SQLite-Datei wandert nach `/var/lib/<dienst>/beiseite/`),
+4. **Umschalten**: alte Version anhalten, ggf. `-DbNeu` (Hauptdatenbank → `<db>_alt_<Zeit>`),
    neue Version an ihre Stelle (`/opt/<dienst>`, vorige bleibt als `.vorher`; im Modus docker das neue Abbild), starten.
 5. **Beobachten**: Countdown (`WARTEZEIT`) bis zum automatischen Rückweg; sofort zurück bei Absturz, Neustart durch systemd/Docker
    oder einer Zeile auf `FEHLER_MUSTER` im Startlog. Erfolg = `/gesund` antwortet und bleibt `STABIL` Sekunden ohne Fehler.
@@ -97,8 +93,6 @@ Danach Geheimnisse und Schalter in `/etc/<dienst>/<dienst>.env` eintragen (Vorla
 |---|---|
 | `deploy.ps1 -Pruefen` | nur Schritt 1 |
 | `deploy.ps1 -Modus docker` / `self-contained` | andere Betriebsart (Wechsel jederzeit, Rückweg inklusive) |
-| `deploy.ps1 -SqliteUebernehmen` | einmalige Übernahme der alten SQLite-Daten (Probe in Schritt 1, echte Übernahme in Schritt 4) |
-| `deploy.ps1 -SqliteIgnorieren` | alte SQLite-Datei bewusst liegen lassen, leer starten |
 | `deploy.ps1 -DbNeu` | Hauptdatenbank beiseitelegen und neu aufbauen lassen (große rote Warnung, „ja“ eintippen) |
 | `deploy.ps1 -Zurueck` | letzten Lauf zurücknehmen: Programm, Konfiguration, Datenbanken (der aktuelle Stand bleibt als `…_verworfen_<Zeit>`) |
 | `deploy.ps1 -Neustart` | laufende Version neu starten (nach Änderungen an der Umgebungsdatei) |
@@ -127,7 +121,7 @@ Rücksichern von Hand: `docker exec -i <dienst>-db pg_restore -U <dienst> -d <db
 
 ## Simulation
 
-Spielt das ganze Kit ohne Server durch – Einrichtung, Datenbank, SQLite-Übernahme (Probe und echt), Migration, Absturz und Hänger
+Spielt das ganze Kit ohne Server durch – Einrichtung, Datenbank, Migration, Absturz und Hänger
 mit Rückweg, fremder Datenbankstand, `-DbNeu`, Rückweg von Hand, Konfigurationskonflikte, Sicherung. systemd, journalctl, nginx und
 docker sind nachgebildet, die Datenbank ist ein echtes PostgreSQL im Wegwerf-Container:
 

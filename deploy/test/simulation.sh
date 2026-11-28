@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Ende-zu-Ende-Test des Deploy-Kits OHNE Server (KIT-DATEI): Einrichtung, Datenbank-Container, Übernahme alter SQLite-Daten (Probe und
-# echt), Updates mit Migration, Absturz und Hänger mit automatischem Rückweg, fremder Datenbankstand, -DbNeu, Rückweg von Hand,
+# Ende-zu-Ende-Test des Deploy-Kits OHNE Server (KIT-DATEI): Einrichtung, Datenbank-Container, Updates mit Migration, Absturz und Hänger mit automatischem Rückweg, fremder Datenbankstand, -DbNeu, Rückweg von Hand,
 # Konfigurationskonflikte, Sicherung mit Rücksicherungsprobe. systemd, journalctl, nginx und docker sind nachgebildet (stubs/);
 # die Datenbank ist ein echtes PostgreSQL im Test-Container, die App ein kleines Python-Programm (fake-app.py).
 # Werte (Dienst, Port, Pfad …) kommen aus server/konfiguration.env – die Simulation läuft so für jedes der vier Systeme.
@@ -9,10 +8,10 @@
 set -uo pipefail
 HIER="$(cd "$(dirname "$0")" && pwd)"
 [[ $EUID -eq 0 && ( -f /.dockerenv || -n "${SIMULATION_ERLAUBT:-}" ) ]] || { echo "Nur als root in einem Wegwerf-Container (SIMULATION_ERLAUBT=1 erzwingt)."; exit 2; }
-if ! command -v pg_ctlcluster >/dev/null || ! command -v sqlite3 >/dev/null; then
-    echo "» Pakete für die Simulation (postgresql, sqlite3, curl, iproute2, python3) …"
+if ! command -v pg_ctlcluster >/dev/null; then
+    echo "» Pakete für die Simulation (postgresql, curl, iproute2, python3) …"
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq && apt-get install -yqq postgresql sqlite3 curl iproute2 python3 >/dev/null || exit 2
+    apt-get update -qq && apt-get install -yqq postgresql curl iproute2 python3 >/dev/null || exit 2
 fi
 # shellcheck source=../server/konfiguration.env
 source "$HIER/../server/konfiguration.env"
@@ -74,30 +73,9 @@ pruefe "Verbindung in der Umgebungsdatei" 'grep -q "^ConnectionStrings__$VERBIND
 pruefe "Passwortdatei nur für root" '[[ "$(stat -c %a /etc/$DIENST/postgres.env)" == 600 ]]'
 bash "$KIT/postgresql.sh" >/dev/null; pruefe "zweiter Lauf ändert nichts" '[[ $? -eq 0 && $(grep -c "^ConnectionStrings__" /etc/$DIENST/$DIENST.env) -eq 1 ]]'
 
-if [[ -n "${SQLITE_ALT:-}" ]]; then
-    szenario "Alte SQLite-Daten vorhanden → ohne Entscheidung Abbruch"
-    sqlite3 "/var/lib/$DIENST/$SQLITE_ALT" "CREATE TABLE Konten (Kennung TEXT); INSERT INTO Konten VALUES ('klaus'), ('vera');"
-    chown "$DIENST:$DIENST" "/var/lib/$DIENST/$SQLITE_ALT"
-    ausgabe=$(ausrollen /tmp/v1.tar.gz 2>&1); rc=$?; echo "$ausgabe" | tail -4
-    pruefe "abgebrochen mit Hinweis auf -SqliteUebernehmen" '[[ $rc -ne 0 ]] && grep -q "SqliteUebernehmen" <<<"$ausgabe"'
-    pruefe "nichts ausgerollt" '[[ ! -e /opt/$DIENST/$APP ]]'
-
-    szenario "Trockenlauf mit Übernahme: Probe in eine Wegwerf-Datenbank, echte bleibt leer"
-    ausgabe=$(ausrollen --pruefen --sqlite-uebernehmen /tmp/v1.tar.gz 2>&1); rc=$?; echo "$ausgabe" | grep -E "Probe|Konten" | head -5
-    pruefe "Probe bestanden" '[[ $rc -eq 0 ]] && grep -q "Probe-Übernahme: 1 Tabellen" <<<"$ausgabe"'
-    pruefe "keine Probe-Datenbank übrig, Ziel unberührt" '[[ -z "$(psql_db "SELECT 1 FROM pg_database WHERE datname LIKE '"'"'%uebernahmeprobe'"'"'" postgres)" ]] && [[ -z "$(konten)" ]]'
-
-    szenario "Erstes Ausrollen mit Übernahme der SQLite-Daten"
-    ausrollen --sqlite-uebernehmen /tmp/v1.tar.gz; pruefe "Ausrollen erfolgreich" '[[ $? -eq 0 ]]'
-    pruefe "läuft, /gesund ok" 'laeuft'
-    pruefe "beide Konten in PostgreSQL" '[[ "$(konten)" == 2 ]]'
-    pruefe "SQLite-Datei beiseitegelegt" '[[ ! -f /var/lib/$DIENST/$SQLITE_ALT ]] && ls /var/lib/$DIENST/beiseite/$SQLITE_ALT.uebernommen-* >/dev/null 2>&1'
-    pruefe "Übernahmebericht abgelegt" 'ls /var/backups/$DIENST/uebernahme-*.txt >/dev/null 2>&1'
-else
-    szenario "Erstes Ausrollen"
-    ausrollen /tmp/v1.tar.gz; pruefe "Ausrollen erfolgreich" '[[ $? -eq 0 ]]'
-    psql_db "INSERT INTO \"Konten\" VALUES ('klaus'), ('vera')" >/dev/null
-fi
+szenario "Erstes Ausrollen"
+ausrollen /tmp/v1.tar.gz; pruefe "Ausrollen erfolgreich" '[[ $? -eq 0 ]]'
+psql_db "INSERT INTO \"Konten\" VALUES ('klaus'), ('vera')" >/dev/null
 
 szenario "Neue Version stürzt beim Start ab → sofortiger Rückweg"
 paket v1kaputt absturz 20260101_Initial

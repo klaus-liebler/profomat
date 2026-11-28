@@ -123,4 +123,4 @@ Feldverschluesselung__Schluesseldatei=            # sonst $CREDENTIALS_DIRECTORY
 ```
 
 Testsystem auf dem Hochschulserver: `.\deploy\server\deploy.ps1` (Tests, Linux-Build, Upload, Einspielen mit Sicherung und
-Rückweg; einmalig `-SqliteUebernehmen` für die alten SQLite-Daten). Einrichtung und Sicherheitsstand: [docs/deploy.md](docs/deploy.md).
+Rückweg). Einrichtung und Sicherheitsstand: [docs/deploy.md](docs/deploy.md).

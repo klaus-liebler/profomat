@@ -3,22 +3,20 @@
 # (PostgreSQL-Container <dienst>-db), Schlüssel und Logs bleiben auf dem Server.
 #
 #   1/6 Prüfen       System, Programme, Docker, Port, Platz, Paket, Runtime, systemd-Unit, nginx und – mit der NEUEN Version –
-#                    der Datenbankstand (--datenbankstand) samt ggf. Probe-Übernahme alter SQLite-Daten. Ändert NICHTS; alle
+#                    der Datenbankstand (--datenbankstand). Ändert NICHTS; alle
 #                    Probleme werden gesammelt gemeldet, dann Abbruch. (Im Modus docker wird hier schon das Abbild gebaut.)
 #   2/6 Sichern      alle Datenbanken (pg_dump mit Rücksicherungsprobe) und Schlüsselordner, Stand für den Rückweg
 #   3/6 Ergänzen     nur fehlende Einträge in systemd (Drop-in) und nginx (eigene Dateien); Bestehendes bleibt
-#   4/6 Umschalten   alte Version anhalten, ggf. -DbNeu bzw. SQLite-Übernahme, neue Version an ihre Stelle, starten
+#   4/6 Umschalten   alte Version anhalten, ggf. -DbNeu, neue Version an ihre Stelle, starten
 #   5/6 Beobachten   Countdown bis zum automatischen Rückweg; sofortiger Rückweg bei Absturz oder Fehler im Log
 #   6/6 Abschluss
 #
 # Aufruf: sudo bash ausrollen.sh [--modus framework|self-contained|docker] [--db-neu] [--pruefen] [--wartezeit S]
-#                                [--sqlite-uebernehmen | --sqlite-ignorieren] <archiv.tar.gz>
+# <archiv.tar.gz>
 #         sudo bash ausrollen.sh --zurueck [--ja]   letzten Lauf zurücknehmen (Programm, Konfiguration und ggf. Datenbanken)
 #         sudo bash ausrollen.sh --neustart         laufende Version neu starten (z. B. nach Änderungen an /etc/<dienst>/<dienst>.env)
 #   --pruefen             nur Schritt 1 („Trockenlauf“), nichts wird geändert
 #   --db-neu              Hauptdatenbank umbenennen (<db>_alt_<Zeit>, nicht löschen); die Anwendung legt sie neu an
-#   --sqlite-uebernehmen  alte SQLite-Datei (SQLITE_ALT) einmalig nach PostgreSQL übernehmen (vorher Probe, danach geprüft)
-#   --sqlite-ignorieren   alte SQLite-Datei bewusst liegen lassen und leer starten
 #   --ja                  Rückfragen beim Rückweg überspringen
 source "$(dirname "$0")/gemeinsam.sh"
 source "$(dirname "$0")/liebler-dotnet.sh"
@@ -33,7 +31,7 @@ BEISEITE="$DATEN/beiseite"
 ZUSTAND="/root/$DIENST-sicherung/letzter-lauf.env"
 KONFIG_LISTE="/root/$DIENST-sicherung/letzter-lauf.konfig"
 
-db_neu=0; nur_pruefen=0; zurueck=0; neustart=0; ja=0; sqlite=""; archiv=""
+db_neu=0; nur_pruefen=0; zurueck=0; neustart=0; ja=0; archiv=""
 while (( $# )); do
     case "$1" in
         --modus)              MODUS="${2:?--modus braucht framework, self-contained oder docker}"; shift ;;
@@ -43,15 +41,12 @@ while (( $# )); do
         --zurueck)            zurueck=1 ;;
         --neustart)           neustart=1 ;;
         --ja)                 ja=1 ;;
-        --sqlite-uebernehmen) sqlite="uebernehmen" ;;
-        --sqlite-ignorieren)  sqlite="ignorieren" ;;
         -*)                   fehler "Unbekannte Option $1 (siehe Kopf von $0)" ;;
         *)                    archiv="$1" ;;
     esac
     shift
 done
 [[ "$WARTEZEIT" =~ ^[0-9]+$ ]] && (( WARTEZEIT >= 20 )) || fehler "--wartezeit: mindestens 20 Sekunden"
-(( db_neu )) && [[ "$sqlite" == "uebernehmen" ]] && fehler "--db-neu und --sqlite-uebernehmen schließen sich aus."
 
 # Nie zwei Läufe gleichzeitig
 exec 9>"/run/$DIENST-ausrollen.lock"
@@ -212,7 +207,7 @@ else
 fi
 nginx_planen
 if (( ${#PRUEF_FEHLER[@]} == 0 )); then
-    db_planen "$quelle" "$db_neu" "$sqlite"
+    db_planen "$quelle" "$db_neu"
 else
     warn "Datenbankstand nicht geprüft – erst die Punkte oben beheben."
 fi
@@ -230,7 +225,6 @@ db_sichern
 lauf_zeit=$(date '+%d.%m.%Y %H:%M:%S')
 db_aenderung="keine"; db_beiseite=""
 [[ "$DB_LAGE" == "migration" || "$DB_LAGE" == "neu" ]] && db_aenderung="migration"
-(( DB_UEBERNAHME )) && db_aenderung="uebernahme"
 if (( db_neu )) && db_vorhanden "$DB_NAME"; then db_aenderung="neu"; db_beiseite="${DB_NAME}_alt_${kennung//-/_}"; fi
 vorher_bild=""; [[ "$vorher_modus" == "docker" ]] && vorher_bild=$(docker_bild_aktuell)
 zustand_schreiben() {
@@ -258,13 +252,6 @@ alles_anhalten
 if [[ "$db_aenderung" == "neu" ]]; then
     db_umbenennen "$DB_NAME" "$db_beiseite"
     ok "beiseitegelegt: Datenbank $DB_NAME → $db_beiseite (die Anwendung legt sie neu an)"
-fi
-if [[ "$db_aenderung" == "uebernahme" ]]; then
-    sqlite_uebernehmen "$quelle" || fehler "Übernahme der SQLite-Daten fehlgeschlagen – zurück zum vorigen Stand."
-    install -d -o "$DIENST" -g "$DIENST" -m 0700 "$BEISEITE"
-    mv "$SQLITE_DATEI" "$BEISEITE/$(basename "$SQLITE_DATEI").uebernommen-$kennung"
-    rm -f "$SQLITE_DATEI-wal" "$SQLITE_DATEI-shm"
-    ok "alte SQLite-Datei beiseitegelegt: $BEISEITE/$(basename "$SQLITE_DATEI").uebernommen-$kennung"
 fi
 if [[ "$MODUS" == "docker" ]]; then
     systemctl disable "$DIENST" >/dev/null 2>&1 || true
@@ -299,7 +286,6 @@ rueckweg_aktiv=0
 ok "läuft: $(curl -fsS "$GESUND") · https://$HOST$PFAD/ · Modus $MODUS"
 case "$db_aenderung" in
     migration)  ok "Datenbankstand jetzt: $(app_werkzeug "${bild:-$PROGRAMM}" --datenbankstand 2>/dev/null | grep '^DATENBANKSTAND|' | cut -d'|' -f3,4 | tr '\n' ' ')" ;;
-    uebernahme) ok "alte SQLite-Daten übernommen (Bericht in $SICHERUNGEN/uebernahme-*.txt)" ;;
     neu)        warn "Datenbank ist neu – die vorige liegt als $db_beiseite im Container" ;;
 esac
 fehlerzeilen=$(dienst_log "$start" | grep -E '(FTL|ERR)\]' || true)

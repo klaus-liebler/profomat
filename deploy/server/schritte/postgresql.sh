@@ -79,9 +79,4 @@ else
     ok "Werkzeuge: $(/usr/lib/postgresql/17/bin/pg_dump --version)"
 fi
 
-# 5. Alte SQLite-Datei? Hinweis auf die Übernahme
-if [[ -n "$SQLITE_ALT" && -f "$DATEN/$SQLITE_ALT" ]]; then
-    info "Alte SQLite-Datenbank $DATEN/$SQLITE_ALT gefunden: beim nächsten Ausrollen übernehmen mit  .\deploy\server\deploy.ps1 -SqliteUebernehmen"
-    info "   (vorher prüft eine Probe-Übernahme in eine Wegwerf-Datenbank Zeilen und Prüfsummen jeder Tabelle)."
-fi
 ok "postgresql.sh fertig – jetzt ausrollen: .\deploy\server\deploy.ps1 (der Prüflauf zeigt vorher den Datenbankstand)"

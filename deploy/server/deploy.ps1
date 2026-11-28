@@ -18,7 +18,6 @@
 .EXAMPLE
     .\deploy\server\deploy.ps1                        # testen, bauen, hochladen, einspielen (fragt nach dem sudo-Passwort)
 .EXAMPLE
-    .\deploy\server\deploy.ps1 -SqliteUebernehmen    # einmalig: alte SQLite-Daten nach PostgreSQL übernehmen (mit Probe vorab)
 .EXAMPLE
     .\deploy\server\deploy.ps1 -Modus docker         # als Container ausrollen
 .EXAMPLE
@@ -51,10 +50,6 @@ param(
     [int] $Wartezeit = 0,
     # Hauptdatenbank beiseitelegen (umbenennen) und neu aufbauen lassen. Scheitert der Start, kommen vorige Version und Datenbank zurück.
     [switch] $DbNeu,
-    # Alte SQLite-Datenbank (SQLITE_ALT) einmalig nach PostgreSQL übernehmen – vorher Probe in eine Wegwerf-Datenbank
-    [switch] $SqliteUebernehmen,
-    # Alte SQLite-Datenbank bewusst liegen lassen und mit leerer Datenbank starten
-    [switch] $SqliteIgnorieren,
     # Rückfrage bei -DbNeu überspringen
     [switch] $OhneRueckfrage,
     # Tests vor dem Bauen überspringen (nur im Notfall)
@@ -128,7 +123,6 @@ function Auf-Server([string] $befehl, [string] $was) {
 
 if (-not $Modus) { $Modus = if ($MitRuntime) { "self-contained" } elseif ($konfig["MODUS"]) { $konfig["MODUS"] } else { "framework" } }
 if ($MitRuntime -and $Modus -ne "self-contained") { throw "-MitRuntime passt nicht zu -Modus $Modus." }
-if ($SqliteUebernehmen -and ($SqliteIgnorieren -or $DbNeu)) { throw "-SqliteUebernehmen schließt -SqliteIgnorieren und -DbNeu aus." }
 
 if ($Schritt) {
     if ($Schritt -notmatch '^[a-z0-9-]+$' -or -not (Test-Path (Join-Path $PSScriptRoot "schritte\$Schritt.sh"))) { throw "Unbekannter Schritt '$Schritt' (Dateien in deploy\server\schritte)." }
@@ -211,8 +205,6 @@ if ($LASTEXITCODE -ne 0) { throw "Archiv hochladen fehlgeschlagen." }
 $optionen = @("--modus", $Modus)
 if ($DbNeu) { $optionen += "--db-neu" }
 if ($Pruefen) { $optionen += "--pruefen" }
-if ($SqliteUebernehmen) { $optionen += "--sqlite-uebernehmen" }
-if ($SqliteIgnorieren) { $optionen += "--sqlite-ignorieren" }
 if ($Wartezeit -gt 0) { $optionen += @("--wartezeit", $Wartezeit) }
 Auf-Server "schritte/ausrollen.sh $($optionen -join ' ') /tmp/$dienst.tar.gz" $(if ($Pruefen) { "auf dem Server prüfen" } else { "einspielen" })
 if ($LASTEXITCODE -ne 0) { throw "Abgebrochen – Meldung oben. Eine vorhandene Version läuft unverändert weiter bzw. wurde wiederhergestellt." }

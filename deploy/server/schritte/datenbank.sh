@@ -6,15 +6,10 @@
 #                            zustand: Neu | Aktuell | Migrierbar | Neuaufbau | Fremd | Geschuetzt | NichtLesbar
 #                            Exitcode: 0 = startbereit (auch neu oder mit Migration), 3 = nur mit neu aufgebauter Datenbank (-DbNeu),
 #                            4 = nicht startbar, -DbNeu hilft nicht bzw. ist verboten, 5 = keine Verbindung
-#   <APP> --sqlite-uebernehmen <datei> [--probe]   (nur Systeme mit alter SQLite-Datenbank, SQLITE_ALT in konfiguration.env)
-#                            je Tabelle UEBERNAHME|tabelle|quelle|ziel|gleich, zuletzt UEBERNAHME_ERGEBNIS|ok|… bzw. |fehler|…
-# Beide laufen mit der NEUEN Version, als Dienstbenutzer und mit der Umgebung des Dienstes, während die alte Version weiterläuft.
+# Er läuft mit der NEUEN Version, als Dienstbenutzer und mit der Umgebung des Dienstes, während die alte Version weiterläuft.
 
 DB_LAGE=""            # neu | gleich | migration | neuaufbau
 DB_ZEILEN=""          # Ausgabe von --datenbankstand (nur DATENBANKSTAND-Zeilen)
-DB_UEBERNAHME=0       # 1 = alte SQLite-Daten werden beim Umschalten übernommen
-SQLITE_DATEI=""
-[[ -n "$SQLITE_ALT" ]] && SQLITE_DATEI="$DATEN/$SQLITE_ALT"
 
 # Text der großen roten Warnung bei -DbNeu (auch vom Rückweg genutzt)
 DBNEU_WARNUNG=(
@@ -46,9 +41,9 @@ app_werkzeug() {
     fi
 }
 
-# db_planen <quelle> <db_neu 0|1> <sqlite: uebernehmen|ignorieren|"">: was würde ein Start tun? Fehler über pruef_fehler.
+# db_planen <quelle> <db_neu 0|1>: was würde ein Start tun? Fehler über pruef_fehler.
 db_planen() {
-    local quelle="$1" db_neu="$2" sqlite="$3" ausgabe code rolle name zustand ein offen hinweis haupt_neu=0
+    local quelle="$1" db_neu="$2" ausgabe code rolle name zustand ein offen hinweis
     info "Prüflauf der neuen Version: Was würde ein Start mit den Datenbanken tun?"
     set +e; ausgabe=$(app_werkzeug "$quelle" --datenbankstand 2>&1); code=$?; set -e
     DB_ZEILEN=$(grep '^DATENBANKSTAND|' <<<"$ausgabe" || true)
@@ -58,7 +53,7 @@ db_planen() {
         printf '   %-12s %-28s %-12s %s\n' "$rolle" "$name" "$zustand" "$hinweis"
         case "$zustand" in
             Migrierbar) migrierbar=1 ;;
-            Neu) neu=1; [[ "$name" == "$DB_NAME" ]] && haupt_neu=1 ;;
+            Neu) neu=1 ;;
         esac
     done <<<"$DB_ZEILEN"
 
@@ -79,57 +74,7 @@ db_planen() {
             deuten <<<"$ausgabe"
             pruef_fehler "Prüflauf der neuen Version scheitert (Exitcode $code) – so würde sie auch nicht starten." ;;
     esac
-    (( db_neu )) && achtung "${DBNEU_WARNUNG[@]}"
-
-    # Alte SQLite-Datenbank (Umstellung auf PostgreSQL)
-    if [[ -n "$SQLITE_DATEI" && -f "$SQLITE_DATEI" ]]; then
-        if (( haupt_neu )) && (( ! db_neu )); then
-            case "$sqlite" in
-                uebernehmen) sqlite_probe "$quelle" ;;
-                ignorieren)  warn "Alte SQLite-Datenbank $SQLITE_DATEI wird NICHT übernommen (-SqliteIgnorieren); sie bleibt liegen, die Anwendung startet leer." ;;
-                *)  pruef_fehler "Alte SQLite-Datenbank $SQLITE_DATEI gefunden, PostgreSQL ist noch leer – übernehmen mit  deploy.ps1 -SqliteUebernehmen  (empfohlen, mit Probe) oder bewusst leer starten mit  -SqliteIgnorieren" ;;
-            esac
-        elif [[ "$sqlite" == "uebernehmen" ]]; then
-            pruef_fehler "-SqliteUebernehmen: Die Datenbank $DB_NAME ist nicht leer – übernommen wird nur in eine neue Datenbank (schon geschehen?)."
-        else
-            warn "Alte SQLite-Datei $SQLITE_DATEI liegt noch da (PostgreSQL ist schon in Gebrauch) – nach Prüfung nach $DATEN/beiseite/ verschieben."
-        fi
-    elif [[ "$sqlite" == "uebernehmen" ]]; then
-        pruef_fehler "-SqliteUebernehmen: keine alte SQLite-Datei ${SQLITE_DATEI:-(SQLITE_ALT nicht gesetzt)}."
-    fi
-}
-
-# Probe-Übernahme in eine Wegwerf-Datenbank: zeigt je Tabelle Zeilen und Vergleich; ändert die echte Datenbank nicht.
-sqlite_probe() {
-    local quelle="$1" ausgabe code tabellen abweichend
-    info "Probe-Übernahme der alten SQLite-Daten in eine Wegwerf-Datenbank (Quelle bleibt unverändert) …"
-    set +e; ausgabe=$(app_werkzeug "$quelle" --sqlite-uebernehmen "$SQLITE_DATEI" --probe 2>&1); code=$?; set -e
-    tabellen=$(grep -c '^UEBERNAHME|' <<<"$ausgabe" || true)
-    abweichend=$(grep '^UEBERNAHME|' <<<"$ausgabe" | grep -v '|gleich$' || true)
-    grep -E '^(Quelle|Ziel|EF-Probe):' <<<"$ausgabe" | sed 's/^/   /' || true
-    grep '^UEBERNAHME|' <<<"$ausgabe" | awk -F'|' '$4 > 0 { printf "   %-28s %8s Zeilen  %s\n", $2, $4, $5 }' | head -n 60 || true
-    if (( code == 0 )) && grep -q '^UEBERNAHME_ERGEBNIS|ok|' <<<"$ausgabe" && [[ -z "$abweichend" ]]; then
-        ok "Probe-Übernahme: $tabellen Tabellen, alle Zeilen und Prüfsummen gleich ($(grep '^UEBERNAHME_ERGEBNIS|' <<<"$ausgabe" | cut -d'|' -f3- | tr '|' ' '))"
-        DB_UEBERNAHME=1
-    else
-        [[ -n "$abweichend" ]] && sed 's/^/   ABWEICHUNG: /' <<<"$abweichend"
-        grep -E '^UEBERNAHME_ERGEBNIS\|fehler' <<<"$ausgabe" | cut -d'|' -f3- | sed 's/^/   /' || tail -n 15 <<<"$ausgabe" | sed 's/^/   /'
-        pruef_fehler "Probe-Übernahme der SQLite-Daten fehlgeschlagen (Exitcode $code) – nichts übernommen, nichts geändert."
-    fi
-}
-
-# Echte Übernahme (Schritt 4, alte Version angehalten): 0 = übernommen und geprüft
-sqlite_uebernehmen() {
-    local quelle="$1" ausgabe code
-    info "Übernahme der alten SQLite-Daten nach PostgreSQL (eine Transaktion, je Tabelle Zeilen und Prüfsumme verglichen) …"
-    set +e; ausgabe=$(app_werkzeug "$quelle" --sqlite-uebernehmen "$SQLITE_DATEI" 2>&1); code=$?; set -e
-    if (( code == 0 )) && grep -q '^UEBERNAHME_ERGEBNIS|ok|' <<<"$ausgabe" && ! grep '^UEBERNAHME|' <<<"$ausgabe" | grep -qv '|gleich$'; then
-        ok "übernommen: $(grep '^UEBERNAHME_ERGEBNIS|' <<<"$ausgabe" | cut -d'|' -f3- | tr '|' ' ')"
-        grep '^UEBERNAHME|' <<<"$ausgabe" > "$SICHERUNGEN/uebernahme-$(date +%Y%m%d-%H%M%S).txt" || true
-        return 0
-    fi
-    tail -n 20 <<<"$ausgabe" | cut -c1-220 | sed 's/^/   /'
-    return 1
+    if (( db_neu )); then achtung "${DBNEU_WARNUNG[@]}"; fi
 }
 
 # Bekannte Meldungen im Startlog bzw. in der Ausgabe → Ursache und nächster Schritt (Text auf stdin)
@@ -175,7 +120,7 @@ db_zurueck() {
             db_vorhanden "$DB_NAME" && db_umbenennen "$DB_NAME" "${DB_NAME}_$kennung"
             [[ -n "$beiseite" ]] && db_vorhanden "$beiseite" && db_umbenennen "$beiseite" "$DB_NAME"
             ok "Datenbank $DB_NAME: voriger Stand zurück (die neue liegt als ${DB_NAME}_$kennung bereit)" ;;
-        migration|uebernahme)
+        migration)
             # neu entstandene Datenbanken verwerfen, vorhandene aus der Sicherung von vor dem Lauf
             for d in $(db_liste); do
                 [[ " $vorher " == *" $d "* ]] || { db_umbenennen "$d" "${d}_$kennung"; ok "neu angelegte Datenbank $d beiseitegelegt (${d}_$kennung)"; }
@@ -184,10 +129,6 @@ db_zurueck() {
                 d="${paar%%=*}"
                 db_vorhanden "$d" && db_umbenennen "$d" "${d}_$kennung"
                 db_aus_dump "$d" "${paar#*=}" && ok "Datenbank $d aus der Sicherung ${paar#*=} zurückgesetzt"
-            done
-            if [[ "$aenderung" == "uebernahme" && -n "$SQLITE_DATEI" ]]; then
-                local alt; alt=$(ls -1t "$DATEN/beiseite/$(basename "$SQLITE_DATEI")".uebernommen-* 2>/dev/null | head -1 || true)
-                [[ -n "$alt" ]] && mv "$alt" "$SQLITE_DATEI" && ok "alte SQLite-Datei wieder an ihrem Platz: $SQLITE_DATEI"
-            fi ;;
+            done ;;
     esac
 }

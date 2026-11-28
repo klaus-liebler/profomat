@@ -20,7 +20,6 @@ ZIEL="/var/backups/$DIENST"
 STATUS="$ZIEL/letzte-sicherung.txt"
 KONFIG="/etc/$DIENST/sicherung.env"
 ORDNER="@SICHERN_ORDNER@"
-SQLITE_ALT="@SQLITE_ALT@"
 AGE_EMPFAENGER=""
 KOPIE_ZIEL=""
 # shellcheck disable=SC1090
@@ -79,7 +78,7 @@ else
     [[ "$art" == "vor-update" ]] && exit 1
 fi
 
-# 2. Schlüsselordner und eine noch nicht übernommene SQLite-Datei (Umstellung)
+# 2. Schlüssel- und Datenordner
 for o in $ORDNER; do
     [[ -d "$DATEN/$o" ]] || continue
     tarball="$ZIEL/$art-$zeit-$o.tar.gz"
@@ -87,12 +86,6 @@ for o in $ORDNER; do
     ablegen "$tarball"
     echo "DATEI|$o|$tarball"
 done
-if [[ -n "$SQLITE_ALT" && -f "$DATEN/$SQLITE_ALT" ]] && command -v sqlite3 >/dev/null; then
-    datei="$ZIEL/$art-$zeit-$SQLITE_ALT"
-    sqlite3 "$DATEN/$SQLITE_ALT" ".backup '$datei'"
-    ablegen "$datei"
-    echo "DATEI|$SQLITE_ALT|$datei"
-fi
 
 printf '%s %s %s (Probe: %s)\n' "$(date -Iseconds)" "$art" "${#ausgaben[@]} Dateien" "${proben[*]:-keine Datenbank}" > "$STATUS"
 chown "$DIENST:$DIENST" "$STATUS"; chmod 0640 "$STATUS"

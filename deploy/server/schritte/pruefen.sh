@@ -17,7 +17,7 @@ pruef_ende() {
 }
 
 # Paketnamen (Debian/Ubuntu) für fehlende Programme – nur für die Meldung
-declare -A PAKET_FUER=( [nginx]=nginx [curl]=curl [sqlite3]=sqlite3 [tar]=tar [ss]=iproute2 [journalctl]=systemd [systemd-run]=systemd
+declare -A PAKET_FUER=( [nginx]=nginx [curl]=curl [tar]=tar [ss]=iproute2 [journalctl]=systemd [systemd-run]=systemd
                         [systemctl]=systemd [docker]="docker.io docker-compose-v2" [flock]=util-linux [df]=coreutils [awk]=gawk [sha256sum]=coreutils )
 
 system_pruefen() {
