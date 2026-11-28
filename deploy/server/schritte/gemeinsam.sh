@@ -26,6 +26,7 @@ DB_PORT="${DB_PORT:?DB_PORT fehlt in konfiguration.env}"
 VERBINDUNG="${VERBINDUNG:?VERBINDUNG fehlt in konfiguration.env}"
 DOCKER_ORDNER="/opt/$DIENST-docker"
 SICHERN_ORDNER="${SICHERN_ORDNER:-schluessel}"
+DB_PARAMETER="${DB_PARAMETER:-}"   # Startparameter für PostgreSQL, z. B. "-c max_locks_per_transaction=256"
 VERBOTEN_MUSTER="${VERBOTEN_MUSTER:-^\s*(Anmeldung__TestanmeldungErlaubt|Demodaten__Anlegen)\s*=\s*[Tt]rue}"
 
 info()  { printf '\033[1;34m»\033[0m %s\n' "$*"; }

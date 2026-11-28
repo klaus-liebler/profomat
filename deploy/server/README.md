@@ -18,7 +18,8 @@ nur ergänzen · Sicherung vor jeder Änderung · Start beobachten und bei Fehle
 
 Die **Datenbank** (PostgreSQL 17) läuft in jeder Betriebsart als eigener Container `<dienst>-db` (Volume `<dienst>-db`, nur
 `127.0.0.1:<DB_PORT>`, im Modus docker zusätzlich im Netz `<dienst>-netz`). Ein Wechsel der Betriebsart (`deploy.ps1 -Modus docker`)
-lässt die Daten, wo sie sind. Docker braucht deshalb jeder Server.
+lässt die Daten, wo sie sind. Docker braucht deshalb jeder Server. Startparameter für PostgreSQL (z. B. `-c max_locks_per_transaction=256`) stehen
+in `DB_PARAMETER` (konfiguration.env); sie gelten beim Anlegen des Containers.
 
 ## Dateien
 

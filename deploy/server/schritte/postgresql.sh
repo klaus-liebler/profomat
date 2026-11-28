@@ -35,13 +35,16 @@ docker network inspect "$DB_NETZ" >/dev/null 2>&1 || { docker network create "$D
 if docker ps -a --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
     docker start "$DB_CONTAINER" >/dev/null
     ok "Container $DB_CONTAINER läuft (vorhanden, übernommen)"
+    if [[ -n "$DB_PARAMETER" ]] && ! docker inspect -f '{{join .Config.Cmd " "}}' "$DB_CONTAINER" 2>/dev/null | grep -qF -- "$DB_PARAMETER"; then
+        warn "Container $DB_CONTAINER läuft ohne die Startparameter „$DB_PARAMETER“ (konfiguration.env) – neu anlegen: Sicherung, docker rm, postgresql.sh, Rücksicherung"
+    fi
 else
     docker run -d --name "$DB_CONTAINER" --restart unless-stopped --network "$DB_NETZ" \
         -p "127.0.0.1:$DB_PORT:5432" \
         -v "$DIENST-db:/var/lib/postgresql/data" \
         -e POSTGRES_USER="$DIENST" -e POSTGRES_PASSWORD="$POSTGRES_PASSWORD" -e POSTGRES_DB="$DB_NAME" \
-        postgres:17 >/dev/null
-    ok "Container $DB_CONTAINER angelegt (postgres:17, 127.0.0.1:$DB_PORT, Volume $DIENST-db)"
+        postgres:17 ${DB_PARAMETER:+postgres $DB_PARAMETER} >/dev/null   # DB_PARAMETER bewusst ungequotet: einzelne Wörter
+    ok "Container $DB_CONTAINER angelegt (postgres:17${DB_PARAMETER:+ $DB_PARAMETER}, 127.0.0.1:$DB_PORT, Volume $DIENST-db)"
 fi
 if ! docker inspect -f '{{range $n, $_ := .NetworkSettings.Networks}}{{$n}} {{end}}' "$DB_CONTAINER" | grep -qw "$DB_NETZ"; then
     docker network connect "$DB_NETZ" "$DB_CONTAINER" && ok "Container $DB_CONTAINER ins Netz $DB_NETZ (für den Modus docker)"
