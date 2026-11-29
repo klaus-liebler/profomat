@@ -30,6 +30,7 @@ public static class Registrierung
         dienste.AddScoped<Beschriftung.BeschriftungDienst>();
         dienste.AddScoped<Hausarbeiten.HausarbeitDienst>();
         dienste.AddScoped<Gefache.GefachDienst>();
+        dienste.Configure<Finanzen.KiOptionen>(konfiguration.GetSection(Finanzen.KiOptionen.Abschnitt));
         dienste.AddScoped<Finanzen.FinanzDienst>();
         return dienste;
     }

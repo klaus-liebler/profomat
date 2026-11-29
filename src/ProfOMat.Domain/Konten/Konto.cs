@@ -114,6 +114,15 @@ public sealed class Konto
     /// <summary>SHA-256-Hashes der noch nicht verwendeten Wiederherstellungscodes, durch „;“ getrennt.</summary>
     public string? Wiederherstellungscodes { get; private set; }
 
+    /// <summary>
+    /// Eigener API-Schlüssel für Claude (Anthropic), verschlüsselt (Data Protection); nie im Klartext gespeichert oder angezeigt.
+    /// Jede Person arbeitet auf ihrem eigenen Kontingent (FA-720).
+    /// </summary>
+    public string? KiSchluessel { get; private set; }
+
+    /// <summary>Erkennungszeichen des hinterlegten Schlüssels für die Anzeige (z. B. „sk-ant-…AbCd“).</summary>
+    public string? KiSchluesselHinweis { get; private set; }
+
     public IReadOnlyList<KontoRolle> Rollen => rollen;
 
     /// <summary>Verknüpfte Konten bei Identitätsdiensten (SAML, OIDC).</summary>
@@ -174,6 +183,14 @@ public sealed class Konto
     public void ZweitenFaktorSetzen(bool aktiv) => ZweiterFaktorAktiv = aktiv;
 
     public void AuthenticatorSchluesselSetzen(string? geschuetzt) => AuthenticatorSchluessel = string.IsNullOrEmpty(geschuetzt) ? null : geschuetzt;
+
+    /// <param name="geschuetzt">Verschlüsselter Schlüssel; <c>null</c> entfernt ihn.</param>
+    /// <param name="hinweis">Erkennungszeichen ohne den geheimen Teil.</param>
+    public void KiSchluesselSetzen(string? geschuetzt, string? hinweis)
+    {
+        KiSchluessel = string.IsNullOrEmpty(geschuetzt) ? null : geschuetzt;
+        KiSchluesselHinweis = KiSchluessel is null ? null : hinweis;
+    }
 
     public void WiederherstellungscodesSetzen(IEnumerable<string> hashes)
     {

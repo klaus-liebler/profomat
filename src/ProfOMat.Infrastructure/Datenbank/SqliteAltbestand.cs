@@ -135,6 +135,17 @@ public static class SqliteAltbestand
             version = 20;
         }
 
+        if (version == 20)
+        {
+            // Eigener API-Schlüssel für Claude je Konto (FA-720); PostgreSQL: Migration KiSchluessel
+            await SpaltenErgaenzenAsync(db, 21,
+            [
+                (typeof(ProfOMat.Domain.Konten.Konto), nameof(ProfOMat.Domain.Konten.Konto.KiSchluessel), "TEXT NULL"),
+                (typeof(ProfOMat.Domain.Konten.Konto), nameof(ProfOMat.Domain.Konten.Konto.KiSchluesselHinweis), "TEXT NULL"),
+            ], abbruch);
+            version = 21;
+        }
+
         if (version != ProfOMatDbContext.Schemaversion)
         {
             throw new InvalidOperationException(

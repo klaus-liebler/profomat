@@ -25,8 +25,8 @@ public static partial class InvestitionsantraegeJson
 
     public static string Prompt(string? laborbereich) => $$"""
         Im angehängten PDF steht die Liste der Investitionsanträge der Fakultät (Spalten: Lfd. Nr., Innenauftrag, Antragsteller/verantwortlich,
-        Investition (Kurzbeschreibung), Sachkosten, Neu, Ersatz, Begründung). Erstelle daraus ausschließlich ein JSON-Objekt (ohne Erklärungen,
-        ohne Markdown) mit genau dieser Struktur:
+        Investition (Kurzbeschreibung), Sachkosten, Neu, Ersatz, Begründung). Erstelle daraus ein JSON-Objekt mit genau dieser Struktur und antworte
+        nur damit – ohne Erklärungen davor oder danach (ein einzelner ```json-Codeblock ist in Ordnung):
 
         {
           "format": "{{Format}}",
@@ -56,7 +56,41 @@ public static partial class InvestitionsantraegeJson
           werden kann?“ vollständig.
         - "sachkosten": Betrag als Zahl mit Punkt als Dezimaltrennzeichen, ohne Tausenderpunkte und ohne „€“ (Summenzeilen weglassen).
         - "art": „Neu“ oder „Ersatz“ (je nachdem, welche Spalte angekreuzt ist), sonst weglassen.
+        - "innenauftrag": genau 8 Ziffern; fehlt er im PDF, das Feld weglassen.
+        - Nichts erfinden oder schätzen: Was im PDF nicht steht, weglassen. Zwischenüberschriften, Summen- und Übertragszeilen sind keine Anträge.
+        - Vor der Antwort prüfen: jede Lfd. Nr. genau einmal, alle Anträge{{(string.IsNullOrWhiteSpace(laborbereich) ? "" : " des Laborbereichs")}} vollständig, Beträge wie im PDF.
         """;
+
+    /// <summary>
+    /// Antwort der KI für das Eingabefeld aufbereiten: nur das JSON-Objekt (ohne Codeblock und Begleittext), eingerückt.
+    /// Ist es kein lesbares JSON, bleibt der Text unverändert – die Prüfung zeigt dann den Fehler.
+    /// </summary>
+    public static string Aufbereiten(string antwort)
+    {
+        ArgumentNullException.ThrowIfNull(antwort);
+        var start = antwort.IndexOf('{', StringComparison.Ordinal);
+        var ende = antwort.LastIndexOf('}');
+        if (start < 0 || ende <= start)
+        {
+            return antwort.Trim();
+        }
+
+        try
+        {
+            using var dok = JsonDocument.Parse(antwort[start..(ende + 1)], new JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
+            return JsonSerializer.Serialize(dok.RootElement, Eingerueckt);
+        }
+        catch (JsonException)
+        {
+            return antwort.Trim();
+        }
+    }
+
+    private static readonly JsonSerializerOptions Eingerueckt = new()
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
 
     public sealed record Eintrag(string Antragsnummer, string? Innenauftrag, string? Laborbereich, string? Antragsteller, string Investition, decimal Sachkosten,
         Anschaffungsart? Anschaffung, string? Begruendung);

@@ -220,6 +220,48 @@ public sealed partial class FinanzDienst
         return new(inhalt.Beschluss, liste, uebrige);
     }
 
+    /// <summary>
+    /// Beschlussliste direkt über die Claude-API auslesen (FA-720): das PDF geht mit dem Prompt aus <see cref="InvestitionsantraegeJson.Prompt"/>
+    /// und dem eigenen API-Schlüssel der handelnden Person an Claude; zurück kommt das JSON für <see cref="AntraegeVorschauAsync"/>.
+    /// Gespeichert wird hier noch nichts – erst nach Sichtprüfung mit <see cref="AntraegeUebernehmenAsync"/>. Das PDF wird nicht abgelegt.
+    /// </summary>
+    public async Task<string> AntraegeAusPdfAsync(Guid teamId, byte[] pdf, string? laborbereich, CancellationToken abbruch = default)
+    {
+        ArgumentNullException.ThrowIfNull(pdf);
+        var (wer, _) = await TeamMitRechtAsync(teamId, abbruch);
+        var konto = await daten.FindenAsync<Konto>(wer.KontoIdPflicht, abbruch);
+        KiFreigabe(konto).Sicherstellen();
+        PdfPruefen(pdf, kiOptionen.Value.MaxPdfMegabyte);
+        var antwort = await kiLeser.PdfAuslesenAsync(kiSchutz.Entschuetzen(konto!.KiSchluessel!), pdf, InvestitionsantraegeJson.Prompt(laborbereich), abbruch);
+        protokoll.Eintragen(wer, "Finanzen.Investitionsantraege",
+            FormattableString.Invariant($"Beschlussliste per Claude-API ausgelesen ({antwort.Modell}, {antwort.Eingabetokens} + {antwort.Ausgabetokens} Tokens)"), teamId);
+        await daten.SpeichernAsync(abbruch);
+        return InvestitionsantraegeJson.Aufbereiten(antwort.Text);
+    }
+
+    /// <summary>Direktes Auslesen per API braucht einen eigenen, hinterlegten API-Schlüssel (Profil).</summary>
+    public static Freigabe KiFreigabe(Konto? konto)
+        => konto?.KiSchluessel is not null ? Freigabe.Ja
+            : Freigabe.Nein("Dafür braucht es Ihren eigenen API-Schlüssel für Claude – unter Profil → „KI-Zugang (Claude)“ eintragen. Ohne Schlüssel geht es über den KI-Chat unten.");
+
+    private static void PdfPruefen(byte[] pdf, int maxMegabyte)
+    {
+        if (pdf.Length == 0)
+        {
+            throw new FachlicherFehler("Die Datei ist leer.");
+        }
+
+        if (pdf.Length > maxMegabyte * 1024L * 1024L)
+        {
+            throw new FachlicherFehler($"Das PDF ist größer als {maxMegabyte} MB.");
+        }
+
+        if (pdf.Length < 5 || pdf[0] != '%' || pdf[1] != 'P' || pdf[2] != 'D' || pdf[3] != 'F' || pdf[4] != '-')
+        {
+            throw new FachlicherFehler("Das ist kein PDF.");
+        }
+    }
+
     /// <param name="anlegen">Antragsnummern aus der Vorschau, die als neue Investitionstöpfe angelegt werden sollen.</param>
     public async Task<int> AntraegeUebernehmenAsync(Guid teamId, string json, IReadOnlyCollection<string> anlegen, CancellationToken abbruch = default)
     {

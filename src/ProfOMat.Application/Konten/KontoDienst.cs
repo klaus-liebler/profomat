@@ -41,7 +41,7 @@ public sealed record EinladungsInfo(EinladungsArt Art, string? Notiz, DateTimeOf
 /// Studierende brauchen kein Konto.
 /// </summary>
 public sealed partial class KontoDienst(IDaten daten, IAktuellerBenutzer aktuell, Protokoll protokoll, TimeProvider uhr, UserManager<Konto> identitaet,
-    ISicherheitsprotokoll sicherheit)
+    ISicherheitsprotokoll sicherheit, Finanzen.IKiSchluesselschutz kiSchutz, Finanzen.IKiDokumentleser kiLeser)
 {
     public const int MinPasswortLaenge = 12;
     public const int EinladungTageStandard = 7;
