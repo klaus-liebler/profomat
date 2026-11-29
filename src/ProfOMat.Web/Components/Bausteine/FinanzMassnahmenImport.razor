@@ -217,8 +217,10 @@
         {
             try
             {
-                await ModulAsync();
-                await modul!.InvokeVoidAsync("ablage", ablage);
+                if (await ModulAsync() is { } m)
+                {
+                    await m.InvokeVoidAsync("ablage", ablage);
+                }
             }
             catch (JSException)
             {
@@ -227,8 +229,18 @@
         }
     }
 
-    private async Task<IJSObjectReference> ModulAsync()
-        => modul ??= await JS.InvokeAsync<IJSObjectReference>("import", Navigation.ToAbsoluteUri("finanzen.js").ToString());
+    /// <summary>Lädt finanzen.js einmal; null, wenn der Browser das Modul nicht laden kann.</summary>
+    private async Task<IJSObjectReference?> ModulAsync()
+    {
+        try
+        {
+            return modul ??= await JS.InvokeAsync<IJSObjectReference>("import", Navigation.ToAbsoluteUri("finanzen.js").ToString());
+        }
+        catch (JSException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>PDF per Ziehen oder Auswahl: an Claude, Ergebnis ins JSON-Feld, gleich prüfen – gespeichert wird erst mit „Übernehmen“.</summary>
     private async Task PdfGewaehltAsync(InputFileChangeEventArgs e)
@@ -242,7 +254,6 @@
         }
 
         (kiLaeuft, pdfName, antraege) = (true, e.File.Name, null);
-        StateHasChanged();
         try
         {
             using var puffer = new MemoryStream();
@@ -351,7 +362,8 @@
         bool ok;
         try
         {
-            ok = await (await ModulAsync()).InvokeAsync<bool>("kopieren", fuerAntraege ? InvestitionsantraegeJson.Prompt(laborbereich) : InvestitionenJson.Prompt(laborbereich));
+            var m = await ModulAsync();
+            ok = m is not null && await m.InvokeAsync<bool>("kopieren", fuerAntraege ? InvestitionsantraegeJson.Prompt(laborbereich) : InvestitionenJson.Prompt(laborbereich));
         }
         catch (JSException)
         {

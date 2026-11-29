@@ -188,8 +188,13 @@ internal sealed partial class ClaudeDokumentleser : IKiDokumentleser
                     eingabe = Zahl(d["message"]?["usage"]?["input_tokens"]) + Zahl(d["message"]?["usage"]?["cache_read_input_tokens"])
                               + Zahl(d["message"]?["usage"]?["cache_creation_input_tokens"]);
                     break;
-                case "content_block_delta" when (string?)d!["delta"]?["type"] == "text_delta":
-                    text.Append((string?)d["delta"]!["text"]);
+                case "content_block_delta":
+                    var delta = d!["delta"];
+                    if (delta is not null && delta["type"]?.GetValue<string>() == "text_delta")
+                    {
+                        text.Append(delta["text"]?.GetValue<string>());
+                    }
+
                     break;
                 case "message_delta":
                     grund = (string?)d!["delta"]?["stop_reason"] ?? grund;
