@@ -80,6 +80,7 @@ Grundlage ist ASP.NET Core Identity mit eigenem Speicher über das Kontomodell (
 | Sicherungen verschlüsselt | ⚠️ | `sicherung.sh` verschlüsselt mit `age`, sobald `/etc/profomat/sicherung.env` einen öffentlichen Schlüssel nennt; Kopie außer Haus per rsync/rclone. Auf dem Server noch nicht eingerichtet. Sicherungen vor Updates bleiben für den Rückweg unverschlüsselt (0640). |
 | Systemsiegel-, Cookie- und SAML-Schlüssel | ✅ | `/var/lib/profomat/schluessel` (auch die Data-Protection-Schlüssel für die TOTP-Geheimnisse und `saml-sp.pfx`), nie im Repository, in der Sicherung enthalten. Geht der Ordner verloren, müssen alle ihren zweiten Faktor neu einrichten. |
 | Personendaten in Logs | ✅ | Nur Pseudonyme und Antragsnummern (Regel in CLAUDE.md). |
+| API-Schlüssel für Claude (FA-720) | ✅ | Je Person eigener Schlüssel, mit Data Protection verschlüsselt in `Konten.KiSchluessel` (dieselben Schlüssel wie bei den TOTP-Geheimnissen; geht der Ordner verloren, tragen alle ihren Schlüssel neu ein). Nie angezeigt, nie geloggt (`x-api-key` im HTTP-Log maskiert); Hinterlegen/Entfernen im Sicherheitsprotokoll. Ausgehend nur HTTPS zu `api.anthropic.com`; das PDF der Beschlussliste geht dorthin und wird in ProfOMat nicht gespeichert. Empfehlung an die Lehrenden: eigener Schlüssel mit Ausgabenlimit. |
 
 ## 6. Betrieb
 

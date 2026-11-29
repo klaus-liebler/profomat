@@ -44,7 +44,8 @@ public sealed record Importvorschau(
 /// Jede Aktion prüft die Mitgliedschaft im Team; Buchungstexte (mit Namen) erscheinen nicht im Protokoll.
 /// </summary>
 public sealed partial class FinanzDienst(IDaten daten, IAktuellerBenutzer aktuell, Protokoll protokoll, TimeProvider uhr, Ortszeit zeit, IFinanzDokumente dokumente, ISqmListenLeser sqmLeser,
-    Postausgang postausgang, Microsoft.Extensions.Options.IOptions<ProfOMatOptionen> optionen)
+    Postausgang postausgang, Microsoft.Extensions.Options.IOptions<ProfOMatOptionen> optionen, IKiDokumentleser kiLeser, IKiSchluesselschutz kiSchutz,
+    Microsoft.Extensions.Options.IOptions<KiOptionen> kiOptionen)
 {
     /// <summary>Laborteams anlegen Lehrende; Mitglied kann jedes Konto werden, das ein Mitglied aufnimmt.</summary>
     public static Freigabe TeamsAnlegen(Benutzer wer)

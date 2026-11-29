@@ -25,6 +25,24 @@ internal sealed class TestBenutzer : IAktuellerBenutzer
     public ValueTask<Benutzer> ErmittelnAsync(CancellationToken abbruch = default) => ValueTask.FromResult(Aktuell);
 }
 
+/// <summary>Claude-API für Tests: nimmt Schlüssel mit „sk-ant-gut“ an, liefert <see cref="Antwort"/> und merkt sich die letzte Anfrage.</summary>
+internal sealed class TestKiLeser : Finanzen.IKiDokumentleser
+{
+    public string Antwort { get; set; } = "{}";
+
+    public (string Schluessel, int PdfBytes, string Prompt)? Letzte { get; private set; }
+
+    public Task<Finanzen.KiAntwort> PdfAuslesenAsync(string apiSchluessel, byte[] pdf, string prompt, CancellationToken abbruch = default)
+    {
+        Letzte = (apiSchluessel, pdf.Length, prompt);
+        return Task.FromResult(new Finanzen.KiAntwort(Antwort, "claude-test", 1000, 200));
+    }
+
+    public Task SchluesselPruefenAsync(string apiSchluessel, CancellationToken abbruch = default)
+        => apiSchluessel.StartsWith("sk-ant-gut", StringComparison.Ordinal) ? Task.CompletedTask
+            : throw new Domain.Gemeinsam.FachlicherFehler("Die Claude-API hat Ihren API-Schlüssel abgelehnt.");
+}
+
 /// <summary>
 /// Vollständige Anwendung mit eigener PostgreSQL-Wegwerfdatenbank (Kopie der migrierten Vorlage, deploy/docker-compose.yml), Demodaten,
 /// fester Uhr. Mit <c>sqlite: true</c> stattdessen eine alte SQLite-Datei in-memory (für die Aufwertungskette der Übernahme).
@@ -90,6 +108,8 @@ internal sealed class TestUmgebung : IAsyncDisposable
         dienste.AddSingleton<TimeProvider>(new FakeTimeProvider(new DateTimeOffset(2026, 11, 20, 9, 0, 0, TimeSpan.Zero)));
         dienste.AddSingleton<TestBenutzer>();
         dienste.AddSingleton<IAktuellerBenutzer>(d => d.GetRequiredService<TestBenutzer>());
+        dienste.AddSingleton<TestKiLeser>();
+        dienste.AddSingleton<Finanzen.IKiDokumentleser>(d => d.GetRequiredService<TestKiLeser>());   // nie die echte Claude-API
         if (sqlite)
         {
             // PostgreSQL-Registrierung durch SQLite ersetzen (alle Bausteine des Kontexts, sonst sammeln sich die Konfigurationen)
