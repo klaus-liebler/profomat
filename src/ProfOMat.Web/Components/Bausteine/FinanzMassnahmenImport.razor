@@ -89,7 +89,7 @@
 
     <div class="pm-field">
         <label class="pm-lbl" for="an-json">Ergebnis (JSON) – von Claude eingetragen oder aus dem KI-Chat eingefügt, hier noch änderbar</label>
-        <textarea id="an-json" class="pm-textarea pm-mono" rows="8" @bind="antraegeJson" placeholder="{ &quot;format&quot;: &quot;profomat-investitionsantraege-v1&quot;, … }"></textarea>
+        <textarea id="an-json" class="pm-textarea pm-mono" rows="8" @bind="antraegeJson" placeholder='{ "format": "profomat-investitionsantraege-v1", … }'></textarea>
     </div>
     <div class="pm-row">
         <BegruendeterButton Text="Prüfen" Click="AntraegePruefenAsync" Beschaeftigt="@beschaeftigt"
@@ -166,7 +166,7 @@
     </div>
     <div class="pm-field">
         <label class="pm-lbl" for="ki-json">Antwort des KI-Chats (JSON)</label>
-        <textarea id="ki-json" class="pm-textarea pm-mono" rows="8" @bind="json" placeholder="{ &quot;format&quot;: &quot;profomat-investitionen-v1&quot;, … }"></textarea>
+        <textarea id="ki-json" class="pm-textarea pm-mono" rows="8" @bind="json" placeholder='{ "format": "profomat-investitionen-v1", … }'></textarea>
     </div>
     <div class="pm-row">
         <BegruendeterButton Text="Prüfen" Click="KiPruefenAsync" Beschaeftigt="@beschaeftigt"
