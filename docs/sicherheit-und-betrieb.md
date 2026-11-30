@@ -24,7 +24,7 @@ Stand: 26.11.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 | Punkt | Stand | Umsetzung / offen |
 |---|---|---|
 | Nur intern / VPN | ❌ | Bewusst öffentlich: Studierende unterschreiben ohne Konto über persönliche Links (`deploy/server/nginx/profomat-locations.conf`). Für einen rein internen Betrieb müsste nginx die Verwaltungspfade per `allow`/`deny` auf Hochschulnetz und VPN beschränken; die Studierendenlinks blieben öffentlich. |
-| Host-Firewall | ✅ | ufw auf dem gemeinsamen Server: 80 und 443 offen, SSH nur aus dem VPN (VibeVHS-Kit, Schritt 07). |
+| Host-Firewall | ✅ | ufw auf dem gemeinsamen Server: 80 und 443 offen, SSH nur aus dem VPN (VhsPerfekt-Kit, Schritt 07). |
 | Kestrel nur lokal | ✅ | `ASPNETCORE_URLS=http://127.0.0.1:5082` in `deploy/server/systemd/profomat.service`. |
 | Datenbank nicht im Netz | ✅ | PostgreSQL 17 im eigenen Container `profomat-db`, nur auf `127.0.0.1` (nativ) bzw. im Container-Netz ohne veröffentlichten Port (Docker); Passwort zufällig je Instanz in `/etc/profomat/postgres.env` (0600). Bis 11/2026 SQLite. |
 
@@ -32,7 +32,7 @@ Stand: 26.11.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Punkt | Stand | Umsetzung / offen |
 |---|---|---|
-| TLS 1.2/1.3, HTTP → HTTPS | ✅ | Gemeinsames Grundgerüst `liebler.conf` (VibeVHS-Kit), Hochschulzertifikat. |
+| TLS 1.2/1.3, HTTP → HTTPS | ✅ | Gemeinsames Grundgerüst `liebler.conf` (VhsPerfekt-Kit), Hochschulzertifikat. |
 | HSTS | ⚠️ | In `liebler.conf` noch auskommentiert; die Anwendung setzt HSTS außerhalb der Entwicklung selbst. |
 | Security-Header (CSP, X-Frame-Options, nosniff) | ✅ | In der Anwendung (`Sicherheitsheader.cs`): CSP ohne `unsafe-inline` für Skripte, `frame-ancestors 'none'`. nginx setzt zusätzlich nur `nosniff`. |
 | `server_tokens off` | ✅ | `liebler.conf`. |
@@ -90,7 +90,7 @@ Grundlage ist ASP.NET Core Identity mit eigenem Speicher über das Kontomodell (
 | Ausrollen | ✅ | Gemeinsames Deploy-Kit (`deploy/server`, in allen vier Systemen gleich): Prüfphase ohne Änderung (Programme, Docker, Port, Platz, Unit, nginx, Datenbankstand der neuen Version, Probe-Übernahme), Sicherung, nur ergänzende Konfigurationsänderungen (systemd-Drop-in), Startbeobachtung mit Countdown und sofortigem Rückweg bei Absturz oder Fehler im Log, Rückweg von Hand samt Datenbank (`-Zurueck`). Drei Arten: framework, self-contained, docker; Datenbank immer im eigenen Container. Simulation mit echtem PostgreSQL (56 Prüfungen); Docker-Modus noch nicht auf einem echten Server gelaufen. |
 | Datenbankschema | ✅ | EF-Core-Migrationen; vor jedem Ausrollen meldet die NEUE Version per `--datenbankstand`, was ein Start täte (neu, aktuell, migrierbar, fremd). Alte SQLite-Daten am 28.11.2026 per `--sqlite-uebernehmen` mit Zeilen- und Prüfsummenvergleich je Tabelle übernommen. |
 | Sicherung | ✅ | Vor jedem Update und nachts: `pg_dump` jeder Datenbank, jedes Mal in eine Wegwerf-Datenbank zurückgespielt (Rücksicherungsprobe), dazu die Schlüssel; Statusdatei, optional mit `age` verschlüsselt und außer Haus. |
-| Patch-Management | ⚠️ | .NET-Runtime per Timer (VibeVHS-Kit), OS über Ubuntu-Updates; NuGet-Prüfung `dotnet list package --vulnerable` nur von Hand. |
+| Patch-Management | ⚠️ | .NET-Runtime per Timer (VhsPerfekt-Kit), OS über Ubuntu-Updates; NuGet-Prüfung `dotnet list package --vulnerable` nur von Hand. |
 | Logs | ⚠️ | Serilog in `/var/log/profomat` (30 Tage) und journald, auf Wunsch als JSON (`Betrieb:Logformat=json`); Tokens in Pfaden maskiert. OTLP vorbereitet (`Betrieb:Otlp:Endpunkt`). **Keine Anbindung an einen zentralen Log-Server eingerichtet.** |
 | Monitoring | ✅ | `/gesund` (wie bisher), `/gesund/live`, `/gesund/bereit` (Datenbank, Platz, Zertifikatsablauf), `/gesund/version`; Prometheus `/metrics` nur aus `Betrieb:Metriken:Netze` (Standard aus). |
 

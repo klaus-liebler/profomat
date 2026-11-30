@@ -1,6 +1,6 @@
 # Deploy-Kit
 
-Gemeinsames Werkzeug zum Ausrollen der vier Systeme **ProfOMat, FraktionPerfekt, VibeVHS und SchulPerfekt** auf einen Linux-Server
+Gemeinsames Werkzeug zum Ausrollen der vier Systeme **ProfOMat, FraktionPerfekt, VhsPerfekt und SchulPerfekt** auf einen Linux-Server
 (Ubuntu/Debian mit systemd; andere Distributionen laufen mit Warnung, solange die Programme da sind). Die Kit-Dateien sind in allen
 vier Repositories **byte-gleich**; was ein System ausmacht, steht in vier eigenen Dateien. Ausgangsstand ist ProfOMat (11/2026).
 
@@ -39,7 +39,7 @@ in `DB_PARAMETER` (konfiguration.env); sie gelten beim Anlegen des Containers.
 | `systemd/`, `docker/`, `nginx/proxy.conf`, `werkzeuge/` | Kit | Vorlagen mit Platzhaltern `@DIENST@`, `@PORT@` … |
 | `../test/` | Kit | Simulation des ganzen Kits ohne Server |
 
-Weitere Dateien in `schritte/` (z. B. die nummerierten Server-Schritte im VibeVHS-Repo) gehören zum jeweiligen System.
+Weitere Dateien in `schritte/` (z. B. die nummerierten Server-Schritte im VhsPerfekt-Repo) gehören zum jeweiligen System.
 
 ## Vertrag mit der Anwendung
 

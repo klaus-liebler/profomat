@@ -4,7 +4,7 @@ Webanwendung für Professorinnen und Professoren der Hochschule Osnabrück: Prü
 Funktionen: **Anmeldung mündlicher Drittprüfungen** (ATPO § 18 Abs. 1 Satz 3), **Klausuren** (Prüfungsliste importieren, Räume und Sitzplätze, Serienbrief-Daten, Punkte, Noten, Veröffentlichung mit Statistik) und
 **Mündliche Prüfung live** (Fragen, Punkte, Bemerkungen und Zurückstellungen per Tastatur protokollieren, Note läuft mit; Protokoll-PDF mit Erst-/Zweitprüfung, festgelegter Note und Unterschriftsfeldern). Dazu unter *Nerd Tools* **Verteiler beschriften** (Schaltschrank nachbauen, Geräte beschriften, Streifen-PDF mit Schnittmarken) und **Gefache lasern** (Teilungseinsätze für Euro-Lagerboxen u. a., 3D-Vorschau, Schnittvorlagen SVG/DXF
 für den Lasercutter). Aufbau und Leitlinien folgen
-**VibeVHS** (`C:\repos\vibevhs`).
+**VhsPerfekt** (`C:\repos\vhsperfekt`).
 
 | Dokument | Inhalt |
 |---|---|

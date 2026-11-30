@@ -161,12 +161,12 @@ nginx_planen() {
     if ! nginx -t >/dev/null 2>&1; then
         pruef_fehler "nginx-Konfiguration ist schon VOR dem Ausrollen fehlerhaft (sudo nginx -t) – erst beheben, dann ausrollen."; return
     fi
-    [[ -f "$NGINX_SITE" ]] || { pruef_fehler "$NGINX_SITE fehlt – erst das nginx-Grundgerüst einrichten (VibeVHS-Kit, Schritt 03) oder NGINX_SITE in konfiguration.env anpassen."; return; }
+    [[ -f "$NGINX_SITE" ]] || { pruef_fehler "$NGINX_SITE fehlt – erst das nginx-Grundgerüst einrichten (VhsPerfekt-Kit, Schritt 03) oder NGINX_SITE in konfiguration.env anpassen."; return; }
     if ! grep -qF "$LIEBLER_INCLUDE" "$NGINX_SITE" && ! grep -qF "$LIEBLER_ANKER" "$NGINX_SITE"; then
         pruef_fehler "$NGINX_SITE enthält weder „$LIEBLER_INCLUDE“ noch die Zertifikatszeile als Anker – Einbindung bitte von Hand in den 443-Server-Block setzen."
     fi
     grep -rqsE 'map\s+\$http_upgrade\s+\$connection_upgrade' /etc/nginx \
-        || pruef_fehler "nginx: „map \$http_upgrade \$connection_upgrade“ fehlt (Blazor braucht WebSockets) – gehört ins Grundgerüst (VibeVHS-Kit)."
+        || pruef_fehler "nginx: „map \$http_upgrade \$connection_upgrade“ fehlt (Blazor braucht WebSockets) – gehört ins Grundgerüst (VhsPerfekt-Kit)."
 
     for paar in "nginx/proxy.conf|/etc/nginx/snippets/$DIENST-proxy.conf" "nginx/locations.conf|/etc/nginx/snippets/$DIENST-locations.conf"; do
         vorlage="${paar%%|*}"; ziel="${paar#*|}"
@@ -195,7 +195,7 @@ nginx_planen() {
         pruef_fehler "nginx: Pfad $PFAD oder Port $PORT ist schon anderweitig vergeben:"$'\n'"$(sed 's/^/      /' <<<"$treffer")"
     fi
 
-    # Härtung des Grundgerüsts (gehört dem VibeVHS-Kit): nur Hinweise
+    # Härtung des Grundgerüsts (gehört dem VhsPerfekt-Kit): nur Hinweise
     grep -RqsE '^\s*server_tokens\s+off' /etc/nginx/nginx.conf "$NGINX_SITE" || warn "nginx: server_tokens off fehlt (Versionsangabe sichtbar)"
     grep -qsE '^\s*ssl_protocols\s+TLSv1\.[23]' "$NGINX_SITE" /etc/nginx/nginx.conf /etc/nginx/snippets/*.conf || warn "nginx: ssl_protocols nicht auf TLS 1.2/1.3 beschränkt gefunden"
 }

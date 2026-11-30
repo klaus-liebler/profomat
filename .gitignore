@@ -486,7 +486,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# VibeVHS Laufzeitdaten
+# VhsPerfekt Laufzeitdaten
 data/
 *.db
 *.db-shm

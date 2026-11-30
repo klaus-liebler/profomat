@@ -1,5 +1,5 @@
 # Gemeinsame Hilfen für die Schritt-Skripte des Deploy-Kits (wird per „source“ eingebunden, nicht direkt starten).
-# KIT-DATEI: in allen vier Systemen (ProfOMat, FraktionPerfekt, VibeVHS, SchulPerfekt) gleich – Unterschiede nur in
+# KIT-DATEI: in allen vier Systemen (ProfOMat, FraktionPerfekt, VhsPerfekt, SchulPerfekt) gleich – Unterschiede nur in
 # konfiguration.env, umgebung.kit, umgebung.beispiel und nginx/locations.conf (siehe ../README.md).
 # Grundsätze: idempotent, Sicherung vorher (/root/<dienst>-sicherung/<Zeit>-<Schritt>), Prüfung danach, Rückweg.
 set -euo pipefail

@@ -1,8 +1,8 @@
-# Gemeinsame .NET-Runtime auf liebler.iui.hs-osnabrueck.de – IDENTISCH in den Kits von vibevhs, fraktionperfekt, podium und
+# Gemeinsame .NET-Runtime auf liebler.iui.hs-osnabrueck.de – IDENTISCH in den Kits von vhsperfekt, fraktionperfekt, podium und
 # profomat (wird per „source“ eingebunden). Bei Änderungen in allen Repos gleich halten.
 #
 # Die Apps werden framework-abhängig ausgerollt (ohne eigene Runtime: rund 20 statt 70 MB je Upload). Die ASP.NET-Core-Runtime
-# installiert einmalig VibeVHS-Schritt 09 (09-dotnet-runtime.sh); Patches spielt dotnet-runtime-aktualisieren.timer nachts ein.
+# installiert einmalig VhsPerfekt-Schritt 09 (09-dotnet-runtime.sh); Patches spielt dotnet-runtime-aktualisieren.timer nachts ein.
 # Ein self-contained Paket (deploy.ps1 -MitRuntime) bringt seine Runtime weiterhin selbst mit und braucht nichts davon.
 # Erwartet aus gemeinsam.sh: info, ok, warn, fehler.
 
@@ -47,8 +47,8 @@ dotnet_pruefen() {  # <programmordner> <app>
         ok "gemeinsame ASP.NET-Core-Runtime $bedarf vorhanden ($(dotnet_wurzel))"
         return 0
     fi
-    warn "Die ASP.NET-Core-Runtime $bedarf fehlt auf dem Server. Einmalig einrichten (VibeVHS-Kit):"
-    warn "  .\\deploy\\server\\deploy.ps1 -NurKit   (im vibevhs-Repo), dann: ssh -t liebler \"sudo bash /tmp/vibevhs-kit/schritte/09-dotnet-runtime.sh\""
+    warn "Die ASP.NET-Core-Runtime $bedarf fehlt auf dem Server. Einmalig einrichten (VhsPerfekt-Kit):"
+    warn "  .\\deploy\\server\\deploy.ps1 -NurKit   (im vhsperfekt-Repo), dann: ssh -t liebler \"sudo bash /tmp/vhsperfekt-kit/schritte/09-dotnet-runtime.sh\""
     warn "Oder dieses Paket mit eigener Runtime bauen: deploy.ps1 -MitRuntime"
     return 1
 }

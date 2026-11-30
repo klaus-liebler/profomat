@@ -15,7 +15,7 @@
 
 Ausführlich: [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).
 
-## Aufbau (wie VibeVHS)
+## Aufbau (wie VhsPerfekt)
 
 .NET 11, Blazor Server (SSR + InteractiveServer) mit Radzen, EF Core + PostgreSQL 17 (Npgsql), Serilog, Quartz.NET, PDFsharp/MigraDoc, QRCoder.
 

@@ -1,6 +1,6 @@
 # Bereitstellung auf dem Webserver
 
-Ziel: **https://liebler.iui.hs-osnabrueck.de/profomat/** auf demselben Server wie VibeVHS, FraktionPerfekt und Podium. Ausgerollt
+Ziel: **https://liebler.iui.hs-osnabrueck.de/profomat/** auf demselben Server wie VhsPerfekt, FraktionPerfekt und Podium. Ausgerollt
 wird mit dem **gemeinsamen Deploy-Kit** in `deploy/server` (in allen vier Systemen gleich, Beschreibung:
 [`deploy/server/README.md`](../deploy/server/README.md)); ProfOMat-eigen sind nur `konfiguration.env`, `umgebung.kit`,
 `umgebung.beispiel` und `nginx/locations.conf`. Drei Betriebsarten (framework-abhängig mit der gemeinsamen ASP.NET-Core-Runtime 11,
@@ -9,7 +9,7 @@ self-contained, Docker), Datenbank PostgreSQL 17 im eigenen Container, nginx dav
 | | ProfOMat |
 |---|---|
 | Pfad | `/profomat` |
-| Kestrel bzw. Container | `127.0.0.1:5082` (VibeVHS 5080, FraktionPerfekt 5081, Podium 5090) |
+| Kestrel bzw. Container | `127.0.0.1:5082` (VhsPerfekt 5080, FraktionPerfekt 5081, Podium 5090) |
 | Programm | `/opt/profomat` (vorige Version: `/opt/profomat.vorher`); Docker: `/opt/profomat-docker/compose.yml` |
 | Datenbank | Container `profomat-db` (postgres:17, Volume `profomat-db`), nur `127.0.0.1:5443`; Datenbank `profomat` |
 | Daten | `/var/lib/profomat` (`schluessel/` mit Systemsiegel-, Cookie-, TOTP- und Feldschlüsseln, SAML-Zertifikat) |

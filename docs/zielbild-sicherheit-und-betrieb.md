@@ -2,7 +2,7 @@
 
 > **Für Technik, Datenschutz und IT-Betrieb.** Dieses Kapitel beschreibt, wie ProfOMat sicher betrieben werden **soll** und womit
 > es kompatibel ist – aus Sicht eines beliebigen Betreibers, nicht einer bestimmten Installation. Es ist für alle vier Systeme
-> (SchoolCraft, ProfOMat, FraktionPerfekt, VibeVHS) gleich aufgebaut. **Was davon heute schon im Code steckt, steht ehrlich im
+> (SchoolCraft, ProfOMat, FraktionPerfekt, VhsPerfekt) gleich aufgebaut. **Was davon heute schon im Code steckt, steht ehrlich im
 > [Ist-Stand](sicherheit-und-betrieb.md).** Das Zielbild enthält nur, was mit vertretbarem Aufwand umsetzbar ist und aktueller Praxis entspricht
 > (OWASP ASVS, BSI IT-Grundschutz, Mozilla-TLS-Empfehlungen).
 

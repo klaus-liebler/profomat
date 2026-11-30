@@ -2,7 +2,7 @@
   <PropertyGroup>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
-  <!-- Zentrale Paketversionen, gleiche Auswahl wie VibeVHS. Nicht verwenden: QuestPDF, MediatR, AutoMapper, FluentAssertions.
+  <!-- Zentrale Paketversionen, gleiche Auswahl wie VhsPerfekt. Nicht verwenden: QuestPDF, MediatR, AutoMapper, FluentAssertions.
        Neue Pakete nur nach Rückfrage (ClosedXML freigegeben 11/2026; SAML und OIDC für die Anmeldung freigegeben 11/2026). -->
   <ItemGroup>
     <!-- Datenbank: PostgreSQL 17 (Npgsql) seit 11/2026; SQLite nur noch für die einmalige Übernahme alter Datenbanken (Aufruf mit sqlite-uebernehmen) -->

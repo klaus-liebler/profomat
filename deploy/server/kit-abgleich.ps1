@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
     Deploy-Kit (KIT-DATEI): Kit-Dateien dieses Repositorys mit einem anderen vergleichen bzw. von dort übernehmen. Die Kit-Dateien sind
-    in ProfOMat, FraktionPerfekt, VibeVHS und SchulPerfekt byte-gleich; eigene Dateien je System (konfiguration.env, umgebung.kit,
+    in ProfOMat, FraktionPerfekt, VhsPerfekt und SchulPerfekt byte-gleich; eigene Dateien je System (konfiguration.env, umgebung.kit,
     umgebung.beispiel, nginx/locations.conf und weitere Schritte) bleiben unberührt.
 .EXAMPLE
     .\deploy\server\kit-abgleich.ps1                                   # Vergleich mit allen Geschwister-Repositories
@@ -33,7 +33,7 @@ $kit = @(
 $hier = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $eigenesRepo = Split-Path $hier
 if (-not $Quelle) {
-    $Quelle = "profomat", "fraktionperfekt", "vibevhs", "schulperfekt" |
+    $Quelle = "profomat", "fraktionperfekt", "vhsperfekt", "schulperfekt" |
         ForEach-Object { Join-Path (Split-Path $eigenesRepo) $_ } |
         Where-Object { (Test-Path (Join-Path $_ "deploy\server\konfiguration.env")) -and ((Resolve-Path $_).Path -ne $eigenesRepo) }
 }

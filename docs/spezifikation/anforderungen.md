@@ -1,7 +1,7 @@
 # ProfOMat – Anforderungen
 
 Webanwendung, die Professorinnen und Professoren der Hochschule Osnabrück bei wiederkehrenden Prüfungsabläufen entlastet.
-Aufbau, Leitlinien und Bausteine wie VibeVHS/FraktionPerfekt. FA-/NFA-Nummern werden nie neu vergeben.
+Aufbau, Leitlinien und Bausteine wie VhsPerfekt/FraktionPerfekt. FA-/NFA-Nummern werden nie neu vergeben.
 
 ## Grundlagen
 

@@ -1,6 +1,6 @@
 namespace ProfOMat.Domain.Gemeinsam;
 
-/// <summary>Ids: UUIDv7 (zeitlich sortierbar), wie in VibeVHS.</summary>
+/// <summary>Ids: UUIDv7 (zeitlich sortierbar), wie in VhsPerfekt.</summary>
 public static class Ids
 {
     public static Guid Neu() => Guid.CreateVersion7();

@@ -4,7 +4,7 @@ namespace ProfOMat.Web.Sicherheit;
 
 /// <summary>
 /// Sicherheitsheader (OWASP Secure Headers) und Rate-Limits für die ohne Anmeldung erreichbaren Pfade (Anmeldung,
-/// Links der Studierenden). Übernommen aus VibeVHS/FraktionPerfekt; einstellbar über <c>Sicherheit:RateLimitProMinute</c>.
+/// Links der Studierenden). Übernommen aus VhsPerfekt/FraktionPerfekt; einstellbar über <c>Sicherheit:RateLimitProMinute</c>.
 /// </summary>
 internal static class Sicherheitsheader
 {

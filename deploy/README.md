@@ -1,8 +1,8 @@
 # Bereitstellung
 
-Läuft auf **https://liebler.iui.hs-osnabrueck.de/profomat** – derselbe Server wie VibeVHS, FraktionPerfekt und Podium.
+Läuft auf **https://liebler.iui.hs-osnabrueck.de/profomat** – derselbe Server wie VhsPerfekt, FraktionPerfekt und Podium.
 
-- `server/` – **gemeinsames Deploy-Kit** der vier Systeme (ProfOMat, FraktionPerfekt, VibeVHS, SchulPerfekt), beschrieben in
+- `server/` – **gemeinsames Deploy-Kit** der vier Systeme (ProfOMat, FraktionPerfekt, VhsPerfekt, SchulPerfekt), beschrieben in
   [`server/README.md`](server/README.md); ProfOMat-eigen sind `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`, `nginx/locations.conf`
 - `test/` – Simulation des Kits ohne Server (echtes PostgreSQL im Wegwerf-Container)
 - `docker-compose.yml` – PostgreSQL 17 für Entwicklung und Tests (`127.0.0.1:5443`)

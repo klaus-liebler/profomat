@@ -2,7 +2,7 @@
 
 | Iteration | Inhalt | Stand |
 |---|---|---|
-| 0 | Fundament: Lösung nach VibeVHS-Muster, Konten/Rollen, Katalog mit Abgleich und Alt-Status, Postausgang, Protokoll, Systemsiegel | fertig (21.11.2026) |
+| 0 | Fundament: Lösung nach VhsPerfekt-Muster, Konten/Rollen, Katalog mit Abgleich und Alt-Status, Postausgang, Protokoll, Systemsiegel | fertig (21.11.2026) |
 | 1 | Anmeldung mündlicher Drittprüfungen: Antrag, Mailbestätigung, Festlegung, Unterschriften (Schlüssel/Feld), Bestellung, PDF an Sekretariat | fertig (21.11.2026) |
 | 1c | Drittprüfung per Einladung: Link der Prüfenden mit vorausgefüllten Angaben, Unterschrift der Studierenden, Zweitprüfende unterschreiben im ProfOMat, Studiendekanat im ProfOMat oder außerhalb, Formular-PDF der Fakultät nach jeder Unterschrift (FA-140–149); öffentliches Formular entfällt | fertig (26.11.2026) |
 | 1b | Mündliche Prüfung live: Fragen, Punkte, Bemerkungen und Zurückstellungen per Tastatur protokollieren, laufende Note nach Standardschlüssel, Protokoll-PDF mit Erst-/Zweitprüfung und festgelegter Note | fertig (23.11.2026) |

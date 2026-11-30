@@ -1,7 +1,7 @@
 # ProfOMat – Übergabe für Claude Code
 
 Webanwendung für Professorinnen/Professoren der Hochschule Osnabrück (Prüfungsabläufe mit digitaler Unterschrift). Ansprechpartner: Klaus.
-Gleicher Stil wie **VibeVHS** (`C:\repos\vibevhs`, dort CLAUDE.md) und FraktionPerfekt.
+Gleicher Stil wie **VhsPerfekt** (`C:\repos\vhsperfekt`, dort CLAUDE.md) und FraktionPerfekt.
 
 ## Spezifikation
 

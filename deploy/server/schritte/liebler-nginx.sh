@@ -1,10 +1,10 @@
-# Gemeinsames nginx-Schema für liebler.iui.hs-osnabrueck.de – IDENTISCH in den Kits von vibevhs, fraktionperfekt und podium
+# Gemeinsames nginx-Schema für liebler.iui.hs-osnabrueck.de – IDENTISCH in den Kits von vhsperfekt, fraktionperfekt und podium
 # (wird per „source“ eingebunden). Bei Änderungen in allen drei Repos gleich halten.
 #
 #   /etc/nginx/sites-available/liebler.conf   Grundgerüst: TLS (Hochschulzertifikat), :80 → :443, /var/www/html (statische Seiten,
 #                                             z. B. /rgb, /simplesorter, /factorycontrol) und die eine Zeile
 #                                                 include /etc/nginx/liebler.d/*.conf;
-#   /etc/nginx/liebler.d/<app>.conf          je App genau EINE Datei mit ihren location-Blöcken (vibevhs, nodered, fraktionperfekt,
+#   /etc/nginx/liebler.d/<app>.conf          je App genau EINE Datei mit ihren location-Blöcken (vhsperfekt, nodered, fraktionperfekt,
 #                                             podium …). Jedes Kit schreibt nur seine eigene Datei – niemand überschreibt die
 #                                             Einträge der anderen.
 #
@@ -15,7 +15,7 @@ LIEBLER_SITE="${LIEBLER_SITE:-/etc/nginx/sites-available/liebler.conf}"
 LIEBLER_D="${LIEBLER_D:-/etc/nginx/liebler.d}"
 LIEBLER_INCLUDE="include /etc/nginx/liebler.d/*.conf;"
 LIEBLER_ANKER="include /etc/nginx/snippets/liebler-zertifikat.conf;"
-LIEBLER_KOMMENTAR="# ---------- Apps: je eine Datei in /etc/nginx/liebler.d/ (vibevhs, nodered, fraktionperfekt, podium …) ----------"
+LIEBLER_KOMMENTAR="# ---------- Apps: je eine Datei in /etc/nginx/liebler.d/ (vhsperfekt, nodered, fraktionperfekt, podium …) ----------"
 
 # Stand vor einer Änderung festhalten (für den Rückweg innerhalb dieses Laufs)
 _liebler_stand=""
@@ -69,7 +69,7 @@ _liebler_altlasten_umziehen() {
         fi
         grep -vF -- "$zeile" "$LIEBLER_SITE" > "$LIEBLER_SITE.neu" && mv "$LIEBLER_SITE.neu" "$LIEBLER_SITE"
     done < <(grep -E '^\s*include\s+/etc/nginx/snippets/\S+\.conf;' "$LIEBLER_SITE" \
-             | grep -vE 'liebler-zertifikat\.conf|vibevhs-(ohne-passwort|proxy)\.conf|-proxy\.conf' || true)
+             | grep -vE 'liebler-zertifikat\.conf|vhsperfekt-(ohne-passwort|proxy)\.conf|-proxy\.conf' || true)
     # zugehörige alte Abschnittskommentare entfernen
     sed -i -E '/^\s*# ---------- (FraktionPerfekt \(Kit fraktionperfekt\)|Podium \(Live-Quiz\).*) ----------\s*$/d; /^\s*# ---------- Podium \(Live-Quiz\)/d' "$LIEBLER_SITE"
 }
@@ -77,7 +77,7 @@ _liebler_altlasten_umziehen() {
 # liebler_app_setzen <app> <quelldatei>: eigene Datei nach liebler.d/<app>.conf (nur bei Änderung), Rest unangetastet.
 liebler_app_setzen() {
     local app="$1" quelle="$2"
-    [[ -f "$LIEBLER_SITE" ]] || fehler "$LIEBLER_SITE fehlt – erst das nginx-Grundgerüst einrichten (VibeVHS-Kit, Schritt 03)."
+    [[ -f "$LIEBLER_SITE" ]] || fehler "$LIEBLER_SITE fehlt – erst das nginx-Grundgerüst einrichten (VhsPerfekt-Kit, Schritt 03)."
     [[ -f "$quelle" ]] || fehler "Vorlage fehlt: $quelle"
     if grep -qF "$LIEBLER_INCLUDE" "$LIEBLER_SITE" && [[ -f "$LIEBLER_D/$app.conf" ]] && cmp -s "$quelle" "$LIEBLER_D/$app.conf" \
        && ! grep -qE '^\s*include\s+/etc/nginx/snippets/\S+-locations\.conf;|snippets/podium\.conf;' "$LIEBLER_SITE"; then

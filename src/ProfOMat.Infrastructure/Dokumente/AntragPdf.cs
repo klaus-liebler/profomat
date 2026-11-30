@@ -220,7 +220,7 @@ internal sealed partial class AntragPdf(Ortszeit ortszeit) : IAntragPdf
     private static byte[] Qr(string inhalt)
     {
         using var daten = QRCodeGenerator.GenerateQrCode(inhalt, QRCodeGenerator.ECCLevel.M);
-        // RGB-Farben: das 1-Bit-PNG von QRCoder erkennt PDFsharp nicht (aus VibeVHS).
+        // RGB-Farben: das 1-Bit-PNG von QRCoder erkennt PDFsharp nicht (aus VhsPerfekt).
         return new PngByteQRCode(daten).GetGraphic(10, Schwarz, Weiss, drawQuietZones: true);
     }
 }

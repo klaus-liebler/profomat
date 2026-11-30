@@ -1,6 +1,6 @@
 # ProfOMat: PostgreSQL 17 für Entwicklung und Tests.
 # Starten:  docker compose -f deploy/docker-compose.yml up -d
-# Eigener Port 5443 (SchulPerfekt 5440, VibeVHS 5441, FraktionPerfekt 5442), damit alle Projekte nebeneinander laufen; nur auf 127.0.0.1.
+# Eigener Port 5443 (SchulPerfekt 5440, VhsPerfekt 5441, FraktionPerfekt 5442), damit alle Projekte nebeneinander laufen; nur auf 127.0.0.1.
 name: profomat
 services:
   db:
