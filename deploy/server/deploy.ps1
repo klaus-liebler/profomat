@@ -154,7 +154,47 @@ if ($DbNeu -and -not $Pruefen) {
 
 if ($NurKit) { Kit-Hochladen; return }
 
+# Vor den Tests: Docker und die Test-Datenbank aus deploy\docker-compose.yml müssen laufen – sonst scheitert jeder Test einzeln
+# mit „Failed to connect“, und die eigentliche Ursache geht in Hunderten Zeilen unter.
+function Testdatenbank-Pruefen {
+    $compose = Join-Path $wurzel "deploy\docker-compose.yml"
+    if (-not (Test-Path $compose)) { return }
+    $m = [regex]::Match([IO.File]::ReadAllText($compose), '127\.0\.0\.1:(\d+):5432')
+    if (-not $m.Success) { return }
+    $port = [int]$m.Groups[1].Value
+    $hochfahren = "cd $wurzel; docker compose -f deploy/docker-compose.yml up -d"
+    Write-Host "» Test-Datenbank prüfen (Docker, 127.0.0.1:$port)" -ForegroundColor Cyan
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        throw "Docker fehlt auf diesem Rechner – die Tests brauchen PostgreSQL im Container ($compose). Nichts gebaut, nichts ausgerollt."
+    }
+    # über cmd, damit Fehlermeldungen von docker in PowerShell 5.1 nicht als Ausnahme durchschlagen
+    cmd /c "docker info >nul 2>&1"
+    if ($LASTEXITCODE -ne 0) {
+        $exe = @("$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe", "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+        $start = if ($exe) { "Start-Process `"$exe`"" } else { "Docker Desktop starten" }
+        throw ("Docker läuft nicht – die Tests brauchen die Test-Datenbank im Container. Nichts gebaut, nichts ausgerollt.`n" +
+            "  1. $start   (etwa 30 s warten, bis 'docker info' antwortet)`n  2. $hochfahren`n  3. deploy.ps1 erneut aufrufen")
+    }
+    $offen = $false
+    $c = New-Object Net.Sockets.TcpClient
+    try { $offen = $c.ConnectAsync("127.0.0.1", $port).Wait(2000) -and $c.Connected } catch { $offen = $false } finally { $c.Dispose() }
+    if (-not $offen) {
+        throw ("Test-Datenbank nicht erreichbar (127.0.0.1:$port) – Docker läuft, aber der PostgreSQL-Container nicht. Nichts gebaut, nichts ausgerollt.`n" +
+            "  1. $hochfahren`n  2. deploy.ps1 erneut aufrufen")
+    }
+    $name = (cmd /c "docker ps --filter publish=$port --format {{.Names}} 2>nul" | Select-Object -First 1)
+    if ($name) {
+        cmd /c "docker exec $name pg_isready -q >nul 2>&1"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Test-Datenbank im Container $name startet noch oder antwortet nicht (pg_isready) – kurz warten, dann deploy.ps1 erneut aufrufen. Nichts ausgerollt."
+        }
+    }
+    Write-Host ("  Test-Datenbank bereit: 127.0.0.1:{0} {1}" -f $port, $(if ($name) { "(Container $name)" } else { "" }))
+}
+
 if (-not $OhneTests -and $konfig["LOESUNG"]) {
+    Testdatenbank-Pruefen
     Write-Host "» Tests" -ForegroundColor Cyan
     dotnet test (Join-Path $wurzel $konfig["LOESUNG"]) --nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "Tests fehlgeschlagen – nichts ausgerollt." }

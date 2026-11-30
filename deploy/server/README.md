@@ -75,7 +75,8 @@ Danach Geheimnisse und Schalter in `/etc/<dienst>/<dienst>.env` eintragen (Vorla
 
 ## Ausrollen
 
-`deploy.ps1` testet (`LOESUNG`), baut (`dotnet publish -r linux-x64`), legt SBOM und SHA-256 daneben, lädt Kit und Archiv nach
+`deploy.ps1` prüft vor den Tests, ob Docker läuft und die Test-Datenbank aus `deploy/docker-compose.yml` antwortet (sonst Abbruch mit
+den nötigen Befehlen), testet (`LOESUNG`), baut (`dotnet publish -r linux-x64`), legt SBOM und SHA-256 daneben, lädt Kit und Archiv nach
 `/tmp` und ruft `schritte/ausrollen.sh` mit sudo auf:
 
 1. **Prüfen** (ändert nichts): System, Programme, Docker, Port (mit Prozessname), Platz (auch für die Sicherung), Prüfsumme,
