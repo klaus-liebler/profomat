@@ -9,7 +9,7 @@ namespace ProfOMat.Web;
 
 /// <summary>
 /// Befehle für die Befehlssuche und die Tastaturbefehle (webkern): alle Menüpunkte mit denselben Rechten wie im Menü, dazu weitere
-/// Ansichten. Alt+1 … Alt+9, Alt+0 = die ersten zehn umgesetzten Menüpunkte in Menü-Reihenfolge. Strg+K springt ins Suchfeld.
+/// Ansichten. Jede Ansicht hat eine feste Nummer (Alt+Nummer, siehe <see cref="Hauptmenue"/>). Strg+K springt ins Suchfeld.
 /// </summary>
 public static class ProfOMatBefehle
 {
@@ -20,15 +20,13 @@ public static class ProfOMatBefehle
         ArgumentNullException.ThrowIfNull(b);
         b.Suchfeld(Suchfeld, "Strg+K");
 
-        var platz = 0;
         foreach (var p in Hauptmenue.Punkte.Where(p => p.Geplant is null))
         {
-            platz++;
             b.Ansicht(p.Titel, p.Ziel, p.Stichwoerter, p.Gruppe, pruefung: p.Recht is null ? null : Recht(p.Recht), oeffentlich: !p.NurAngemeldet,
-                kuerzel: platz <= 10 ? Tastenkuerzel.AltZiffer(platz).ToString() : null);
+                nummer: p.Nummer);
         }
 
-        b.Ansicht("Anmeldung und Sicherheit", "profil/sicherheit", "passwort zweiter faktor passkey sitzungen", "Persönlich");
+        b.Ansicht("Anmeldung und Sicherheit", "profil/sicherheit", "passwort zweiter faktor passkey sitzungen", "Persönlich", nummer: 23);
         b.Aktion("Tastenkürzel anzeigen", "webkern:kuerzel", "hilfe tastatur kürzel tastenkürzel", "Hilfe");
 
         b.Ausnehmen("/anmelden", "Anmeldeseite, erreichbar ohne Anmeldung über die Kopfzeile")

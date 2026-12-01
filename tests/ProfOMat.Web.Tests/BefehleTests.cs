@@ -34,14 +34,21 @@ public sealed class BefehleTests
     }
 
     [Fact]
-    public void Alt_Ziffern_sind_die_ersten_zehn_Menuepunkte()
+    public void Jede_Ansicht_hat_eine_feste_Nummer()
+    {
+        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly).ShouldBeEmpty();
+        Hauptmenue.Punkte.Where(p => p.Geplant is null).ShouldAllBe(p => p.Nummer != null);
+    }
+
+    [Fact]
+    public void Nummern_1_bis_10_wie_bisher_die_ersten_zehn_Menuepunkte()
     {
         var ersteZehn = Hauptmenue.Punkte.Where(p => p.Geplant is null).Take(10).Select(p => p.Ziel).ToList();
 
-        Register.Befehle.Where(b => b.Kuerzel is not null).Select(b => (b.Kuerzel!.ToString(), b.Ziel))
-            .ShouldBe(ersteZehn.Select((z, i) => (Tastenkuerzel.AltZiffer(i + 1).ToString(), (string?)z)));
+        Enumerable.Range(1, 10).Select(n => Register.MitNummer(n)?.Ziel).ShouldBe(ersteZehn);
         Register.Tooltip("").ShouldBe("Start öffnen (Alt+1)");
-        Register.Tooltip("beschriftung").ShouldBe("Verteiler beschriften öffnen (Alt+0)");
+        Register.Tooltip("beschriftung").ShouldBe("Verteiler beschriften öffnen (Alt+10: Alt halten, 1 und 0 tippen)");
+        Register.MitNummer(91)!.Ziel.ShouldBe("konten");
     }
 
     [Fact]

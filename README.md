@@ -70,11 +70,12 @@ Einen Schlüssel zum Testen erzeugt `openssl genpkey -algorithm EC -pkeyopt ec_p
 
 ## Befehlssuche und Tastenkürzel (webkern)
 
-Die Suche in der Kopfzeile (Strg+K) findet Ansichten und Befehle, unscharf und nur mit Recht. Alt+1 … Alt+9, Alt+0 öffnen die ersten
-zehn Menüpunkte (Start, Anträge, Einladung erstellen, Klausuren, Räume, Live-Protokoll, Hausarbeiten, Finanzen, Studiengänge und
-Prüfungen, Verteiler beschriften), „?“ zeigt alle Kürzel. Quelle: `extern/webkern` (Git-Submodul, MIT), Registrierung in
-`src/ProfOMat.Web/ProfOMatBefehle.cs`, Menü in `Components/Layout/Hauptmenue.cs`. Neue Seite = Befehl eintragen oder ausnehmen
-(Test `BefehleTests` prüft das).
+Die Suche in der Kopfzeile (Strg+K) findet Ansichten und Befehle, unscharf und nur mit Recht. Jede Ansicht hat eine feste Nummer:
+Alt gedrückt halten, Nummer tippen, Alt loslassen (1 Start, 2 Anträge, 3 Einladung erstellen, 4 Klausuren, 5 Räume, 6 Live-Protokoll,
+7 Hausarbeiten, 8 Finanzen, 9 Studiengänge und Prüfungen, 10 Verteiler beschriften, 11 Gefache lasern, 21–23 Persönlich,
+91–94 Verwaltung). „?“ zeigt alle Kürzel. Quelle: `extern/webkern` (Git-Submodul, MIT), Registrierung in
+`src/ProfOMat.Web/ProfOMatBefehle.cs`, Menü in `Components/Layout/Hauptmenue.cs`. Neue Seite = Befehl mit neuer Nummer eintragen oder ausnehmen
+(Test `BefehleTests` prüft das); vergebene Nummern nie ändern.
 
 ## Tests
 
