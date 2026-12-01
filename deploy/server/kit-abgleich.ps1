@@ -20,7 +20,7 @@ $ErrorActionPreference = "Stop"
 $kit = @(
     "server\README.md", "server\deploy.ps1", "server\kit-abgleich.ps1", "server\.gitattributes",
     "server\schritte\ausrollen.sh", "server\schritte\beobachten.sh", "server\schritte\datenbank.sh", "server\schritte\einrichten.sh",
-    "server\schritte\einrichten-zurueck.sh", "server\schritte\gemeinsam.sh", "server\schritte\konfig-abgleich.sh",
+    "server\schritte\einrichten-zurueck.sh", "server\schritte\gemeinsam.sh", "server\schritte\gesamt.sh", "server\schritte\konfig-abgleich.sh",
     "server\schritte\dotnet-runtime.sh", "server\schritte\nginx-schema.sh", "server\schritte\postgresql.sh",
     "server\schritte\postgresql-zurueck.sh", "server\schritte\pruefen.sh",
     "server\systemd\app.service", "server\systemd\sicherung.service", "server\systemd\sicherung.timer",

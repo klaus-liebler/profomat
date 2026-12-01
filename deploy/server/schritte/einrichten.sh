@@ -17,7 +17,7 @@ system_pruefen
 programme_pruefen curl tar ss systemctl systemd-run flock nginx docker awk
 pruef_ende
 oeffentlich_pruefen
-[[ -f "$NGINX_SITE" ]] || fehler "$NGINX_SITE fehlt – erst das nginx-Grundgerüst mit TLS einrichten (siehe README.md des Kits). Nichts geändert."
+[[ -n "$NGINX_SITE" && -f "$NGINX_SITE" ]] || fehler "Kein nginx-TLS-Server-Block für $HOST gefunden – erst einrichten (siehe README-server.md) oder NGINX_SITE setzen. Nichts geändert."
 belegt=$(ss -ltnH "sport = :$PORT" 2>/dev/null || true)
 if [[ -n "$belegt" ]] && ! systemctl is-active --quiet "$DIENST" && ! docker_container_aktiv; then
     fehler "Port $PORT ist schon belegt (sudo ss -ltnp) – in konfiguration.env einen freien Port wählen. Nichts geändert."

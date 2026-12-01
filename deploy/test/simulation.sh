@@ -11,11 +11,12 @@ HIER="$(cd "$(dirname "$0")" && pwd)"
 if ! command -v pg_ctlcluster >/dev/null; then
     echo "» Pakete für die Simulation (postgresql, curl, iproute2, python3) …"
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update -qq && apt-get install -yqq postgresql curl iproute2 python3 >/dev/null || exit 2
+    apt-get update -qq && apt-get install -yqq postgresql curl iproute2 python3 openssl >/dev/null || exit 2
 fi
 # shellcheck source=../server/konfiguration.env
 source "$HIER/../server/konfiguration.env"
 if [[ -f "$HIER/../server/konfiguration.lokal.env" ]]; then source "$HIER/../server/konfiguration.lokal.env"; fi
+HOST="${HOST:-vhs.example.org}"; NGINX_SITE="${NGINX_SITE:-/etc/nginx/sites-available/vhs.conf}"   # wie deploy.ps1 -Server/-Hostname
 export SIM=/tmp/sim PATH="$HIER/stubs:$PATH" STABIL=3
 rm -rf "$SIM" "/tmp/$DIENST-kit" "/opt/$DIENST" /opt/"$DIENST".* /opt/."$DIENST".* "/var/lib/$DIENST" "/var/log/$DIENST" "/var/backups/$DIENST" \
        "/etc/$DIENST" /etc/systemd/system/"$DIENST"* /etc/nginx "/root/$DIENST-sicherung" /usr/local/sbin/"$DIENST"-*
@@ -28,6 +29,8 @@ su postgres -c "psql -q -c 'DROP ROLE IF EXISTS $DIENST'" >/dev/null 2>&1
 for d in $(su postgres -c "psql -tAc \"SELECT datname FROM pg_database WHERE datname LIKE '${DB_NAME}%'\""); do su postgres -c "dropdb --force $d"; done
 su postgres -c "psql -q -c 'DROP ROLE IF EXISTS $DIENST'" >/dev/null 2>&1
 cp -a "$HIER/../server" "/tmp/$DIENST-kit"; chmod +x "/tmp/$DIENST-kit"/schritte/*.sh "/tmp/$DIENST-kit"/werkzeuge/*.sh
+printf 'HOST="%s"\n' "$HOST" > "/tmp/$DIENST-kit/konfiguration.lauf.env"
+grep -q " $HOST\$" /etc/hosts || echo "127.0.0.1 $HOST" >> /etc/hosts
 KIT="/tmp/$DIENST-kit/schritte"
 URL="http://127.0.0.1:$PORT$PFAD${GESUND_PFAD:-/gesund}"
 bestanden=0; gescheitert=0
@@ -54,7 +57,11 @@ laeuft() { curl -fsS "$URL" 2>/dev/null | grep -q ok; }
 # Grundgerüst wie auf einem Server mit nginx und TLS: Site mit Zertifikatsanker, map für WebSockets, .NET-Runtime
 mkdir -p /etc/nginx/sites-available /etc/nginx/sites-enabled /etc/nginx/snippets /etc/nginx/conf.d /usr/share/dotnet/shared/Microsoft.AspNetCore.App/11.0.0
 printf 'server_tokens off;\nmap $http_upgrade $connection_upgrade { default upgrade; "" close; }\n' > /etc/nginx/nginx.conf
-printf 'server {\n    listen 443 ssl;\n    ssl_protocols TLSv1.2 TLSv1.3;\n    %s\n}\n' "${NGINX_ANKER:-ssl_certificate_key /etc/ssl/private/test.key;}" > "$NGINX_SITE"
+mkdir -p /etc/ssl/private /etc/ssl/certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 400 -subj "/CN=$HOST" -addext "subjectAltName=DNS:$HOST" \
+    -keyout /etc/ssl/private/sim.key -out /etc/ssl/certs/sim.crt >/dev/null 2>&1
+printf 'server {\n    listen 443 ssl;\n    server_name %s;\n    ssl_protocols TLSv1.2 TLSv1.3;\n    ssl_certificate /etc/ssl/certs/sim.crt;\n    %s\n}\n' \
+    "$HOST" "${NGINX_ANKER:-ssl_certificate_key /etc/ssl/private/sim.key;}" > "$NGINX_SITE"
 ln -sf "$NGINX_SITE" /etc/nginx/sites-enabled/
 
 szenario "einrichten.sh"
@@ -176,6 +183,37 @@ pruefe "Sicherung mit Probe läuft" '[[ $rc -eq 0 ]] && grep -q "Probe: $DB_NAME
 pruefe "Dump und Prüfsumme" 'ls /var/backups/$DIENST/nacht-*-$DB_NAME.dump.sha256 >/dev/null 2>&1'
 pruefe "beiseitegelegte und verworfene Datenbanken nicht mitgesichert" '! ls /var/backups/$DIENST/nacht-*_verworfen_* >/dev/null 2>&1'
 pruefe "keine Probedatenbank übrig" '[[ -z "$(psql_db "SELECT 1 FROM pg_database WHERE datname LIKE '"'"'%_probe'"'"'" postgres)" ]]'
+
+szenario "gesamt.sh: Vorabprüfung ändert nichts, Plan nennt die Schritte"
+cp /tmp/v2.tar.gz /tmp/g.tar.gz
+ausgabe=$(bash "$KIT/gesamt.sh" --nur-pruefen --lerninstanz an --wartezeit 20 /tmp/g.tar.gz 2>&1); rc=$?; echo "$ausgabe" | tail -8
+pruefe "Vorabprüfung bestanden" '[[ $rc -eq 0 ]] && grep -q "Zertifikat gültig für $HOST" <<<"$ausgabe"'
+pruefe "Plan nennt die Lerninstanz" 'grep -q "Lerninstanz einschalten" <<<"$ausgabe"'
+pruefe "nichts geändert" '! grep -qE "^Instanz__Art" /etc/$DIENST/$DIENST.env'
+
+szenario "gesamt.sh: Zugangspasswort wird eingebunden, solange die Datei da ist"
+echo 'test:$apr1$sim$sim' > /etc/nginx/$DIENST.htpasswd
+cp /tmp/v2.tar.gz /tmp/g.tar.gz
+bash "$KIT/gesamt.sh" --ja --wartezeit 20 /tmp/g.tar.gz >/dev/null 2>&1; rc=$?
+pruefe "läuft durch" '[[ $rc -eq 0 ]] && laeuft'
+if grep -q '@ZUGANGSPASSWORT@' "$KIT/../nginx/locations.conf"; then   # nur, wenn das System den Platzhalter nutzt
+    pruefe "auth_basic im Snippet" 'grep -q "auth_basic_user_file /etc/nginx/$DIENST.htpasswd" /etc/nginx/snippets/$DIENST-locations.conf'
+fi
+
+szenario "gesamt.sh: Zugangspasswort entfernen, Lerninstanz an"
+cp /tmp/v2.tar.gz /tmp/g.tar.gz
+zugang=(); grep -q '@ZUGANGSPASSWORT@' "$KIT/../nginx/locations.conf" && zugang=(--http-passwort entfernen)   # nur, wenn das System es vorsieht
+bash "$KIT/gesamt.sh" --ja "${zugang[@]}" --lerninstanz an --wartezeit 20 /tmp/g.tar.gz >/dev/null 2>&1; rc=$?
+pruefe "läuft durch" '[[ $rc -eq 0 ]] && laeuft'
+(( ${#zugang[@]} )) && pruefe "Datei gelöscht, kein auth_basic mehr" '[[ ! -e /etc/nginx/$DIENST.htpasswd ]] && ! grep -q auth_basic /etc/nginx/snippets/$DIENST-locations.conf'
+rm -f /etc/nginx/$DIENST.htpasswd
+pruefe "Lerninstanz eingetragen" 'grep -qx "Instanz__Art=Lernen" /etc/$DIENST/$DIENST.env'
+
+szenario "gesamt.sh: Lerninstanz wieder aus, Mitschrift vorhanden"
+cp /tmp/v2.tar.gz /tmp/g.tar.gz
+bash "$KIT/gesamt.sh" --ja --lerninstanz aus --wartezeit 20 /tmp/g.tar.gz >/dev/null 2>&1; rc=$?
+pruefe "läuft durch, Lerninstanz entfernt" '[[ $rc -eq 0 ]] && ! grep -qE "^Instanz__Art" /etc/$DIENST/$DIENST.env'
+pruefe "Mitschrift des Laufs" 'ls /root/$DIENST-sicherung/lauf-*.log >/dev/null 2>&1'
 
 systemctl stop "$DIENST"
 printf '\n\033[1m%s bestanden, %s gescheitert\033[0m\n' "$bestanden" "$gescheitert"

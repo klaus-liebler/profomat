@@ -25,11 +25,12 @@ in `DB_PARAMETER` (konfiguration.env); sie gelten beim Anlegen des Containers.
 
 | Datei | Kit oder System | Inhalt |
 |---|---|---|
-| `konfiguration.env` | **System** | Name, Dienst, Programm, Server, Pfad, Port, Betriebsart, Datenbank, Fehlermuster, verbotene Schalter |
+| `konfiguration.env` | **System** | Name, Dienst, Programm, Pfad, Port, Betriebsart, Datenbank, Fehlermuster, verbotene Schalter |
 | `umgebung.kit` | **System** | feste Umgebung der Anwendung (`SCHLÜSSEL=WERT`, Vorsilbe `nativ:`/`docker:`), landet in Unit bzw. compose.yml |
 | `umgebung.beispiel` | **System** | Vorlage für `/etc/<dienst>/<dienst>.env` (Geheimnisse und Schalter, nur auf dem Server) |
-| `nginx/locations.conf` | **System** | `location`-Blöcke (öffentliche Teile, Ausnahmen) |
-| `deploy.ps1` | Kit | Windows-Seite: Tests, Build, Prüfsumme, SBOM, Hochladen, Aufruf auf dem Server |
+| `nginx/locations.conf` | **System** | `location`-Blöcke (öffentliche Teile, Ausnahmen); Platzhalter `@ZUGANGSPASSWORT@` für die Basic-Auth |
+| `deploy.ps1` | Kit | Windows-Seite: Optionen, (Tests), Build, Prüfsumme, SBOM, einmal Hochladen, Aufruf von `gesamt.sh` |
+| `schritte/gesamt.sh` | Kit | ein Lauf: umfassende Vorabprüfung, Plan, Rückfrage, Umsetzen (einrichten/postgresql nur bei Bedarf, Schalter, ausrollen) |
 | `kit-abgleich.ps1` | Kit | Kit-Dateien zwischen den Repositories vergleichen bzw. übernehmen |
 | `schritte/einrichten.sh` (`-zurueck`) | Kit | Dienstbenutzer, Verzeichnisse, Umgebungsdatei, Unit, Sicherung, nginx-Einbindung |
 | `schritte/postgresql.sh` (`-zurueck`) | Kit | Datenbank-Container, Passwort, Verbindung, pg_dump 17 auf dem Host |
@@ -39,8 +40,11 @@ in `DB_PARAMETER` (konfiguration.env); sie gelten beim Anlegen des Containers.
 | `systemd/`, `docker/`, `nginx/proxy.conf`, `werkzeuge/` | Kit | Vorlagen mit Platzhaltern `@DIENST@`, `@PORT@` … |
 | `../test/` | Kit | Simulation des ganzen Kits ohne Server |
 
-Die Werte des eigenen Servers (SSH-Ziel, Hostname, nginx-Datei) stehen in `konfiguration.lokal.env` (nicht im Repository, Vorlage
-`konfiguration.lokal.env.beispiel`); sie überschreibt die gleichnamigen Werte aus `konfiguration.env` und wird mit dem Kit hochgeladen.
+Der Server kommt immer per `deploy.ps1 -Server` (Pflicht). Vorgaben des eigenen Servers (SSH-Schlüssel, Hostname, ggf. nginx-Datei)
+stehen in `konfiguration.lokal.env` (nicht im Repository, Vorlage `konfiguration.lokal.env.beispiel`); sie überschreibt die
+gleichnamigen Werte aus `konfiguration.env`. Für jeden Lauf schreibt `deploy.ps1` `konfiguration.lauf.env` (z. B. `HOST`) ins Kit.
+Ohne `NGINX_SITE` sucht das Kit auf dem Server den TLS-Server-Block für `HOST` (sites-enabled, conf.d; `server_name` und `listen 443`);
+`NGINX_APPS_D` ergibt sich aus einer vorhandenen Zeile `include <ordner>/*.conf;` darin, sonst `/etc/nginx/apps.d`.
 
 ## Vertrag mit der Anwendung
 
@@ -58,32 +62,33 @@ Damit das Kit eine Anwendung ausrollen kann, muss sie Folgendes können (Anwendu
 Den Prüflauf startet das Kit mit der **neuen** Version, als Dienstbenutzer und mit der Umgebung des Dienstes (nativ über
 `systemd-run`, im Modus docker über `docker run` mit dem neuen Abbild) – während die alte Version weiterläuft.
 
-## Erstinstallation
+## Erstinstallation und Updates: ein Aufruf
 
-Voraussetzung auf dem Server: nginx mit einem TLS-Server-Block (`NGINX_SITE`, mit `map $http_upgrade $connection_upgrade` für
+Voraussetzung auf dem Server: nginx mit einem TLS-Server-Block für den Hostnamen (mit `map $http_upgrade $connection_upgrade` für
 WebSockets), Docker, für `framework` die ASP.NET-Core-Runtime 11. Andere Reverse Proxys gehen ebenso (Vorgaben: TLS am Proxy,
 WebSockets durchreichen, `X-Forwarded-*` setzen); dann die `location`-Blöcke aus `nginx/locations.conf` sinngemäß übertragen.
 
 ```powershell
-.\deploy\server\deploy.ps1 -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx
-.\deploy\server\deploy.ps1 -Schritt postgresql    # Datenbank-Container und Verbindung
-.\deploy\server\deploy.ps1 -Pruefen               # Trockenlauf: alles prüfen, nichts ändern
-.\deploy\server\deploy.ps1                        # ausrollen
+.\deploy\server\deploy.ps1 -Server admin@host -NurPruefen          # Vorabprüfung und Plan, nichts ändern
+.\deploy\server\deploy.ps1 -Server admin@host -HttpPasswort neu -ErsterZugang admin   # Erstinstallation
+.\deploy\server\deploy.ps1 -Server admin@host                      # Update
 ```
 
-Danach Geheimnisse und Schalter in `/etc/<dienst>/<dienst>.env` eintragen (Vorlage `umgebung.beispiel`) und mit
-`deploy.ps1 -Neustart` übernehmen. Gibt es noch kein Konto, erinnert das Kit an die Ersteinrichtung (`ERSTEINRICHTUNG_SQL`).
+`deploy.ps1` baut (`dotnet publish -r linux-x64`, mit `-Tests` vorher die Tests samt Prüfung der Test-Datenbank), legt SBOM und SHA-256
+daneben, lädt Kit und Archiv **einmal** nach `/tmp` und ruft `schritte/gesamt.sh` mit sudo auf:
 
-## Ausrollen
+1. **Vorabprüfung** (ändert nichts, alle Probleme gesammelt): System, Uhr, Programme, Docker, Hostname/DNS, nginx (TLS-Block,
+   WebSockets, Einbindung, fremde Dateien mit unserem Pfad oder Port), Zertifikat (gültig, passt zu `HOST`, Restlaufzeit), Port,
+   Speicherplatz, Paket und Runtime, Einrichtung und Datenbank-Container (vorhanden oder anzulegen), verbotene Schalter
+   (`VERBOTEN_MUSTER`), systemd-Unit und – wenn schon eingerichtet – der **Datenbankstand der neuen Version**.
+2. **Plan**: was jetzt getan würde; mit `-NurPruefen` Ende, sonst Rückfrage „ja“ (außer `-OhneRueckfrage`).
+3. **Umsetzen**: Zugangspasswort (`-HttpPasswort neu|entfernen`), `einrichten.sh` und `postgresql.sh` nur, wenn sie fehlen,
+   Schalter in `/etc/<dienst>/<dienst>.env` (`-Lerninstanz`, `-Demodaten`), dann `ausrollen.sh` und ggf. `--zugangslink`.
+   Mitschrift: `/root/<dienst>-sicherung/lauf-<zeit>.log`.
 
-`deploy.ps1` prüft vor den Tests, ob Docker läuft und die Test-Datenbank aus `deploy/docker-compose.yml` antwortet (sonst Abbruch mit
-den nötigen Befehlen), testet (`LOESUNG`), baut (`dotnet publish -r linux-x64`), legt SBOM und SHA-256 daneben, lädt Kit und Archiv nach
-`/tmp` und ruft `schritte/ausrollen.sh` mit sudo auf:
+`ausrollen.sh` selbst arbeitet in sechs Schritten:
 
-1. **Prüfen** (ändert nichts): System, Programme, Docker, Port (mit Prozessname), Platz (auch für die Sicherung), Prüfsumme,
-   Paketinhalt (keine Daten/Schlüssel), Runtime bzw. Basisabbild, systemd-Unit (fehlt → anlegen; fehlende Einträge → Drop-in;
-   Widerspruch → Abbruch), nginx (fremde Dateien mit unserem Pfad oder Port → Abbruch), verbotene Schalter (`VERBOTEN_MUSTER`),
-   **Datenbankstand der neuen Version**.
+1. **Prüfen** (ändert nichts) wie oben, mit dem entpackten Paket.
 2. **Sichern**: jede Datenbank per `pg_dump` mit Rücksicherungsprobe, die Schlüsselordner (`SICHERN_ORDNER`), Stand für den Rückweg.
 3. **Ergänzen**: Unit bzw. Drop-in, nginx-Snippets und `<NGINX_APPS_D>/<dienst>.conf` (mit `nginx -t`, sonst sofort zurück).
 4. **Umschalten**: alte Version anhalten, ggf. `-DbNeu` (Hauptdatenbank → `<db>_alt_<Zeit>`),
@@ -92,15 +97,20 @@ den nötigen Befehlen), testet (`LOESUNG`), baut (`dotnet publish -r linux-x64`)
    oder einer Zeile auf `FEHLER_MUSTER` im Startlog. Erfolg = `/gesund` antwortet und bleibt `STABIL` Sekunden ohne Fehler.
 6. **Abschluss**: neuer Datenbankstand, Fehlerzeilen seit dem Start, alte Abbilder aufräumen.
 
-| Aufruf | Wirkung |
+| Aufruf (immer mit `-Server`) | Wirkung |
 |---|---|
-| `deploy.ps1 -Pruefen` | nur Schritt 1 |
-| `deploy.ps1 -Modus docker` / `self-contained` | andere Betriebsart (Wechsel jederzeit, Rückweg inklusive) |
-| `deploy.ps1 -DbNeu` | Hauptdatenbank beiseitelegen und neu aufbauen lassen (große rote Warnung, „ja“ eintippen) |
-| `deploy.ps1 -Zurueck` | letzten Lauf zurücknehmen: Programm, Konfiguration, Datenbanken (der aktuelle Stand bleibt als `…_verworfen_<Zeit>`) |
-| `deploy.ps1 -Neustart` | laufende Version neu starten (nach Änderungen an der Umgebungsdatei) |
-| `deploy.ps1 -Schritt <name>` | einen Schritt aus `schritte/` auf dem Server ausführen |
-| `deploy.ps1 -NurBauen` / `-NurKit` | nur bauen bzw. nur das Kit hochladen |
+| `-NurPruefen` | Vorabprüfung und Plan, nichts ändern |
+| `-DbNeu` | Hauptdatenbank beiseitelegen und neu aufbauen lassen (große rote Warnung, „ja“ eintippen) |
+| `-HttpPasswort neu` / `entfernen` (`-HttpBenutzer`) | Basic-Auth-Datei `/etc/nginx/<dienst>.htpasswd` setzen bzw. löschen; nginx folgt beim Ausrollen |
+| `-Lerninstanz an` / `aus`, `-Demodaten an` / `aus` | Schalter in der Umgebungsdatei setzen bzw. entfernen |
+| `-ErsterZugang <kennung>` | nach dem Ausrollen Link zum Passwort-Setzen erzeugen |
+| `-Tests` | Tests vor dem Bauen |
+| `-Modus docker` / `self-contained` | andere Betriebsart (Wechsel jederzeit, Rückweg inklusive) |
+| `-Zurueck` | letzten Lauf zurücknehmen: Programm, Konfiguration, Datenbanken (der aktuelle Stand bleibt als `…_verworfen_<Zeit>`) |
+| `-Neustart` | laufende Version neu starten (nach Änderungen an der Umgebungsdatei) |
+| `-Schritt <name>` | einen einzelnen Schritt aus `schritte/` ausführen (z. B. `einrichten-zurueck`) |
+| `-NurBauen` | nur bauen, keine Verbindung |
+| `-Trotzdem` | auch mit nicht committeten Änderungen ausrollen |
 
 ## Sicherung
 
@@ -117,7 +127,7 @@ Rücksichern von Hand: `docker exec -i <dienst>-db pg_restore -U <dienst> -d <db
 2. `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`, `nginx/locations.conf` für das System anlegen (die erste Zeile von
    `locations.conf` beibehalten, wenn es auf dem Server schon ein Snippet gibt – daran erkennt das Kit seine eigene Datei).
 3. Vertrag erfüllen (`--datenbankstand`, `/gesund`, Migrationen beim Start).
-4. Simulation laufen lassen, dann `deploy.ps1 -Pruefen` gegen den Server.
+4. Simulation laufen lassen, dann `deploy.ps1 -Server … -NurPruefen` gegen den Server.
 
 Änderungen am Kit immer in einem Repository machen, Simulation laufen lassen und mit `kit-abgleich.ps1` in die anderen drei bringen;
 `kit-abgleich.ps1` ohne Schalter zeigt, welche Kit-Dateien abweichen.

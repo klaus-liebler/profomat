@@ -161,7 +161,7 @@ nginx_planen() {
     if ! nginx -t >/dev/null 2>&1; then
         pruef_fehler "nginx-Konfiguration ist schon VOR dem Ausrollen fehlerhaft (sudo nginx -t) – erst beheben, dann ausrollen."; return
     fi
-    [[ -f "$NGINX_SITE" ]] || { pruef_fehler "$NGINX_SITE fehlt – erst das nginx-Grundgerüst einrichten (TLS-Server-Block des Servers) oder NGINX_SITE in konfiguration.lokal.env anpassen."; return; }
+    [[ -n "$NGINX_SITE" && -f "$NGINX_SITE" ]] || { pruef_fehler "nginx: kein TLS-Server-Block für $HOST gefunden (Datei in sites-enabled bzw. conf.d mit „server_name $HOST“ und „listen 443“) – einrichten oder NGINX_SITE in konfiguration.lokal.env setzen."; return; }
     if ! grep -qF "$SCHEMA_INCLUDE" "$NGINX_SITE" && ! grep -qF "$SCHEMA_ANKER" "$NGINX_SITE"; then
         pruef_fehler "$NGINX_SITE enthält weder „$SCHEMA_INCLUDE“ noch die Zertifikatszeile als Anker – Einbindung bitte von Hand in den 443-Server-Block setzen."
     fi

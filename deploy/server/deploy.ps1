@@ -1,59 +1,60 @@
 ﻿<#
 .SYNOPSIS
-    Deploy-Kit (KIT-DATEI, in allen Anwendungen mit diesem Kit gleich): Anwendung auf einen Linux-Server ausrollen. Werte aus konfiguration.env
-    (System, Server, Pfad, Port, Betriebsart). Ablauf: Tests, Linux-Build, Prüfsumme und SBOM, Kit und Archiv hochladen, auf dem Server
-    mit sudo einspielen (schritte/ausrollen.sh: prüfen → sichern → Konfiguration ergänzen → umschalten → Start beobachten mit
-    Countdown → bei Fehler automatisch zurück). Übertragen wird NUR das Programm – Datenbank, Schlüssel und Logs bleiben auf dem Server.
-    Drei Betriebsarten (-Modus, Standard: MODUS in konfiguration.env):
-      framework       nur die App; die ASP.NET-Core-Runtime 11 ist auf dem Server installiert     ~20 MB
-      self-contained  App mit eigener Runtime, braucht auf dem Server nichts von .NET              ~70 MB
-      docker          App-Container; das Abbild wird auf dem Server gebaut (Runtime aus mcr.microsoft.com/dotnet/aspnet)
-    Die Datenbank (PostgreSQL 17) läuft in jeder Betriebsart als eigener Container <dienst>-db (Schritt postgresql.sh).
+    Deploy-Kit (KIT-DATEI, in allen Anwendungen mit diesem Kit gleich): Anwendung auf einen Linux-Server bringen – EIN Aufruf für
+    Erstinstallation und Update. Ablauf: (optional Tests) → Linux-Build mit Prüfsumme und SBOM → Kit und Paket EINMAL hochladen →
+    auf dem Server schritte/gesamt.sh: umfassende Vorabprüfung (ändert nichts) → Plan → Rückfrage → umsetzen (Einrichten und
+    Datenbank-Container nur, wenn sie fehlen; Zugangspasswort, Schalter; Ausrollen mit Sicherung, Beobachtung und automatischem Rückweg).
+    Übertragen wird NUR das Programm – Datenbank, Schlüssel und Logs bleiben auf dem Server. Was nicht angegeben ist, bleibt unverändert.
+    Werte der Anwendung aus konfiguration.env, Vorgaben des eigenen Servers aus konfiguration.lokal.env (nicht im Repository).
 .EXAMPLE
-    .\deploy\server\deploy.ps1 -Schritt einrichten   # einmalig: Grundgerüst (Benutzer, Verzeichnisse, Unit, Sicherung, nginx)
+    .\deploy\server\deploy.ps1 -Server admin@vhs.example.org -NurPruefen                     # nur Vorabprüfung und Plan, nichts ändern
 .EXAMPLE
-    .\deploy\server\deploy.ps1 -Schritt postgresql   # einmalig: Datenbank-Container und Verbindung
+    .\deploy\server\deploy.ps1 -Server admin@vhs.example.org -HttpPasswort neu -ErsterZugang admin   # Erstinstallation
 .EXAMPLE
-    .\deploy\server\deploy.ps1 -Pruefen              # bauen, hochladen und auf dem Server NUR prüfen (Trockenlauf, ändert nichts)
+    .\deploy\server\deploy.ps1 -Server admin@vhs.example.org                                  # Update
 .EXAMPLE
-    .\deploy\server\deploy.ps1                        # testen, bauen, hochladen, einspielen (fragt nach dem sudo-Passwort)
+    .\deploy\server\deploy.ps1 -Server admin@vhs.example.org -DbNeu -Lerninstanz an          # Lerninstanz mit neuer Datenbank
 .EXAMPLE
-.EXAMPLE
-    .\deploy\server\deploy.ps1 -Modus docker         # als Container ausrollen
-.EXAMPLE
-    .\deploy\server\deploy.ps1 -Zurueck              # letzten Lauf zurücknehmen (Programm, Konfiguration, ggf. Datenbanken)
-.EXAMPLE
-    .\deploy\server\deploy.ps1 -DbNeu                # Hauptdatenbank beiseitelegen und neu aufbauen lassen (mit roter Warnung)
-.EXAMPLE
-    .\deploy\server\deploy.ps1 -NurBauen             # nur bauen (deploy\ausgabe\<dienst>.tar.gz), keine Verbindung
+    .\deploy\server\deploy.ps1 -Server admin@vhs.example.org -Zurueck                        # letzten Lauf zurücknehmen
 #>
 param(
-    # SSH-Ziel (Standard: ZIEL in konfiguration.env)
-    [string] $Ziel = "",
-    # privater SSH-Schlüssel (Standard: SSH_SCHLUESSEL in konfiguration.env, Datei in %USERPROFILE%\.ssh)
+    # SSH-Ziel benutzer@host (bzw. Name aus .ssh\config) – Pflicht, außer bei -NurBauen
+    [string] $Server = "",
+    # öffentlicher Hostname (Links, nginx, Zertifikat); Standard: HOST aus der Konfiguration, sonst der Host aus -Server
+    [string] $Hostname = "",
+    # privater SSH-Schlüssel (Standard: SSH_SCHLUESSEL aus der Konfiguration, Datei in %USERPROFILE%\.ssh)
     [string] $Schluessel = "",
-    # einen Kit-Schritt auf dem Server ausführen statt auszurollen (einrichten, postgresql, einrichten-zurueck, postgresql-zurueck)
-    [string] $Schritt = "",
-    [switch] $NurKit,
-    [switch] $NurBauen,
-    # Paket mit eigener .NET-Runtime – entspricht -Modus self-contained
-    [switch] $MitRuntime,
-    [ValidateSet("", "framework", "self-contained", "docker")]
-    [string] $Modus = "",
-    # Nur prüfen: bauen, hochladen, auf dem Server alle Voraussetzungen und den Datenbankstand prüfen – nichts ändern
-    [switch] $Pruefen,
-    # Letzten Lauf zurücknehmen (fragt auf dem Server nach)
-    [switch] $Zurueck,
-    # Laufende Version neu starten (nach Änderungen an /etc/<dienst>/<dienst>.env)
-    [switch] $Neustart,
-    # Sekunden bis zum automatischen Rückweg, wenn die neue Version nicht antwortet (Standard: WARTEZEIT in konfiguration.env)
-    [int] $Wartezeit = 0,
-    # Hauptdatenbank beiseitelegen (umbenennen) und neu aufbauen lassen. Scheitert der Start, kommen vorige Version und Datenbank zurück.
+    # Hauptdatenbank beiseitelegen (umbenennen) und neu aufbauen lassen (große rote Warnung, „ja“ eintippen)
     [switch] $DbNeu,
-    # Rückfrage bei -DbNeu überspringen
+    # vorgeschaltetes Zugangspasswort (nginx-Basic-Auth): neu (wird auf dem Server verdeckt abgefragt) | entfernen; Standard unverändert
+    [ValidateSet("", "neu", "entfernen")] [string] $HttpPasswort = "",
+    # Benutzername für -HttpPasswort neu (Standard: HTTP_BENUTZER aus der Konfiguration, sonst „zugang“)
+    [string] $HttpBenutzer = "",
+    # Lerninstanz (Klick-Anmeldung mit Demokonten, Instanz__Art=Lernen): an | aus; Standard unverändert (neu eingerichtet: aus)
+    [ValidateSet("", "an", "aus")] [string] $Lerninstanz = "",
+    # Demodaten beim Start anlegen: an | aus; Standard unverändert
+    [ValidateSet("", "an", "aus")] [string] $Demodaten = "",
+    # nach dem Ausrollen einen Link zum Passwort-Setzen für diese Kennung erzeugen (erster Zugang, Rolle Systemverwaltung)
+    [string] $ErsterZugang = "",
+    # Unit-Tests vor dem Bauen (Standard: aus)
+    [switch] $Tests,
+    # nur Vorabprüfung und Plan, auf dem Server nichts ändern
+    [switch] $NurPruefen,
+    # Betriebsart: framework (Runtime auf dem Server) | self-contained | docker (Standard: MODUS aus der Konfiguration)
+    [ValidateSet("", "framework", "self-contained", "docker")] [string] $Modus = "",
+    # Sekunden bis zum automatischen Rückweg, wenn die neue Version nicht antwortet (Standard: WARTEZEIT aus der Konfiguration)
+    [int] $Wartezeit = 0,
+    # alle Rückfragen überspringen (auch die rote Warnung bei -DbNeu)
     [switch] $OhneRueckfrage,
-    # Tests vor dem Bauen überspringen (nur im Notfall)
-    [switch] $OhneTests
+    # auch mit nicht committeten Änderungen ausrollen (sonst Abbruch, damit klar ist, welcher Stand läuft)
+    [switch] $Trotzdem,
+    # letzten Lauf zurücknehmen bzw. laufende Version neu starten (stehen allein)
+    [switch] $Zurueck,
+    [switch] $Neustart,
+    # einen einzelnen Kit-Schritt ausführen (einrichten, postgresql, einrichten-zurueck, postgresql-zurueck)
+    [string] $Schritt = "",
+    # nur bauen (deploy\ausgabe\<dienst>.tar.gz), keine Verbindung
+    [switch] $NurBauen
 )
 
 $ErrorActionPreference = "Stop"
@@ -63,41 +64,62 @@ $ausgabe = Join-Path $wurzel "deploy\ausgabe"
 $tar = Join-Path $env:SystemRoot "System32\tar.exe"
 if (-not (Test-Path $tar)) { $tar = "tar" }
 
-# Eine Quelle für Skripte, Unit, nginx und dieses Skript
+# Werte der Anwendung (konfiguration.env) und Vorgaben des eigenen Servers (konfiguration.lokal.env, nicht im Repository)
 $konfig = @{}
-# konfiguration.lokal.env (nicht im Repository) überschreibt einzelne Werte, z. B. ZIEL, SSH_SCHLUESSEL, HOST, NGINX_SITE des eigenen Servers
 foreach ($datei in "konfiguration.env", "konfiguration.lokal.env") {
     $pfad = Join-Path $PSScriptRoot $datei
     if (-not (Test-Path $pfad)) { continue }
     [IO.File]::ReadAllLines($pfad, [Text.Encoding]::UTF8) |
         ForEach-Object { if ($_ -match '^\s*([A-Z_]+)="([^"]*)"') { $konfig[$Matches[1]] = $Matches[2] } }
 }
-foreach ($pflicht in "SYSTEM", "DIENST", "APP", "PROJEKT", "HOST", "PFAD") {
+foreach ($pflicht in "SYSTEM", "DIENST", "APP", "PROJEKT", "PFAD") {
     if (-not $konfig[$pflicht]) { throw "$pflicht fehlt in deploy\server\konfiguration.env." }
 }
 $dienst = $konfig["DIENST"]
 $system = $konfig["SYSTEM"]
-if (-not $Ziel) { $Ziel = $konfig["ZIEL"] }
-if (-not $Ziel) { throw "Kein SSH-Ziel: -Ziel angeben oder ZIEL in konfiguration.env setzen." }
+$kitOrdner = "/tmp/$dienst-kit"
+$lauf = Join-Path $PSScriptRoot "konfiguration.lauf.env"
+if (Test-Path $lauf) { Remove-Item $lauf -Force }
+
+if (-not $NurBauen) {
+    if (-not $Server) { throw "-Server fehlt: SSH-Ziel angeben, z. B. -Server admin@vhs.example.org (Pflicht – wohin ausgerollt wird, steht nie fest im Repository)." }
+    if ($Server -notmatch '^([A-Za-z0-9._-]+@)?[A-Za-z0-9.-]+$') { throw "-Server: benutzer@host bzw. Name aus .ssh\config erwartet, nicht '$Server'." }
+    if (-not $Hostname) { $Hostname = $konfig["HOST"] }
+    if (-not $Hostname) { $Hostname = ($Server -replace '^.*@', '') }
+    if ($Hostname -notmatch '^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$') {
+        throw "Öffentlicher Hostname unklar ('$Hostname' aus -Server): -Hostname vhs.example.org angeben (bzw. HOST in konfiguration.lokal.env)."
+    }
+}
 if (-not $Schluessel -and $konfig["SSH_SCHLUESSEL"]) { $Schluessel = Join-Path $env:USERPROFILE ".ssh\$($konfig["SSH_SCHLUESSEL"])" }
 $sshArgs = @()
-if ($Schluessel -and (Test-Path $Schluessel)) { $sshArgs = @("-i", $Schluessel) }
-$kitOrdner = "/tmp/$dienst-kit"
+if ($Schluessel) {
+    if (-not (Test-Path $Schluessel)) { throw "SSH-Schlüssel $Schluessel fehlt." }
+    $sshArgs = @("-i", $Schluessel)
+}
+if (-not $Modus) { $Modus = if ($konfig["MODUS"]) { $konfig["MODUS"] } else { "framework" } }
+if (-not $HttpBenutzer) { $HttpBenutzer = if ($konfig["HTTP_BENUTZER"]) { $konfig["HTTP_BENUTZER"] } else { "zugang" } }
 
-function Kit-Hochladen {
-    Write-Host "» Kit nach ${Ziel}:$kitOrdner" -ForegroundColor Cyan
+# Werte dieses Laufs für die Skripte auf dem Server (gemeinsam.sh liest sie nach konfiguration[.lokal].env)
+function Lauf-Schreiben {
+    [IO.File]::WriteAllText($lauf, "# von deploy.ps1 für diesen Lauf erzeugt – nicht bearbeiten`nHOST=`"$Hostname`"`n", (New-Object Text.UTF8Encoding $false))
+}
+
+function Kit-Hochladen([string[]] $zusaetzlich = @()) {
     # Keine Zeilenenden-Überraschungen auf dem Server: Skripte und Vorlagen müssen LF haben
     $crlf = Get-ChildItem (Join-Path $wurzel "deploy\server") -Recurse -File -Include *.sh, *.conf, *.service, *.timer, *.env, *.beispiel, *.kit, *.yml, Dockerfile |
         Where-Object { [IO.File]::ReadAllText($_.FullName).Contains("`r`n") }
     if ($crlf) { throw "CRLF in $($crlf[0].FullName) – Skripte müssen LF haben (deploy\server\.gitattributes)." }
+    Lauf-Schreiben
     $kit = Join-Path $ausgabe "$dienst-kit.tar.gz"
     New-Item -ItemType Directory -Force $ausgabe | Out-Null
     # tar statt scp -r: Zielordner wird jedes Mal sauber ersetzt
     & $tar -czf $kit -C (Join-Path $wurzel "deploy\server") .
     if ($LASTEXITCODE -ne 0) { throw "Kit packen fehlgeschlagen." }
-    scp @sshArgs $kit "${Ziel}:/tmp/$dienst-kit.tar.gz"
-    if ($LASTEXITCODE -ne 0) { throw "Kit hochladen fehlgeschlagen." }
-    ssh @sshArgs $Ziel "rm -rf $kitOrdner && mkdir -p $kitOrdner && tar -xzf /tmp/$dienst-kit.tar.gz -C $kitOrdner && rm /tmp/$dienst-kit.tar.gz && chmod +x $kitOrdner/schritte/*.sh $kitOrdner/werkzeuge/*.sh"
+    Remove-Item $lauf -Force
+    Write-Host ("» hochladen nach {0}: Kit{1}" -f $Server, $(if ($zusaetzlich) { " und Paket" } else { "" })) -ForegroundColor Cyan
+    scp @sshArgs $kit @zusaetzlich "${Server}:/tmp/"
+    if ($LASTEXITCODE -ne 0) { throw "Hochladen fehlgeschlagen (SSH-Zugang zu $Server prüfen)." }
+    ssh @sshArgs $Server "rm -rf $kitOrdner && mkdir -p $kitOrdner && tar -xzf /tmp/$dienst-kit.tar.gz -C $kitOrdner && rm /tmp/$dienst-kit.tar.gz && chmod +x $kitOrdner/schritte/*.sh $kitOrdner/werkzeuge/*.sh"
     if ($LASTEXITCODE -ne 0) { throw "Kit auspacken fehlgeschlagen." }
 }
 
@@ -120,14 +142,19 @@ function Achtung([string[]] $zeilen) {
 # und die Eingabe des Passworts landen unsichtbar in einer Variablen (Fehlerbild: nur „Connection to … closed.“).
 # Deshalb startet Start-Process ssh direkt an der Konsole (erbt sie, nichts umgeleitet), und der Exitcode steht danach in $LASTEXITCODE.
 function Auf-Server([string] $befehl, [string] $was) {
-    Write-Host ("» {0} (sudo fragt nach dem Passwort auf {1})" -f $was, $Ziel) -ForegroundColor Cyan
-    $argumente = @($sshArgs | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) + @("-t", $Ziel, ('"sudo bash {0}/{1}"' -f $kitOrdner, $befehl))
+    Write-Host ("» {0} (sudo fragt nach dem Passwort auf {1})" -f $was, $Server) -ForegroundColor Cyan
+    $argumente = @($sshArgs | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) + @("-t", $Server, ('"sudo bash {0}/{1}"' -f $kitOrdner, $befehl))
     $p = Start-Process -FilePath "ssh" -ArgumentList ($argumente -join ' ') -NoNewWindow -Wait -PassThru
     $global:LASTEXITCODE = $p.ExitCode
 }
 
-if (-not $Modus) { $Modus = if ($MitRuntime) { "self-contained" } elseif ($konfig["MODUS"]) { $konfig["MODUS"] } else { "framework" } }
-if ($MitRuntime -and $Modus -ne "self-contained") { throw "-MitRuntime passt nicht zu -Modus $Modus." }
+$einzeln = @($Zurueck, $Neustart, [bool]$Schritt) | Where-Object { $_ }
+if ($einzeln.Count -gt 1) { throw "-Zurueck, -Neustart und -Schritt stehen jeweils allein." }
+if ($einzeln.Count -eq 1 -and ($DbNeu -or $NurPruefen -or $NurBauen -or $HttpPasswort -or $Lerninstanz -or $Demodaten -or $ErsterZugang)) {
+    throw "-Zurueck, -Neustart und -Schritt stehen jeweils allein."
+}
+if ($NurBauen -and ($DbNeu -or $NurPruefen -or $HttpPasswort -or $Lerninstanz -or $Demodaten -or $ErsterZugang)) { throw "-NurBauen verbindet sich nicht mit dem Server." }
+if ($ErsterZugang -and $ErsterZugang -notmatch '^[A-Za-z0-9._@-]+$') { throw "-ErsterZugang: Kennung aus Buchstaben, Ziffern, . _ @ -" }
 
 if ($Schritt) {
     if ($Schritt -notmatch '^[a-z0-9-]+$' -or -not (Test-Path (Join-Path $PSScriptRoot "schritte\$Schritt.sh"))) { throw "Unbekannter Schritt '$Schritt' (Dateien in deploy\server\schritte)." }
@@ -137,7 +164,6 @@ if ($Schritt) {
     return
 }
 if ($Zurueck -or $Neustart) {
-    if ($DbNeu -or $Pruefen -or $NurKit -or $NurBauen -or ($Zurueck -and $Neustart)) { throw "-Zurueck bzw. -Neustart steht allein." }
     Kit-Hochladen
     $art = if ($Zurueck) { "--zurueck" } else { "--neustart" }
     Auf-Server "schritte/ausrollen.sh $art" $(if ($Zurueck) { "Rückweg" } else { "Neustart" })
@@ -145,8 +171,18 @@ if ($Zurueck -or $Neustart) {
     return
 }
 
-if ($DbNeu -and ($NurKit -or $NurBauen)) { throw "-DbNeu wirkt nur beim Einspielen, nicht zusammen mit -NurKit oder -NurBauen." }
-if ($DbNeu -and -not $Pruefen) {
+# Welcher Stand geht raus? Nicht committete Änderungen nur mit -Trotzdem (sonst weiß später niemand, was läuft)
+$stand = ""
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    $offen = (cmd /c "git -C `"$wurzel`" status --porcelain 2>nul")
+    $stand = (cmd /c "git -C `"$wurzel`" log -1 --format=%h 2>nul")
+    if ($offen -and -not $Trotzdem -and -not $NurPruefen) {
+        throw ("Nicht committete Änderungen im Repository – committen oder mit -Trotzdem ausrollen:`n" + (($offen | Select-Object -First 8) -join "`n"))
+    }
+    if ($offen) { $stand = "$stand+lokal" }
+}
+
+if ($DbNeu -and -not $NurPruefen) {
     Achtung @(
         "-DbNeu: Die Datenbank wird beiseitegelegt (umbenannt, nicht gelöscht),",
         "aber NICHT in die neue Version übernommen.",
@@ -156,8 +192,6 @@ if ($DbNeu -and -not $Pruefen) {
         Write-Host "Abgebrochen – nichts geändert."; return
     }
 }
-
-if ($NurKit) { Kit-Hochladen; return }
 
 # Vor dem Bauen: Git-Submodule (z. B. extern/webkern) müssen vollständig und auf dem eingetragenen Stand sein – sonst fehlen Projekte
 # im Build oder es wird ein anderer Stand ausgerollt, als im Repository steht.
@@ -221,7 +255,7 @@ function Testdatenbank-Pruefen {
     Write-Host ("  Test-Datenbank bereit: 127.0.0.1:{0} {1}" -f $port, $(if ($name) { "(Container $name)" } else { "" }))
 }
 
-if (-not $OhneTests -and $konfig["LOESUNG"]) {
+if ($Tests -and $konfig["LOESUNG"]) {
     Testdatenbank-Pruefen
     Write-Host "» Tests" -ForegroundColor Cyan
     dotnet test (Join-Path $wurzel $konfig["LOESUNG"]) --nologo -v q
@@ -266,15 +300,18 @@ $pruefsumme = (Get-FileHash $archiv -Algorithm SHA256).Hash.ToLowerInvariant()
 Write-Host ("✓ gebaut: {0} ({1:N1} MB), SHA-256 {2}" -f $archiv, ((Get-Item $archiv).Length / 1MB), $pruefsumme) -ForegroundColor Green
 if ($NurBauen) { return }
 
-Kit-Hochladen
-Write-Host "» Archiv hochladen" -ForegroundColor Cyan
-scp @sshArgs $archiv "$archiv.sha256" "${Ziel}:/tmp/"
-if ($LASTEXITCODE -ne 0) { throw "Archiv hochladen fehlgeschlagen." }
+if ($stand) { [IO.File]::WriteAllText((Join-Path $ausgabe "$dienst-stand.txt"), "$stand`n") }
+Kit-Hochladen @($archiv, "$archiv.sha256")
 $optionen = @("--modus", $Modus)
 if ($DbNeu) { $optionen += "--db-neu" }
-if ($Pruefen) { $optionen += "--pruefen" }
+if ($NurPruefen) { $optionen += "--nur-pruefen" }
+if ($OhneRueckfrage) { $optionen += "--ja" }
 if ($Wartezeit -gt 0) { $optionen += @("--wartezeit", $Wartezeit) }
-Auf-Server "schritte/ausrollen.sh $($optionen -join ' ') /tmp/$dienst.tar.gz" $(if ($Pruefen) { "auf dem Server prüfen" } else { "einspielen" })
+if ($HttpPasswort) { $optionen += @("--http-passwort", $HttpPasswort, "--http-benutzer", $HttpBenutzer) }
+if ($Lerninstanz) { $optionen += @("--lerninstanz", $Lerninstanz) }
+if ($Demodaten) { $optionen += @("--demodaten", $Demodaten) }
+if ($ErsterZugang) { $optionen += @("--erster-zugang", $ErsterZugang) }
+Auf-Server "schritte/gesamt.sh $($optionen -join ' ') /tmp/$dienst.tar.gz" $(if ($NurPruefen) { "Vorabprüfung auf dem Server" } else { "Vorabprüfung und Umsetzung auf dem Server" })
 if ($LASTEXITCODE -ne 0) { throw "Abgebrochen – Meldung oben. Eine vorhandene Version läuft unverändert weiter bzw. wurde wiederhergestellt." }
-if ($Pruefen) { Write-Host "✓ Prüfung bestanden – auf dem Server wurde nichts geändert." -ForegroundColor Green; return }
-Write-Host ("✓ ausgerollt: https://{0}{1}/" -f $konfig["HOST"], $konfig["PFAD"]) -ForegroundColor Green
+if ($NurPruefen) { Write-Host "✓ Vorabprüfung bestanden – auf dem Server wurde nichts geändert." -ForegroundColor Green; return }
+Write-Host ("✓ ausgerollt ({0}): https://{1}{2}/" -f $(if ($stand) { $stand } else { "ohne git" }), $Hostname, $konfig["PFAD"]) -ForegroundColor Green

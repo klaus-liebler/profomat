@@ -9,7 +9,26 @@ KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$KIT/konfiguration.env"
 # Eigener Server: konfiguration.lokal.env (nicht im Repository, wird mit dem Kit hochgeladen) überschreibt einzelne Werte
 if [[ -f "$KIT/konfiguration.lokal.env" ]]; then source "$KIT/konfiguration.lokal.env"; fi
-: "${DIENST:?DIENST fehlt in konfiguration.env}" "${APP:?APP fehlt}" "${PORT:?PORT fehlt}" "${PFAD:?PFAD fehlt}" "${HOST:?HOST fehlt}"
+# Werte dieses Laufs (deploy.ps1 schreibt sie aus der Kommandozeile, z. B. HOST aus -Server/-Hostname) haben Vorrang
+if [[ -f "$KIT/konfiguration.lauf.env" ]]; then source "$KIT/konfiguration.lauf.env"; fi
+: "${DIENST:?DIENST fehlt in konfiguration.env}" "${APP:?APP fehlt}" "${PORT:?PORT fehlt}" "${PFAD:?PFAD fehlt}" "${HOST:?HOST fehlt (deploy.ps1 -Server bzw. -Hostname)}"
+
+# nginx-Server-Block für HOST selbst finden, wenn NGINX_SITE nicht gesetzt ist (leer oder „auto“): eine Datei in sites-enabled bzw.
+# conf.d mit „server_name … HOST“ und „listen … 443“. Der Ordner für die Anwendungsdateien (NGINX_APPS_D) ergibt sich aus einer
+# vorhandenen Zeile „include <ordner>/*.conf;“ in diesem Block, sonst /etc/nginx/apps.d.
+if [[ -z "${NGINX_SITE:-}" || "${NGINX_SITE:-}" == auto ]]; then
+    NGINX_SITE=""
+    for _f in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf; do
+        [[ -f "$_f" ]] || continue
+        if grep -qE "^[[:space:]]*server_name[^;]*[[:space:]]${HOST//./\\.}([[:space:];]|$)" "$_f" \
+           && grep -qE '^[[:space:]]*listen[[:space:]][^;]*443' "$_f"; then NGINX_SITE=$(readlink -f "$_f"); break; fi
+    done
+    unset _f
+fi
+if [[ -z "${NGINX_APPS_D:-}" && -n "${NGINX_SITE:-}" && -f "${NGINX_SITE:-}" ]]; then
+    NGINX_APPS_D=$(grep -oE '^[[:space:]]*include[[:space:]]+/[^[:space:];*]+/\*\.conf;' "$NGINX_SITE" \
+        | sed -E 's/^[[:space:]]*include[[:space:]]+//; s#/\*\.conf;$##' | grep -vE '^/etc/nginx/(conf\.d|sites-enabled|snippets)$' | head -1 || true)
+fi
 SYSTEM="${SYSTEM:-$DIENST}"
 SICHERUNG="/root/$DIENST-sicherung/$(date +%Y%m%d-%H%M%S)-$(basename "$0" .sh)"
 PROGRAMM="/opt/$DIENST"
@@ -95,6 +114,13 @@ vorlage_fuellen() {   # <pfad-im-kit>
         case "$zeile" in
             *@UMGEBUNG_SYSTEMD@*)
                 while IFS= read -r kv; do printf 'Environment="%s"\n' "$kv"; done < <(umgebung_zeilen nativ) ;;
+            *@ZUGANGSPASSWORT@*)
+                # vorgeschaltetes Zugangspasswort (nginx-Basic-Auth) nur, wenn es gewollt ist: ZUGANG_SOLL=an|aus (gesamt.sh),
+                # sonst so, wie es auf dem Server ist (Datei /etc/nginx/<dienst>.htpasswd vorhanden?)
+                local einzug="${zeile%%@*}"
+                if [[ "${ZUGANG_SOLL:-}" == an || ( "${ZUGANG_SOLL:-}" != aus && -s "/etc/nginx/$DIENST.htpasswd" ) ]]; then
+                    printf '%sauth_basic           "%s";\n%sauth_basic_user_file /etc/nginx/%s.htpasswd;\n' "$einzug" "$SYSTEM" "$einzug" "$DIENST"
+                fi ;;
             *@UMGEBUNG_COMPOSE@*)
                 local einzug="${zeile%%@*}"
                 while IFS= read -r kv; do k="${kv%%=*}"; v="${kv#*=}"; printf '%s%s: "%s"\n' "$einzug" "$k" "${v//\"/\\\"}"; done < <(umgebung_zeilen docker) ;;
