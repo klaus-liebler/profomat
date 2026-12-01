@@ -32,6 +32,7 @@ Ausführlich mit Fundstellen im Code und offenen Punkten: [sicherheit-und-betrie
 ## Starten
 
 ```powershell
+git submodule update --init                           # gemeinsame Bausteine in extern/webkern (einmalig nach dem Klonen)
 docker compose -f deploy/docker-compose.yml up -d     # PostgreSQL 17 auf 127.0.0.1:5443 (einmalig; auch für die Tests)
 dotnet run --project src\ProfOMat.Web --launch-profile http
 ```
@@ -66,6 +67,14 @@ Schnittvorlagen laden; *Öffentlich sichtbar* zeigt es allen anderen, die es als
 Der Katalog (Mock) enthält die Maschinenbau-Studiengänge der Hochschule (Osnabrück und Lingen); Prüfungsordnungen und Prüfungen darin sind erfunden.
 
 Einen Schlüssel zum Testen erzeugt `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -aes-256-cbc -out test.pem`.
+
+## Befehlssuche und Tastenkürzel (webkern)
+
+Die Suche in der Kopfzeile (Strg+K) findet Ansichten und Befehle, unscharf und nur mit Recht. Alt+1 … Alt+9, Alt+0 öffnen die ersten
+zehn Menüpunkte (Start, Anträge, Einladung erstellen, Klausuren, Räume, Live-Protokoll, Hausarbeiten, Finanzen, Studiengänge und
+Prüfungen, Verteiler beschriften), „?“ zeigt alle Kürzel. Quelle: `extern/webkern` (Git-Submodul, MIT), Registrierung in
+`src/ProfOMat.Web/ProfOMatBefehle.cs`, Menü in `Components/Layout/Hauptmenue.cs`. Neue Seite = Befehl eintragen oder ausnehmen
+(Test `BefehleTests` prüft das).
 
 ## Tests
 

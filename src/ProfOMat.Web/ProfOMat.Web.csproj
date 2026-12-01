@@ -22,6 +22,8 @@
     <ProjectReference Include="..\ProfOMat.Application\ProfOMat.Application.csproj" />
     <ProjectReference Include="..\ProfOMat.Infrastructure\ProfOMat.Infrastructure.csproj" />
     <ProjectReference Include="..\ProfOMat.Adapters.Mocks\ProfOMat.Adapters.Mocks.csproj" />
+    <!-- Gemeinsame Bausteine (Git-Submodul extern/webkern): Befehlssuche und Tastaturbefehle -->
+    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Oberflaeche\Webkern.Oberflaeche.csproj" />
   </ItemGroup>
 
 </Project>

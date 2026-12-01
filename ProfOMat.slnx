@@ -9,6 +9,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/ProfOMat.Domain.Tests/ProfOMat.Domain.Tests.csproj" />
     <Project Path="tests/ProfOMat.Application.Tests/ProfOMat.Application.Tests.csproj" />
+    <Project Path="tests/ProfOMat.Web.Tests/ProfOMat.Web.Tests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />

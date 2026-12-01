@@ -8,7 +8,9 @@ using ProfOMat.Application.Konten;
 using ProfOMat.Domain.Gemeinsam;
 using ProfOMat.Infrastructure;
 using ProfOMat.Infrastructure.Datenbank;
+using Webkern.Oberflaeche;
 using ProfOMat.Web.Betrieb;
+using ProfOMat.Web;
 using ProfOMat.Web.Components;
 using ProfOMat.Web.Sicherheit;
 using Radzen;
@@ -47,6 +49,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<BenutzerKontext>();
 builder.Services.AddScoped<IAktuellerBenutzer, AktuellerBenutzer>();
 builder.Services.AddScoped<Vorgang>();
+builder.Services.AddBefehle(ProfOMatBefehle.Registrieren);   // Befehlssuche und Tastaturbefehle (webkern)
 builder.Services.AddRateLimits(builder.Configuration);
 builder.Services.AddProfOMatBetrieb(builder.Configuration, Betriebsdienste.DatenOrdner(builder.Configuration, builder.Environment.ContentRootPath), schluesselOrdner);
 

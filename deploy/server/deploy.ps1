@@ -159,6 +159,29 @@ if ($DbNeu -and -not $Pruefen) {
 
 if ($NurKit) { Kit-Hochladen; return }
 
+# Vor dem Bauen: Git-Submodule (z. B. extern/webkern) müssen vollständig und auf dem eingetragenen Stand sein – sonst fehlen Projekte
+# im Build oder es wird ein anderer Stand ausgerollt, als im Repository steht.
+function Submodule-Pruefen {
+    if (-not (Test-Path (Join-Path $wurzel ".gitmodules"))) { return }
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw "Das Repository hat Git-Submodule, aber git ist nicht installiert." }
+    $zeilen = @(git -C $wurzel submodule status --recursive)
+    if ($LASTEXITCODE -ne 0) { throw "git submodule status ist fehlgeschlagen." }
+    $fehlt = @($zeilen | Where-Object { $_ -match '^[-U]' })
+    $anders = @($zeilen | Where-Object { $_ -match '^\+' })
+    if ($fehlt.Count -gt 0) {
+        Achtung @("Submodul nicht vollständig: $(($fehlt | ForEach-Object { ($_ -split '\s+')[1] }) -join ', ')",
+            "  Abhilfe: git -C $wurzel submodule update --init --recursive")
+        throw "Submodul nicht vollständig – Abbruch."
+    }
+    if ($anders.Count -gt 0) {
+        Achtung @("Submodul nicht auf dem eingetragenen Stand: $(($anders | ForEach-Object { ($_.Substring(1) -split '\s+')[1] }) -join ', ')",
+            "  Entweder den neuen Stand im System committen (git add extern/...) oder zurück: git -C $wurzel submodule update --recursive")
+        throw "Submodul auf anderem Stand als eingetragen – Abbruch."
+    }
+    Write-Host "✓ Submodule vollständig" -ForegroundColor Green
+}
+Submodule-Pruefen
+
 # Vor den Tests: Docker und die Test-Datenbank aus deploy\docker-compose.yml müssen laufen – sonst scheitert jeder Test einzeln
 # mit „Failed to connect“, und die eigentliche Ursache geht in Hunderten Zeilen unter.
 function Testdatenbank-Pruefen {
