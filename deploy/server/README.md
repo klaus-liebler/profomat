@@ -1,8 +1,8 @@
 # Deploy-Kit
 
-Gemeinsames Werkzeug zum Ausrollen der vier Systeme **ProfOMat, FraktionPerfekt, VhsPerfekt und SchulPerfekt** auf einen Linux-Server
+Gemeinsames Werkzeug zum Ausrollen von ASP.NET-Core-Anwendungen mit PostgreSQL auf einen Linux-Server
 (Ubuntu/Debian mit systemd; andere Distributionen laufen mit Warnung, solange die Programme da sind). Die Kit-Dateien sind in allen
-vier Repositories **byte-gleich**; was ein System ausmacht, steht in vier eigenen Dateien. Ausgangsstand ist ProfOMat (11/2026).
+Repositories, die das Kit nutzen, **byte-gleich**; was eine Anwendung ausmacht, steht in wenigen eigenen Dateien.
 
 **Grundsätze:** erst prüfen, dann ändern (alle Probleme gesammelt, Abbruch vor der ersten Änderung) · Bestehendes nie überschreiben,
 nur ergänzen · Sicherung vor jeder Änderung · Start beobachten und bei Fehlern sofort zurück · Rückweg jederzeit, auch von Hand ·
@@ -12,7 +12,7 @@ nur ergänzen · Sicherung vor jeder Änderung · Start beobachten und bei Fehle
 
 | Art (`MODUS`) | Auf dem Server nötig | Paket |
 |---|---|---|
-| `framework` (Standard) | ASP.NET-Core-Runtime 11 (gemeinsam für alle Anwendungen, `schritte/liebler-dotnet.sh`) | nur die App, ~20 MB |
+| `framework` (Standard) | ASP.NET-Core-Runtime 11 (gemeinsam für alle Anwendungen, `schritte/dotnet-runtime.sh`) | nur die App, ~20 MB |
 | `self-contained` | nichts von .NET | App mit eigener Runtime, ~70 MB |
 | `docker` | Docker mit Compose | Abbild wird auf dem Server gebaut (Basis `mcr.microsoft.com/dotnet/aspnet:11.0`) |
 
@@ -35,15 +35,16 @@ in `DB_PARAMETER` (konfiguration.env); sie gelten beim Anlegen des Containers.
 | `schritte/postgresql.sh` (`-zurueck`) | Kit | Datenbank-Container, Passwort, Verbindung, pg_dump 17 auf dem Host |
 | `schritte/ausrollen.sh` | Kit | Ausrollen in sechs Schritten, Rückweg (`--zurueck`), Neustart (`--neustart`) |
 | `schritte/gemeinsam.sh`, `pruefen.sh`, `konfig-abgleich.sh`, `datenbank.sh`, `beobachten.sh` | Kit | Bausteine (per `source`) |
-| `schritte/liebler-nginx.sh`, `liebler-dotnet.sh` | Kit | nginx-Schema mit `liebler.d/` (eine Datei je Anwendung) und gemeinsame .NET-Runtime |
+| `schritte/nginx-schema.sh`, `dotnet-runtime.sh` | Kit | nginx-Schema mit `NGINX_APPS_D` (eine Datei je Anwendung, Vorgabe `/etc/nginx/apps.d`) und gemeinsame .NET-Runtime |
 | `systemd/`, `docker/`, `nginx/proxy.conf`, `werkzeuge/` | Kit | Vorlagen mit Platzhaltern `@DIENST@`, `@PORT@` … |
 | `../test/` | Kit | Simulation des ganzen Kits ohne Server |
 
-Weitere Dateien in `schritte/` (z. B. die nummerierten Server-Schritte im VhsPerfekt-Repo) gehören zum jeweiligen System.
+Die Werte des eigenen Servers (SSH-Ziel, Hostname, nginx-Datei) stehen in `konfiguration.lokal.env` (nicht im Repository, Vorlage
+`konfiguration.lokal.env.beispiel`); sie überschreibt die gleichnamigen Werte aus `konfiguration.env` und wird mit dem Kit hochgeladen.
 
 ## Vertrag mit der Anwendung
 
-Damit das Kit eine Anwendung ausrollen kann, muss sie Folgendes können (alle vier tun das):
+Damit das Kit eine Anwendung ausrollen kann, muss sie Folgendes können (Anwendungen mit diesem Kit tun das):
 
 - **Konfiguration aus der Umgebung**: `ASPNETCORE_URLS`, `PathBase` bzw. eigene Schlüssel aus `umgebung.kit`,
   `ConnectionStrings__<VERBINDUNG>` (PostgreSQL), Geheimnisse aus `/etc/<dienst>/<dienst>.env`.
@@ -84,7 +85,7 @@ den nötigen Befehlen), testet (`LOESUNG`), baut (`dotnet publish -r linux-x64`)
    Widerspruch → Abbruch), nginx (fremde Dateien mit unserem Pfad oder Port → Abbruch), verbotene Schalter (`VERBOTEN_MUSTER`),
    **Datenbankstand der neuen Version**.
 2. **Sichern**: jede Datenbank per `pg_dump` mit Rücksicherungsprobe, die Schlüsselordner (`SICHERN_ORDNER`), Stand für den Rückweg.
-3. **Ergänzen**: Unit bzw. Drop-in, nginx-Snippets und `liebler.d/<dienst>.conf` (mit `nginx -t`, sonst sofort zurück).
+3. **Ergänzen**: Unit bzw. Drop-in, nginx-Snippets und `<NGINX_APPS_D>/<dienst>.conf` (mit `nginx -t`, sonst sofort zurück).
 4. **Umschalten**: alte Version anhalten, ggf. `-DbNeu` (Hauptdatenbank → `<db>_alt_<Zeit>`),
    neue Version an ihre Stelle (`/opt/<dienst>`, vorige bleibt als `.vorher`; im Modus docker das neue Abbild), starten.
 5. **Beobachten**: Countdown (`WARTEZEIT`) bis zum automatischen Rückweg; sofort zurück bei Absturz, Neustart durch systemd/Docker
@@ -112,7 +113,7 @@ Rücksichern von Hand: `docker exec -i <dienst>-db pg_restore -U <dienst> -d <db
 
 ## Übernahme in ein System
 
-1. Kit-Dateien übernehmen: `.\deploy\server\kit-abgleich.ps1 -Quelle C:\repos\profomat -Uebernehmen` (im Ziel-Repo).
+1. Kit-Dateien übernehmen: `.\deploy\server\kit-abgleich.ps1 -Quelle <anderes-repo> -Uebernehmen` (im Ziel-Repo).
 2. `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`, `nginx/locations.conf` für das System anlegen (die erste Zeile von
    `locations.conf` beibehalten, wenn es auf dem Server schon ein Snippet gibt – daran erkennt das Kit seine eigene Datei).
 3. Vertrag erfüllen (`--datenbankstand`, `/gesund`, Migrationen beim Start).

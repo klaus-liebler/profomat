@@ -1,6 +1,6 @@
 # Datenbank beim Ausrollen (wird per „source“ eingebunden; erwartet gemeinsam.sh und pruefen.sh). KIT-DATEI.
 #
-# Vertrag mit der Anwendung (in allen vier Systemen gleich, siehe ../README.md):
+# Vertrag mit der Anwendung (in allen Anwendungen mit diesem Kit gleich, siehe ../README.md):
 #   <APP> --datenbankstand   liest nur; je Datenbank eine Zeile
 #                            DATENBANKSTAND|rolle|datenbank|zustand|eingespielt|offen|hinweis
 #                            zustand: Neu | Aktuell | Migrierbar | Neuaufbau | Fremd | Geschuetzt | NichtLesbar
@@ -88,7 +88,7 @@ deuten() {
     [[ "$log" =~ (Access\ to\ the\ path|Permission\ denied|UnauthorizedAccess) ]] && hinweise+=("Rechte → Besitzer von $DATEN, $LOGS, $SICHERUNGEN muss $DIENST sein (einrichten.sh)")
     [[ "$log" =~ (OutOfMemory|oom-kill|Killed) ]] && hinweise+=("Speicher knapp → free -m; andere Dienste prüfen")
     [[ "$log" == *"status=203/EXEC"* ]] && hinweise+=("Programm nicht ausführbar → Archiv beschädigt oder falsche Plattform (linux-x64)")
-    [[ "$log" =~ (You\ must\ install\ or\ update\ .NET|framework\ was\ not\ found) ]] && hinweise+=("ASP.NET-Core-Runtime fehlt → Modus self-contained oder docker, oder Runtime installieren (liebler-dotnet.sh)")
+    [[ "$log" =~ (You\ must\ install\ or\ update\ .NET|framework\ was\ not\ found) ]] && hinweise+=("ASP.NET-Core-Runtime fehlt → Modus self-contained oder docker, oder Runtime installieren (dotnet-runtime.sh)")
     [[ "$log" == *"Unhandled exception"* ]] && hinweise+=("Absturz beim Start → erste Ausnahme im Log lesen")
     if (( ${#hinweise[@]} )); then
         for h in "${hinweise[@]}"; do warn "Ursache: $h"; done

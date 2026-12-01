@@ -2,12 +2,12 @@
 # Deploy-Kit (KIT-DATEI): Grundgerüst für die Anwendung einrichten – einmalig vor dem ersten Ausrollen, danach idempotent.
 # Legt an: Dienstbenutzer, Verzeichnisse, Umgebungsdatei (aus umgebung.beispiel), systemd-Unit (eine vorhandene bleibt, Fehlendes
 # kommt ins Drop-in), nächtliche Sicherung mit Rücksicherungsprobe, Prüferkonto-Werkzeug, nginx-Snippets und die eigene
-# Einbindung /etc/nginx/liebler.d/<dienst>.conf. Die Datenbank richtet danach postgresql.sh ein, die Anwendung bringt deploy.ps1.
+# Einbindung <NGINX_APPS_D>/<dienst>.conf. Die Datenbank richtet danach postgresql.sh ein, die Anwendung bringt deploy.ps1.
 # Voraussetzung: nginx-Grundgerüst mit TLS (NGINX_SITE in konfiguration.env), Docker.
 # Start:   ssh -t <ziel> "sudo bash /tmp/<dienst>-kit/schritte/einrichten.sh"
 # Rückweg: sudo bash /tmp/<dienst>-kit/schritte/einrichten-zurueck.sh   (Daten, Datenbank und Sicherungen bleiben)
 source "$(dirname "$0")/gemeinsam.sh"
-source "$(dirname "$0")/liebler-nginx.sh"
+source "$(dirname "$0")/nginx-schema.sh"
 source "$(dirname "$0")/pruefen.sh"
 source "$(dirname "$0")/konfig-abgleich.sh"
 als_root
@@ -47,14 +47,14 @@ vorlage_einspielen werkzeuge/pruefer-konto.sh "/usr/local/sbin/$DIENST-pruefer-k
 if [[ $neu -eq 1 ]]; then systemctl daemon-reload; fi
 systemctl enable --now "$DIENST-sicherung.timer" >/dev/null 2>&1 && ok "nächtliche Sicherung aktiv (→ $SICHERUNGEN, mit Rücksicherungsprobe)"
 
-# nginx: Snippets nach /etc/nginx/snippets, Einbindung als eigene Datei in liebler.d (Einträge anderer Anwendungen bleiben unberührt;
+# nginx: Snippets nach /etc/nginx/snippets, Einbindung als eigene Datei in NGINX_APPS_D (Einträge anderer Anwendungen bleiben unberührt;
 # bei Fehler in nginx -t zurück zum vorigen Stand)
 snippets=0
 if vorlage_einspielen nginx/proxy.conf "/etc/nginx/snippets/$DIENST-proxy.conf"; then snippets=1; fi
 if vorlage_einspielen nginx/locations.conf "/etc/nginx/snippets/$DIENST-locations.conf"; then snippets=1; fi
 eintrag=$(mktemp)
 nginx_einbindung > "$eintrag"; echo >> "$eintrag"
-liebler_app_setzen "$DIENST" "$eintrag"
+nginx_app_setzen "$DIENST" "$eintrag"
 rm -f "$eintrag"
 if (( snippets )); then
     if nginx -t 2>/dev/null; then systemctl reload nginx && ok "nginx neu geladen"

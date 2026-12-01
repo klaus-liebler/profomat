@@ -1,5 +1,5 @@
 # Konfiguration abgleichen: systemd-Unit und nginx (wird per „source“ eingebunden; erwartet gemeinsam.sh, pruefen.sh,
-# liebler-nginx.sh). KIT-DATEI. Grundsatz: Bestehende Einträge werden NIE verändert.
+# nginx-schema.sh). KIT-DATEI. Grundsatz: Bestehende Einträge werden NIE verändert.
 #   • Fehlt etwas, wird es ergänzt – bei systemd in einer eigenen Drop-in-Datei (/etc/systemd/system/<dienst>.service.d/50-kit.conf),
 #     die Unit selbst bleibt, wie sie ist.
 #   • Steht etwas anders da als erwartet (fremder Port, anderes Programm, fremde nginx-Datei mit unserem Pfad …), bricht die
@@ -146,14 +146,14 @@ dienst_anwenden() {
     systemctl is-enabled --quiet "$DIENST" 2>/dev/null || { systemctl enable "$DIENST" >/dev/null 2>&1 && ok "systemd: $DIENST beim Systemstart aktiv"; }
 }
 
-# ---------- nginx (gemeinsames Schema liebler.d, siehe liebler-nginx.sh) ----------
+# ---------- nginx (gemeinsames Schema NGINX_APPS_D, siehe nginx-schema.sh) ----------
 NGINX_DATEIEN=()   # „<vorlage>|<ziel>“, die ersetzt werden (nur eigene Dateien des Kits)
-NGINX_EINBINDUNG="" # Inhalt für liebler.d/<dienst>.conf
+NGINX_EINBINDUNG="" # Inhalt für <NGINX_APPS_D>/<dienst>.conf
 _eigene_datei() {   # <ziel> <erste-zeile-der-vorlage>: gehört die vorhandene Datei dem Kit?
     [[ "$(head -1 "$1")" == "$2" ]]
 }
-# Inhalt von $LIEBLER_D/<dienst>.conf (eine Zeile Kopf zur Wiedererkennung, dann die Einbindung)
-nginx_einbindung() { printf '# %s – Ziel: %s/%s.conf (Deploy-Kit %s)\ninclude /etc/nginx/snippets/%s-locations.conf;' "$SYSTEM" "$LIEBLER_D" "$DIENST" "$DIENST" "$DIENST"; }
+# Inhalt von $SCHEMA_D/<dienst>.conf (eine Zeile Kopf zur Wiedererkennung, dann die Einbindung)
+nginx_einbindung() { printf '# %s – Ziel: %s/%s.conf (Deploy-Kit %s)\ninclude /etc/nginx/snippets/%s-locations.conf;' "$SYSTEM" "$SCHEMA_D" "$DIENST" "$DIENST" "$DIENST"; }
 
 nginx_planen() {
     local paar vorlage ziel soll erste
@@ -161,12 +161,12 @@ nginx_planen() {
     if ! nginx -t >/dev/null 2>&1; then
         pruef_fehler "nginx-Konfiguration ist schon VOR dem Ausrollen fehlerhaft (sudo nginx -t) – erst beheben, dann ausrollen."; return
     fi
-    [[ -f "$NGINX_SITE" ]] || { pruef_fehler "$NGINX_SITE fehlt – erst das nginx-Grundgerüst einrichten (VhsPerfekt-Kit, Schritt 03) oder NGINX_SITE in konfiguration.env anpassen."; return; }
-    if ! grep -qF "$LIEBLER_INCLUDE" "$NGINX_SITE" && ! grep -qF "$LIEBLER_ANKER" "$NGINX_SITE"; then
-        pruef_fehler "$NGINX_SITE enthält weder „$LIEBLER_INCLUDE“ noch die Zertifikatszeile als Anker – Einbindung bitte von Hand in den 443-Server-Block setzen."
+    [[ -f "$NGINX_SITE" ]] || { pruef_fehler "$NGINX_SITE fehlt – erst das nginx-Grundgerüst einrichten (TLS-Server-Block des Servers) oder NGINX_SITE in konfiguration.lokal.env anpassen."; return; }
+    if ! grep -qF "$SCHEMA_INCLUDE" "$NGINX_SITE" && ! grep -qF "$SCHEMA_ANKER" "$NGINX_SITE"; then
+        pruef_fehler "$NGINX_SITE enthält weder „$SCHEMA_INCLUDE“ noch die Zertifikatszeile als Anker – Einbindung bitte von Hand in den 443-Server-Block setzen."
     fi
     grep -rqsE 'map\s+\$http_upgrade\s+\$connection_upgrade' /etc/nginx \
-        || pruef_fehler "nginx: „map \$http_upgrade \$connection_upgrade“ fehlt (Blazor braucht WebSockets) – gehört ins Grundgerüst (VhsPerfekt-Kit)."
+        || pruef_fehler "nginx: „map \$http_upgrade \$connection_upgrade“ fehlt (Blazor braucht WebSockets) – gehört in den TLS-Server-Block des Servers."
 
     for paar in "nginx/proxy.conf|/etc/nginx/snippets/$DIENST-proxy.conf" "nginx/locations.conf|/etc/nginx/snippets/$DIENST-locations.conf"; do
         vorlage="${paar%%|*}"; ziel="${paar#*|}"
@@ -182,20 +182,20 @@ nginx_planen() {
     done
     NGINX_EINBINDUNG=$(nginx_einbindung)
     # eigene Datei = erste Zeile nennt das Ziel (auch die Kopfzeilen früherer Kit-Fassungen: „… – Ziel: …/<dienst>.conf (Kit …)“)
-    if [[ -f "$LIEBLER_D/$DIENST.conf" ]] && ! head -1 "$LIEBLER_D/$DIENST.conf" | grep -qF "Ziel: $LIEBLER_D/$DIENST.conf"; then
-        pruef_fehler "nginx: $LIEBLER_D/$DIENST.conf stammt nicht aus diesem Kit – wird nicht überschrieben."
+    if [[ -f "$SCHEMA_D/$DIENST.conf" ]] && ! head -1 "$SCHEMA_D/$DIENST.conf" | grep -qF "Ziel: $SCHEMA_D/$DIENST.conf"; then
+        pruef_fehler "nginx: $SCHEMA_D/$DIENST.conf stammt nicht aus diesem Kit – wird nicht überschrieben."
     fi
 
     # Kollisionen: derselbe Pfad oder derselbe Port in fremden Dateien → früher Abbruch
     local treffer
     treffer=$(grep -RnsE "location\s+(=\s*|\^~\s*)?${PFAD}(/|\s|\{|$)|127\.0\.0\.1:${PORT}([^0-9]|$)" \
-                /etc/nginx/sites-enabled /etc/nginx/conf.d /etc/nginx/liebler.d /etc/nginx/snippets 2>/dev/null \
-              | grep -vE "/(snippets/$DIENST-(proxy|locations)\.conf|liebler\.d/$DIENST\.conf):" | head -3 || true)
+                /etc/nginx/sites-enabled /etc/nginx/conf.d "$SCHEMA_D" /etc/nginx/snippets 2>/dev/null \
+              | grep -vE "/(snippets/$DIENST-(proxy|locations)\.conf|$(basename "$SCHEMA_D")/$DIENST\.conf):"               | grep -vE '^[^:]+:[0-9]+:\s*#' | head -3 || true)     # Kommentarzeilen zählen nicht
     if [[ -n "$treffer" ]]; then
         pruef_fehler "nginx: Pfad $PFAD oder Port $PORT ist schon anderweitig vergeben:"$'\n'"$(sed 's/^/      /' <<<"$treffer")"
     fi
 
-    # Härtung des Grundgerüsts (gehört dem VhsPerfekt-Kit): nur Hinweise
+    # Härtung des Server-Grundgerüsts (gehört nicht dem Kit): nur Hinweise
     grep -RqsE '^\s*server_tokens\s+off' /etc/nginx/nginx.conf "$NGINX_SITE" || warn "nginx: server_tokens off fehlt (Versionsangabe sichtbar)"
     grep -qsE '^\s*ssl_protocols\s+TLSv1\.[23]' "$NGINX_SITE" /etc/nginx/nginx.conf /etc/nginx/snippets/*.conf || warn "nginx: ssl_protocols nicht auf TLS 1.2/1.3 beschränkt gefunden"
 }
@@ -208,9 +208,9 @@ nginx_anwenden() {
         vorlage_fuellen "$vorlage" > "$ziel.neu"; chmod 0644 "$ziel.neu"; mv "$ziel.neu" "$ziel"
         ok "nginx: $ziel eingespielt"; geaendert=1
     done
-    konfig_merken "$LIEBLER_D/$DIENST.conf"; konfig_merken "$NGINX_SITE"
+    konfig_merken "$SCHEMA_D/$DIENST.conf"; konfig_merken "$NGINX_SITE"
     eintrag=$(mktemp); printf '%s\n' "$NGINX_EINBINDUNG" > "$eintrag"
-    liebler_app_setzen "$DIENST" "$eintrag"     # transaktional: nginx -t, sonst voriger Stand
+    nginx_app_setzen "$DIENST" "$eintrag"     # transaktional: nginx -t, sonst voriger Stand
     rm -f "$eintrag"
     if (( geaendert )); then
         if nginx -t 2>/dev/null; then systemctl reload nginx && ok "nginx neu geladen"

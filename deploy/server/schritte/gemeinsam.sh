@@ -1,5 +1,5 @@
 # Gemeinsame Hilfen für die Schritt-Skripte des Deploy-Kits (wird per „source“ eingebunden, nicht direkt starten).
-# KIT-DATEI: in allen vier Systemen (ProfOMat, FraktionPerfekt, VhsPerfekt, SchulPerfekt) gleich – Unterschiede nur in
+# KIT-DATEI: in allen Anwendungen mit diesem Kit gleich – Unterschiede nur in
 # konfiguration.env, umgebung.kit, umgebung.beispiel und nginx/locations.conf (siehe ../README.md).
 # Grundsätze: idempotent, Sicherung vorher (/root/<dienst>-sicherung/<Zeit>-<Schritt>), Prüfung danach, Rückweg.
 set -euo pipefail
@@ -7,6 +7,8 @@ set -euo pipefail
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=../konfiguration.env
 source "$KIT/konfiguration.env"
+# Eigener Server: konfiguration.lokal.env (nicht im Repository, wird mit dem Kit hochgeladen) überschreibt einzelne Werte
+if [[ -f "$KIT/konfiguration.lokal.env" ]]; then source "$KIT/konfiguration.lokal.env"; fi
 : "${DIENST:?DIENST fehlt in konfiguration.env}" "${APP:?APP fehlt}" "${PORT:?PORT fehlt}" "${PFAD:?PFAD fehlt}" "${HOST:?HOST fehlt}"
 SYSTEM="${SYSTEM:-$DIENST}"
 SICHERUNG="/root/$DIENST-sicherung/$(date +%Y%m%d-%H%M%S)-$(basename "$0" .sh)"

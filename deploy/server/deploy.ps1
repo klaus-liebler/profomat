@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Deploy-Kit (KIT-DATEI, in allen vier Systemen gleich): Anwendung auf einen Linux-Server ausrollen. Werte aus konfiguration.env
+    Deploy-Kit (KIT-DATEI, in allen Anwendungen mit diesem Kit gleich): Anwendung auf einen Linux-Server ausrollen. Werte aus konfiguration.env
     (System, Server, Pfad, Port, Betriebsart). Ablauf: Tests, Linux-Build, Prüfsumme und SBOM, Kit und Archiv hochladen, auf dem Server
     mit sudo einspielen (schritte/ausrollen.sh: prüfen → sichern → Konfiguration ergänzen → umschalten → Start beobachten mit
     Countdown → bei Fehler automatisch zurück). Übertragen wird NUR das Programm – Datenbank, Schlüssel und Logs bleiben auf dem Server.
@@ -65,8 +65,13 @@ if (-not (Test-Path $tar)) { $tar = "tar" }
 
 # Eine Quelle für Skripte, Unit, nginx und dieses Skript
 $konfig = @{}
-[IO.File]::ReadAllLines((Join-Path $PSScriptRoot "konfiguration.env"), [Text.Encoding]::UTF8) |
-    ForEach-Object { if ($_ -match '^\s*([A-Z_]+)="([^"]*)"') { $konfig[$Matches[1]] = $Matches[2] } }
+# konfiguration.lokal.env (nicht im Repository) überschreibt einzelne Werte, z. B. ZIEL, SSH_SCHLUESSEL, HOST, NGINX_SITE des eigenen Servers
+foreach ($datei in "konfiguration.env", "konfiguration.lokal.env") {
+    $pfad = Join-Path $PSScriptRoot $datei
+    if (-not (Test-Path $pfad)) { continue }
+    [IO.File]::ReadAllLines($pfad, [Text.Encoding]::UTF8) |
+        ForEach-Object { if ($_ -match '^\s*([A-Z_]+)="([^"]*)"') { $konfig[$Matches[1]] = $Matches[2] } }
+}
 foreach ($pflicht in "SYSTEM", "DIENST", "APP", "PROJEKT", "HOST", "PFAD") {
     if (-not $konfig[$pflicht]) { throw "$pflicht fehlt in deploy\server\konfiguration.env." }
 }

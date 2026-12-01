@@ -19,8 +19,8 @@
 #   --db-neu              Hauptdatenbank umbenennen (<db>_alt_<Zeit>, nicht löschen); die Anwendung legt sie neu an
 #   --ja                  Rückfragen beim Rückweg überspringen
 source "$(dirname "$0")/gemeinsam.sh"
-source "$(dirname "$0")/liebler-dotnet.sh"
-source "$(dirname "$0")/liebler-nginx.sh"
+source "$(dirname "$0")/dotnet-runtime.sh"
+source "$(dirname "$0")/nginx-schema.sh"
 source "$(dirname "$0")/pruefen.sh"
 source "$(dirname "$0")/konfig-abgleich.sh"
 source "$(dirname "$0")/datenbank.sh"

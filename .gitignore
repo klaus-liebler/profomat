@@ -500,3 +500,6 @@ finanzen_info/
 
 # Arbeitsunterlagen zu Prüfungen (Formularvorlagen liegen unter src/ProfOMat.Infrastructure/Vorlagen)
 pruefung_info/
+
+# Werte des eigenen Servers (Deploy-Kit)
+deploy/server/konfiguration.lokal.env

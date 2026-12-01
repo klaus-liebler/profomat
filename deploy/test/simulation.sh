@@ -2,7 +2,7 @@
 # Ende-zu-Ende-Test des Deploy-Kits OHNE Server (KIT-DATEI): Einrichtung, Datenbank-Container, Updates mit Migration, Absturz und Hänger mit automatischem Rückweg, fremder Datenbankstand, -DbNeu, Rückweg von Hand,
 # Konfigurationskonflikte, Sicherung mit Rücksicherungsprobe. systemd, journalctl, nginx und docker sind nachgebildet (stubs/);
 # die Datenbank ist ein echtes PostgreSQL im Test-Container, die App ein kleines Python-Programm (fake-app.py).
-# Werte (Dienst, Port, Pfad …) kommen aus server/konfiguration.env – die Simulation läuft so für jedes der vier Systeme.
+# Werte (Dienst, Port, Pfad …) kommen aus server/konfiguration.env – die Simulation läuft so für jede Anwendung mit diesem Kit.
 # NUR in einem Wegwerf-Container als root starten – schreibt nach /etc, /opt, /var:
 #   docker run --rm -v "${PWD}/deploy:/deploy" ubuntu:24.04 bash /deploy/test/simulation.sh
 set -uo pipefail
@@ -15,6 +15,7 @@ if ! command -v pg_ctlcluster >/dev/null; then
 fi
 # shellcheck source=../server/konfiguration.env
 source "$HIER/../server/konfiguration.env"
+if [[ -f "$HIER/../server/konfiguration.lokal.env" ]]; then source "$HIER/../server/konfiguration.lokal.env"; fi
 export SIM=/tmp/sim PATH="$HIER/stubs:$PATH" STABIL=3
 rm -rf "$SIM" "/tmp/$DIENST-kit" "/opt/$DIENST" /opt/"$DIENST".* /opt/."$DIENST".* "/var/lib/$DIENST" "/var/log/$DIENST" "/var/backups/$DIENST" \
        "/etc/$DIENST" /etc/systemd/system/"$DIENST"* /etc/nginx "/root/$DIENST-sicherung" /usr/local/sbin/"$DIENST"-*
@@ -53,13 +54,13 @@ laeuft() { curl -fsS "$URL" 2>/dev/null | grep -q ok; }
 # Grundgerüst wie auf einem Server mit nginx und TLS: Site mit Zertifikatsanker, map für WebSockets, .NET-Runtime
 mkdir -p /etc/nginx/sites-available /etc/nginx/sites-enabled /etc/nginx/snippets /etc/nginx/conf.d /usr/share/dotnet/shared/Microsoft.AspNetCore.App/11.0.0
 printf 'server_tokens off;\nmap $http_upgrade $connection_upgrade { default upgrade; "" close; }\n' > /etc/nginx/nginx.conf
-printf 'server {\n    listen 443 ssl;\n    ssl_protocols TLSv1.2 TLSv1.3;\n    include /etc/nginx/snippets/liebler-zertifikat.conf;\n}\n' > "$NGINX_SITE"
+printf 'server {\n    listen 443 ssl;\n    ssl_protocols TLSv1.2 TLSv1.3;\n    %s\n}\n' "${NGINX_ANKER:-ssl_certificate_key /etc/ssl/private/test.key;}" > "$NGINX_SITE"
 ln -sf "$NGINX_SITE" /etc/nginx/sites-enabled/
 
 szenario "einrichten.sh"
 bash "$KIT/einrichten.sh"; pruefe "läuft durch" '[[ $? -eq 0 ]]'
 pruefe "Unit angelegt, mit Umgebung aus umgebung.kit" 'grep -q "Environment=\"PathBase=$PFAD\"" /etc/systemd/system/$DIENST.service'
-pruefe "nginx-Einbindung in liebler.d" 'grep -q "$DIENST-locations" /etc/nginx/liebler.d/$DIENST.conf'
+pruefe "nginx-Einbindung in NGINX_APPS_D" 'grep -q "$DIENST-locations" "${NGINX_APPS_D:-/etc/nginx/apps.d}/$DIENST.conf"'
 pruefe "Sicherungsskript mit eingesetztem Dienst" 'grep -q "^DIENST=\"$DIENST\"" /usr/local/sbin/$DIENST-sicherung.sh'
 
 szenario "Ausrollen ohne Datenbank → früher Abbruch mit Hinweis auf postgresql.sh"
