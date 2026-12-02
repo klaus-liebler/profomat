@@ -185,6 +185,36 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
     public async Task<Suchergebnis> SuchenAsync(Guid id, string begriff, bool mitKi, CancellationToken abbruch = default)
     {
         var (wer, l, _) = await LadenMitRechtAsync(id, abbruch);
+        return await SuchenInAsync(wer, [l], begriff, mitKi, l.Id, abbruch);
+    }
+
+    /// <summary>Suche über alle Lager, die die Person sehen darf (Lager-Übersicht, FA-812): klassisch oder mit KI wie im einzelnen Lager.</summary>
+    public async Task<Suchergebnis> UeberallSuchenAsync(string begriff, bool mitKi, CancellationToken abbruch = default)
+    {
+        var wer = await aktuell.ErmittelnAsync(abbruch);
+        Rechte.Angemeldet(wer).Sicherstellen();
+        var lager = (await ListeAsync(abbruch)).Select(a => a.Lager).ToList();
+        return await SuchenInAsync(wer, lager, begriff, mitKi, null, abbruch);
+    }
+
+    /// <summary>
+    /// Alles-Suche (FA-812): Einträge aller sichtbaren Lager, die den eingegebenen Begriff wörtlich enthalten – schnell, ohne KI. Ohne
+    /// Anmeldung oder ohne Lager leer.
+    /// </summary>
+    public async Task<IReadOnlyList<Lagerfund>> DirektSuchenAsync(string? begriff, int hoechstens = 5, CancellationToken abbruch = default)
+    {
+        var wer = await aktuell.ErmittelnAsync(abbruch);
+        if (!Rechte.Angemeldet(wer).Erlaubt || Lagersuche.Woerter(begriff).Length == 0)
+        {
+            return [];
+        }
+
+        var lager = (await ListeAsync(abbruch)).Select(a => a.Lager);
+        return Lagersuche.Direkt(lager, begriff, hoechstens);
+    }
+
+    private async Task<Suchergebnis> SuchenInAsync(Benutzer wer, IReadOnlyList<Lager> lager, string begriff, bool mitKi, Guid? bezug, CancellationToken abbruch)
+    {
         var b = (begriff ?? "").Trim();
         if (b.Length == 0)
         {
@@ -196,26 +226,31 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
             b = b[..Lagersuche.BegriffMaxLaenge];
         }
 
+        static List<Suchtreffer> Sortiert(IEnumerable<Suchtreffer> t)
+            => [.. t.OrderByDescending(x => x.Wahrscheinlichkeit).ThenBy(x => x.Kennung, StringComparer.Ordinal)];
+
         var konto = await daten.FindenAsync<Konto>(wer.KontoIdPflicht, abbruch);
         if (!mitKi || konto?.KiSchluessel is null)
         {
-            var nurText = Lagersuche.Textsuche(l, b, []);
+            var nurText = Sortiert(lager.SelectMany(l => Lagersuche.Textsuche(l, b, [])));
             return new(b, [b], nurText, false, null, 0, mitKi
                 ? "Ohne eigenen API-Schlüssel für Claude nur Textsuche – unter Profil → „KI-Zugang (Claude)“ eintragen, dann sucht ProfOMat auch nach verwandten Begriffen."
                 : nurText.Count == 0 ? "Nichts gefunden. Die KI-Suche findet auch verwandte Begriffe und Kategorien." : null);
         }
 
         var schluessel = kiSchutz.Entschuetzen(konto!.KiSchluessel!);
-        var kategorien = l.AlleInhalte.Where(i => i.Art == Inhaltsart.Kategorie).Select(i => i.Bezeichnung)
+        var kategorien = lager.SelectMany(l => l.AlleInhalte).Where(i => i.Art == Inhaltsart.Kategorie).Select(i => i.Bezeichnung)
             .Distinct(StringComparer.CurrentCultureIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
         var a1 = await kiLeser.TextAnfragenAsync(schluessel, Lagersuche.VerallgemeinernPrompt(b, kategorien), Lagersuche.BegriffeSchema, abbruch);
         var weitere = Lagersuche.BegriffeLesen(a1.Text, b);
-        var gefunden = Lagersuche.Textsuche(l, b, weitere);
-        var kandidaten = gefunden.Take(Lagersuche.MaxKandidaten).Select(t => l.FachPflicht(t.FachId)).ToList();
+        var faecher = lager.SelectMany(l => l.Faecher).ToDictionary(f => f.Id);
+        var gefunden = Sortiert(lager.SelectMany(l => Lagersuche.Textsuche(l, b, weitere)));
+        var kandidaten = gefunden.Take(Lagersuche.MaxKandidaten).Select(t => faecher[t.FachId]).ToList();
         string? hinweis = null;
         if (kandidaten.Count == 0)
         {
-            var belegt = l.Faecher.Where(f => f.Inhalte.Count > 0 || f.Bezeichnung is not null).OrderBy(f => f.Kennung, StringComparer.Ordinal).ToList();
+            var belegt = faecher.Values.Where(f => f.Inhalte.Count > 0 || f.Bezeichnung is not null)
+                .OrderBy(f => f.LagerId).ThenBy(f => f.Kennung, StringComparer.Ordinal).ToList();
             if (belegt.Count is > 0 and <= Lagersuche.MaxKandidaten)
             {
                 kandidaten = belegt;
@@ -231,7 +266,8 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
         var treffer = new List<Suchtreffer>();
         if (kandidaten.Count > 0)
         {
-            var a2 = await kiLeser.TextAnfragenAsync(schluessel, Lagersuche.BewertenPrompt(b, kandidaten), Lagersuche.BewertungSchema, abbruch);
+            var namen = lager.Count > 1 ? lager.ToDictionary(l => l.Id, l => l.Bezeichnung) : null;
+            var a2 = await kiLeser.TextAnfragenAsync(schluessel, Lagersuche.BewertenPrompt(b, kandidaten, namen), Lagersuche.BewertungSchema, abbruch);
             tokens += a2.Eingabetokens + a2.Ausgabetokens;
             modell = a2.Modell;
             var bewertungen = Lagersuche.BewertungenLesen(a2.Text, kandidaten.Count);
@@ -254,9 +290,10 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
         }
 
         hinweis ??= treffer.Count == 0 ? "Nichts gefunden – auch nicht unter verwandten Begriffen." : null;
-        protokoll.Eintragen(wer, "Lager.Suche", FormattableString.Invariant($"KI-Suche ({modell}, {tokens} Tokens, {kandidaten.Count} Fächer bewertet)"), l.Id);
+        protokoll.Eintragen(wer, "Lager.Suche", FormattableString.Invariant(
+            $"KI-Suche{(bezug is null ? $" über {lager.Count} Lager" : "")} ({modell}, {tokens} Tokens, {kandidaten.Count} Fächer bewertet)"), bezug);
         await daten.SpeichernAsync(abbruch);
-        return new(b, [b, .. weitere], [.. treffer.OrderByDescending(t => t.Wahrscheinlichkeit).ThenBy(t => t.Kennung, StringComparer.Ordinal)], true, modell, tokens, hinweis);
+        return new(b, [b, .. weitere], Sortiert(treffer), true, modell, tokens, hinweis);
     }
 
     // ------------------------------------------------------------------ Pick-by-Light

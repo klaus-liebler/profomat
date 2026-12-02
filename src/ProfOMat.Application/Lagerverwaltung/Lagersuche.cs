@@ -8,7 +8,12 @@ namespace ProfOMat.Application.Lagerverwaltung;
 /// <summary>Ein Fach, in dem das Gesuchte liegen könnte.</summary>
 /// <param name="Wahrscheinlichkeit">0 … 1 (KI: Einschätzung; Textsuche: Anteil der getroffenen Wörter).</param>
 /// <param name="Begruendung">Kurze Begründung der KI; bei der Textsuche die getroffenen Inhalte.</param>
-public sealed record Suchtreffer(Guid FachId, string Kennung, string? Fachbezeichnung, double Wahrscheinlichkeit, string? Begruendung, IReadOnlyList<string> Inhalte);
+/// <param name="LagerId">Lager, in dem das Fach liegt (wichtig bei der Suche über alle Lager).</param>
+public sealed record Suchtreffer(Guid FachId, string Kennung, string? Fachbezeichnung, double Wahrscheinlichkeit, string? Begruendung, IReadOnlyList<string> Inhalte,
+    Guid LagerId = default);
+
+/// <summary>Direkter Treffer für die Alles-Suche: ein Eintrag, der alle eingegebenen Wörter enthält.</summary>
+public sealed record Lagerfund(Guid LagerId, string Lager, Guid FachId, string Kennung, string Text);
 
 /// <summary>Ergebnis einer Suche im Lager (FA-805/806).</summary>
 /// <param name="Begriffe">Gesuchte Begriffe: der eingegebene und – mit KI – seine Verallgemeinerungen.</param>
@@ -64,10 +69,46 @@ public static class Lagersuche
         return [.. treffer.OrderByDescending(t => t.Wahrscheinlichkeit).ThenBy(t => t.Kennung, StringComparer.Ordinal)];
     }
 
+    /// <summary>
+    /// Alles-Suche: Einträge (und Fachbeschriftungen), die jedes eingegebene Wort enthalten – ohne Verallgemeinerung und ohne KI. Ein Fund je
+    /// Eintrag, Einträge vor Beschriftungen.
+    /// </summary>
+    public static IReadOnlyList<Lagerfund> Direkt(IEnumerable<Lager> lager, string? begriff, int hoechstens)
+    {
+        ArgumentNullException.ThrowIfNull(lager);
+        var woerter = Woerter(begriff);
+        if (woerter.Length == 0 || hoechstens <= 0)
+        {
+            return [];
+        }
+
+        bool Passt(string? text)
+        {
+            var t = Normalisieren(text);
+            return t.Length > 0 && woerter.All(w => t.Contains(w, StringComparison.Ordinal));
+        }
+
+        var funde = new List<Lagerfund>();
+        foreach (var l in lager)
+        {
+            foreach (var f in l.Faecher.OrderBy(f => f.Kennung, StringComparer.Ordinal))
+            {
+                funde.AddRange(f.Inhalte.Where(i => Passt($"{i.Bezeichnung} {i.Seriennummer} {i.Notiz}"))
+                    .Select(i => new Lagerfund(l.Id, l.Bezeichnung, f.Id, f.Kennung, i.Anzeige)));
+                if (Passt($"{f.Bezeichnung} {f.Notiz}"))
+                {
+                    funde.Add(new Lagerfund(l.Id, l.Bezeichnung, f.Id, f.Kennung, f.Bezeichnung ?? f.Notiz ?? f.Kennung));
+                }
+            }
+        }
+
+        return [.. funde.Take(hoechstens)];
+    }
+
     public static Suchtreffer Treffer(Fach fach, double wert, string? begruendung)
     {
         ArgumentNullException.ThrowIfNull(fach);
-        return new(fach.Id, fach.Kennung, fach.Bezeichnung, wert, begruendung, [.. fach.Inhalte.Select(i => i.Anzeige)]);
+        return new(fach.Id, fach.Kennung, fach.Bezeichnung, wert, begruendung, [.. fach.Inhalte.Select(i => i.Anzeige)], fach.LagerId);
     }
 
     /// <summary>Alles, was über ein Fach bekannt ist (Beschriftung, Notiz, Inhalte mit Seriennummer und Notiz).</summary>
@@ -173,7 +214,8 @@ public static class Lagersuche
         {"type":"object","properties":{"bewertungen":{"type":"array","items":{"type":"object","properties":{"nr":{"type":"integer"},"wahrscheinlichkeit":{"type":"number"},"begruendung":{"type":"string"}},"required":["nr","wahrscheinlichkeit","begruendung"],"additionalProperties":false}}},"required":["bewertungen"],"additionalProperties":false}
         """;
 
-    public static string BewertenPrompt(string begriff, IReadOnlyList<Fach> kandidaten)
+    /// <param name="lagernamen">Bei der Suche über mehrere Lager: Name je Lager-ID, damit gleiche Kennungen unterscheidbar sind.</param>
+    public static string BewertenPrompt(string begriff, IReadOnlyList<Fach> kandidaten, IReadOnlyDictionary<Guid, string>? lagernamen = null)
     {
         ArgumentNullException.ThrowIfNull(kandidaten);
         var sb = new StringBuilder();
@@ -188,6 +230,10 @@ public static class Lagersuche
         {
             var f = kandidaten[i];
             sb.Append((i + 1).ToString(CultureInfo.InvariantCulture)).Append(". Fach ").Append(f.Kennung);
+            if (lagernamen is not null && lagernamen.TryGetValue(f.LagerId, out var lagername))
+            {
+                sb.Append(" in ").Append(Zitat(lagername));
+            }
             if (f.Bezeichnung is not null)
             {
                 sb.Append(" „").Append(f.Bezeichnung).Append('“');

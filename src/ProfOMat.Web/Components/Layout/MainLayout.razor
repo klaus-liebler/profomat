@@ -36,7 +36,7 @@
         <header class="pm-top">
             @if (benutzer is { Angemeldet: true })
             {
-                <BefehlsSuchfeld Platzhalter="Ansicht oder Befehl suchen … (Strg+K)" />
+                <AllesSuchfeld />
                 <div class="pm-role">
                     <span>Angemeldet als <b>@benutzer.Name</b></span>
                     <span>@string.Join(", ", benutzer.Rollen.Select(r => r.Anzeigename()))</span>

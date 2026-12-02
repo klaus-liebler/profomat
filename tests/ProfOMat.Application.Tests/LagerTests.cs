@@ -280,4 +280,61 @@ public sealed class LagerTests
         mqtt.Eingerichtet = false;
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.LedsAusAsync(l.Id)))).Message.ShouldContain("Mqtt:Host");
     }
+
+    // ------------------------------------------------------------------ Suche über alle Lager und Alles-Suche (FA-812)
+
+    [Fact]
+    public async Task Alles_Suche_findet_wortgenau_nur_in_sichtbaren_Lagern()
+    {
+        await using var u = await TestUmgebung.StartenAsync();
+        await u.AlsAsync("niemeyer");
+        var fremd = await Mit(u, d => d.AnlegenAsync("Fremdes Regal", 2, 2));
+        await Mit(u, d => d.InhaltHinzufuegenAsync(fremd.Id, fremd.Element(1, 1)!.Id, Inhaltsart.Teiletyp, "Zylinderkopfschraube M8 × 20", null, 10, null));
+
+        await u.AlsAsync("liebler");
+        var l = await BeispielAsync(u);
+        var funde = await Mit(u, d => d.DirektSuchenAsync("schraube m8"));
+        funde.Count.ShouldBe(1);   // nur im eigenen Lager, nicht im fremden
+        funde[0].ShouldBe(new Lagerfund(l.Id, "Kleinteilemagazin", funde[0].FachId, "B2-a1", "120 × Zylinderkopfschraube M8 × 40"));
+        (await Mit(u, d => d.DirektSuchenAsync("0815"))).Single().Kennung.ShouldBe("C4");            // Seriennummer
+        (await Mit(u, d => d.DirektSuchenAsync("Fernbedienung"))).Single().Kennung.ShouldBe("C4");   // Notiz
+        (await Mit(u, d => d.DirektSuchenAsync("Akku"))).Single().Text.ShouldBe("Kategorie Akkus");
+        (await Mit(u, d => d.DirektSuchenAsync("Schraube M10"))).ShouldBeEmpty();                     // alle Wörter müssen passen
+        (await Mit(u, d => d.DirektSuchenAsync("Akku", hoechstens: 0))).ShouldBeEmpty();
+        (await Mit(u, d => d.DirektSuchenAsync(" "))).ShouldBeEmpty();
+        u.Dienste.GetRequiredService<TestKiLeser>().Textanfragen.ShouldBeEmpty();                      // nie KI
+    }
+
+    [Fact]
+    public async Task Suche_ueber_alle_Lager_klassisch_und_mit_KI()
+    {
+        await using var u = await TestUmgebung.StartenAsync();
+        await u.AlsAsync("liebler");
+        var l1 = await BeispielAsync(u);
+        var l2 = await Mit(u, d => d.AnlegenAsync("Regal Flur", 2, 2));
+        l2 = await Mit(u, d => d.InhaltHinzufuegenAsync(l2.Id, l2.Element(2, 1)!.Id, Inhaltsart.Teiletyp, "Akku AA NiMH", null, 8, null));
+
+        var klassisch = await Mit(u, d => d.UeberallSuchenAsync("Akku", false));
+        klassisch.MitKi.ShouldBeFalse();
+        klassisch.Treffer.Select(t => (t.LagerId, t.Kennung)).ShouldBe([(l1.Id, "A1"), (l2.Id, "B1")], ignoreOrder: true);
+
+        await u.InBereichAsync(d => Ok(d.GetRequiredService<KontoDienst>().KiSchluesselSetzenAsync(Schluessel)));
+        var ki = u.Dienste.GetRequiredService<TestKiLeser>();
+        ki.TextAntworten.Enqueue("""{"begriffe": ["Batterien", "Akku"]}""");
+        ki.TextAntworten.Enqueue("""{"bewertungen": [{"nr": 1, "wahrscheinlichkeit": 0.9, "begruendung": "AA-Akkus"}, {"nr": 2, "wahrscheinlichkeit": 0.6, "begruendung": "Kategorie"}]}""");
+        var mitKi = await Mit(u, d => d.UeberallSuchenAsync("Mignon-Akku", true));
+        mitKi.MitKi.ShouldBeTrue();
+        mitKi.Treffer.Count.ShouldBe(2);
+        mitKi.Treffer.Select(t => t.LagerId).Distinct().Count().ShouldBe(2);
+        ki.Textanfragen.Count.ShouldBe(2);                                    // einmal verallgemeinern, einmal bewerten – für alle Lager zusammen
+        ki.Textanfragen[1].Prompt.ShouldContain("„Regal Flur“");             // gleiche Kennungen bleiben unterscheidbar
+        ki.Textanfragen[1].Prompt.ShouldContain("„Kleinteilemagazin“");
+        var eintrag = (await u.InBereichAsync(d => d.GetRequiredService<IDaten>().ListeAsync(d.GetRequiredService<IDaten>().Menge<Protokolleintrag>()
+            .Where(p => p.Aktion == "Lager.Suche")))).Single();
+        eintrag.Text.ShouldContain("über 2 Lager");
+        eintrag.Text.ShouldNotContain("Mignon");                              // Suchbegriff nicht im Protokoll
+
+        await u.AlsAsync("niemeyer");
+        (await Mit(u, d => d.UeberallSuchenAsync("Akku", false))).Treffer.ShouldBeEmpty();   // fremde Lager bleiben unsichtbar
+    }
 }

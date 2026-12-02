@@ -302,6 +302,14 @@ else
     [Parameter]
     public Guid Id { get; set; }
 
+    /// <summary>Aus der Alles-Suche bzw. der Suche über alle Lager: dieses Fach gleich auswählen.</summary>
+    [SupplyParameterFromQuery(Name = "fach")]
+    public Guid? FachAusLink { get; set; }
+
+    /// <summary>Aus der Suche über alle Lager: den Begriff ins Suchfeld übernehmen.</summary>
+    [SupplyParameterFromQuery(Name = "suche")]
+    public string? SucheAusLink { get; set; }
+
     private static readonly CultureInfo Deutsch = CultureInfo.GetCultureInfo("de-DE");
 
     private sealed record Gefachwahl(Guid Id, string Name);
@@ -333,6 +341,15 @@ else
             lager = ansicht.Lager;
             kiFreigabe = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().KiFreigabeAsync());
             mitKi = kiFreigabe.Erlaubt;
+            if (!string.IsNullOrWhiteSpace(SucheAusLink))
+            {
+                suchbegriff = SucheAusLink.Length > Lagersuche.BegriffMaxLaenge ? SucheAusLink[..Lagersuche.BegriffMaxLaenge] : SucheAusLink;
+            }
+
+            if (FachAusLink is { } fachId && lager.Faecher.Any(f => f.Id == fachId))
+            {
+                Waehlen(fachId);
+            }
             var eigene = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<GefachDienst>().ListeAsync());
             var oeffentliche = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<GefachDienst>().OeffentlicheAsync());
             gefache = [.. eigene.Select(g => new Gefachwahl(g.Id, g.Bezeichnung)), .. oeffentliche.Select(o => new Gefachwahl(o.Gefach.Id, $"{o.Gefach.Bezeichnung} ({o.Von})"))];

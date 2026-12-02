@@ -1,0 +1,187 @@
+@*
+    Alles-Suche (FA-812): Befehle und Ansichten aus webkern (nur erlaubte) und dazu Einträge aus allen Lagern, die die Person sehen darf und
+    die den eingegebenen Begriff wörtlich enthalten (ohne KI – die unscharfe Suche gibt es auf der Lager-Seite). Bedienung wie das
+    Befehlssuchfeld von webkern: ↑/↓ wählen, Enter oder Klick öffnet, Esc schließt; gleiche CSS-Klassen.
+*@
+@using System.Security.Claims
+@using ProfOMat.Application.Lagerverwaltung
+@using Webkern.Oberflaeche.Befehle
+@using Webkern.Oberflaeche.Suche
+@implements IDisposable
+@inject BefehlsSuche Suche
+@inject Vorgang Vorgang
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<div class="webkern-suche" role="search" @onfocusout="ZuklappenSpaeter">
+    <input id="@Id" type="search" @bind="text" @bind:event="oninput" @bind:after="SuchenVerzoegert" @onkeydown="Taste" autocomplete="off"
+           placeholder="@Platzhalter" aria-label="Ansichten, Befehle und Teile im Lager suchen" role="combobox" aria-keyshortcuts="@Aria" aria-autocomplete="list"
+           aria-expanded="@(offen ? "true" : "false")" aria-controls="@($"{Id}-liste")"
+           aria-activedescendant="@(offen && eintraege.Count > 0 ? $"{Id}-{markiert}" : null)" />
+    @if (offen && !string.IsNullOrWhiteSpace(text))
+    {
+        <div class="webkern-suche-liste" id="@($"{Id}-liste")" role="listbox">
+            @if (eintraege.Count == 0)
+            {
+                <div class="webkern-suche-leer">@(fertig ? "Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager." : "Suche …")</div>
+            }
+            @foreach (var (e, i) in eintraege.Select((e, i) => (e, i)))
+            {
+                @if (i == 0 || eintraege[i - 1].Gruppe != e.Gruppe)
+                {
+                    <div class="webkern-suche-gruppe">@e.Gruppe</div>
+                }
+                <a id="@($"{Id}-{i}")" href="@(e.Ziel ?? "")" role="option" class="webkern-suche-treffer @(i == markiert ? "markiert" : "")"
+                   aria-selected="@(i == markiert ? "true" : "false")" @onmousedown="() => OeffnenAsync(e)" @onmousedown:preventDefault @onclick:preventDefault>
+                    <span>@e.Titel</span>
+                    <small>@e.Bereich</small>
+                    @if (e.Kuerzel is { } k)
+                    {
+                        <kbd>@k.Replace("+", " ", StringComparison.Ordinal)</kbd>
+                    }
+                </a>
+            }
+            @if (fertig && Lagerweiter is { } weiter)
+            {
+                <a class="webkern-suche-treffer" href="@weiter" @onmousedown="() => Gehen(weiter)" @onmousedown:preventDefault @onclick:preventDefault>
+                    <span>In allen Lagern suchen, auch unscharf mit KI …</span>
+                    <small>Lager</small>
+                </a>
+            }
+            <div class="webkern-suche-hinweis"><kbd>↑</kbd> <kbd>↓</kbd> wählen · <kbd>Enter</kbd> öffnet · <kbd>Esc</kbd> schließt · <kbd>?</kbd> alle Kürzel</div>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Ein Eintrag der Liste: ein Befehl (Ziel oder Aktion) oder ein Fund im Lager (Ziel).</summary>
+    private sealed record Eintrag(string Gruppe, string Titel, string? Bereich, string? Kuerzel, string? Ziel, Befehl? Befehl);
+
+    private string text = "";
+    private bool offen, fertig;
+    private int markiert;
+    private IReadOnlyList<Eintrag> eintraege = [];
+    private CancellationTokenSource? verzoegerung;
+
+    [Parameter]
+    public string Id { get; set; } = "webkern-suche";
+
+    [Parameter]
+    public string Platzhalter { get; set; } = "Ansicht, Befehl oder Teil suchen … (Strg+K)";
+
+    [Parameter]
+    public int Hoechstens { get; set; } = 8;
+
+    /// <summary>Höchstens so viele Funde aus dem Lager.</summary>
+    [Parameter]
+    public int HoechstensLager { get; set; } = 6;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Anmeldung { get; set; }
+
+    private string? Aria => Suche.Register.Suchfeld is { Kuerzel.Count: > 0 } s ? string.Join(' ', s.Kuerzel.Select(k => k.Aria)) : null;
+
+    /// <summary>Link zur Suche über alle Lager mit dem Begriff, sobald es mindestens einen Fund gibt oder der Begriff lang genug ist.</summary>
+    private string? Lagerweiter { get; set; }
+
+    private async Task SuchenVerzoegert()
+    {
+        verzoegerung?.Cancel();
+        verzoegerung?.Dispose();
+        verzoegerung = new CancellationTokenSource();
+        var token = verzoegerung.Token;
+        fertig = false;
+        offen = true;
+        try
+        {
+            await Task.Delay(120, token);
+            var benutzer = Anmeldung is null ? new ClaimsPrincipal() : (await Anmeldung).User;
+            var eingabe = text;
+            var befehle = await Suche.SuchenAsync(eingabe, benutzer, Hoechstens, token);
+            IReadOnlyList<Lagerfund> funde = [];
+            if (benutzer.Identity?.IsAuthenticated == true)
+            {
+                try
+                {
+                    funde = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().DirektSuchenAsync(eingabe, HoechstensLager, token));
+                }
+                catch (FachlicherFehler)
+                {
+                    // z. B. Konto ohne Lagerzugang: dann eben nur Befehle
+                }
+            }
+
+            token.ThrowIfCancellationRequested();
+            eintraege =
+            [
+                .. befehle.Select(t => new Eintrag("Befehle", t.Befehl.Titel, t.Befehl.Bereich, t.Befehl.KuerzelText, t.Befehl.Ziel, t.Befehl)),
+                .. funde.Select(f => new Eintrag("Im Lager", f.Text, $"{f.Lager} · Fach {f.Kennung}", null,
+                    $"lager/{f.LagerId}?fach={f.FachId}&suche={Uri.EscapeDataString(eingabe.Trim())}", null)),
+            ];
+            Lagerweiter = benutzer.Identity?.IsAuthenticated == true && Lagersuche.Woerter(eingabe).Length > 0
+                ? $"lager?suche={Uri.EscapeDataString(eingabe.Trim())}" : null;
+            markiert = 0;
+            fertig = true;
+        }
+        catch (OperationCanceledException)
+        {
+            // es wird noch getippt
+        }
+    }
+
+    private async Task Taste(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown": markiert = Math.Min(markiert + 1, Math.Max(eintraege.Count - 1, 0)); offen = true; break;
+            case "ArrowUp": markiert = Math.Max(markiert - 1, 0); break;
+            case "Escape": offen = false; break;
+            case "Enter" when eintraege.Count > 0: await OeffnenAsync(eintraege[Math.Clamp(markiert, 0, eintraege.Count - 1)]); break;
+            case "Enter" when Lagerweiter is { } weiter: Gehen(weiter); break;
+        }
+    }
+
+    private void Gehen(string ziel)
+    {
+        offen = false;
+        text = "";
+        Nav.NavigateTo(ziel);
+    }
+
+    private async Task OeffnenAsync(Eintrag e)
+    {
+        if (e.Ziel is { } ziel)
+        {
+            Gehen(ziel);
+        }
+        else if (e.Befehl?.Aktion is { } aktion)
+        {
+            offen = false;
+            text = "";
+            try
+            {
+                await JS.InvokeVoidAsync("webkern.ausfuehren", aktion);
+            }
+            catch (JSDisconnectedException)
+            {
+                // Verbindung zum Browser schon weg: nichts auszuführen
+            }
+            catch (JSException)
+            {
+                // webkern.js nicht geladen: Aktion entfällt, die Seite bleibt bedienbar
+            }
+        }
+    }
+
+    private async Task ZuklappenSpaeter()
+    {
+        await Task.Delay(200);
+        offen = false;
+    }
+
+    public void Dispose()
+    {
+        verzoegerung?.Cancel();
+        verzoegerung?.Dispose();
+    }
+}
