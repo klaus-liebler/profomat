@@ -21,9 +21,18 @@ internal static class WledBrowser
             return sendung.Rueckmeldungen;
         }
 
-        await using var modul = await js.InvokeAsync<IJSObjectReference>("import", navigation.ToAbsoluteUri("wled.js").ToString());
-        var antworten = await modul.InvokeAsync<Antwort[]>("senden", sendung.ImBrowser);
-        return antworten.Select(a => new Ledrueckmeldung(a.Adresse, a.Erfolgreich, a.Fehler)).ToList();
+        try
+        {
+            await using var modul = await js.InvokeAsync<IJSObjectReference>("import", navigation.ToAbsoluteUri("wled.js").ToString());
+            var antworten = await modul.InvokeAsync<Antwort[]>("senden", sendung.ImBrowser);
+            return [.. sendung.Rueckmeldungen, .. antworten.Select(a => new Ledrueckmeldung(a.Adresse, a.Erfolgreich, a.Fehler))];
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException)
+        {
+            // Skript nicht ladbar oder Verbindung weg: je Controller eine verständliche Meldung statt eines Absturzes der Seite.
+            return [.. sendung.Rueckmeldungen, .. sendung.ImBrowser.Select(a => new Ledrueckmeldung(a.Adresse, false,
+                $"Der Browser konnte die LEDs an „{a.Adresse}“ nicht ansteuern (Skript nicht geladen oder Verbindung unterbrochen). Bitte die Seite neu laden."))];
+        }
     }
 
     private sealed record Antwort(string Adresse, bool Erfolgreich, string? Fehler);
