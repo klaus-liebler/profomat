@@ -101,7 +101,6 @@ node tests\Browser\hausarbeit.mjs http://localhost:5310 <Ordner>  # Hausarbeit: 
 node tests\Browser\finanzen.mjs http://localhost:5310 <Ordner>    # Finanzen: Team, SAP-Auszüge, Cockpit, Zeitachse, Aufteilen, Planung, Auslagen (XLSX), Hilfskräfte, SQM-Excel, KI-JSON, 390 px
 node tests\Browser\lager.mjs http://localhost:5310 <Ordner>       # Lager: 4 × 6 anlegen, unterteilen, Inhalte, Textsuche, Streben einrichten, WLED nicht erreichbar, 390 px
 node tests\Browser\lager-browserweg.mjs http://localhost:5310 <Ordner> [http://192.168.10.40]  # Pick-by-Light aus dem Browser: Hinweis/CSP ohne Ziel, mit Ziel (Lager__BrowserZiele__0) connect-src und Meldung, 390 px
-node tests\Browserinanzen.mjs http://localhost:5310 <Ordner>    # Finanzen: Team, SAP-Auszüge, Cockpit, Zeitachse, Aufteilen, Planung, Auslagen (XLSX), Hilfskräfte, SQM-Excel, KI-JSON, 390 px
 ```
 
 ## Betrieb (Kurzfassung)

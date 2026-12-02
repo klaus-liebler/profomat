@@ -269,7 +269,7 @@ public sealed class LagerTests
         var antwort = await Mit(u, d => d.FachZeigenAsync(l.Id, l.Element(3, 4)!.Id));
         leds.Gesendet.ShouldBeEmpty();
         antwort.ImBrowser.ShouldBeEmpty();
-        antwort.Rueckmeldungen.ShouldBe([new Ledrueckmeldung("wled/regal1", true, null), new Ledrueckmeldung("wled/aus", false, "Der MQTT-Broker ist nicht erreichbar.")]);
+        antwort.Rueckmeldungen.ShouldBe([new Ledrueckmeldung("wled/aus", false, "Der MQTT-Broker ist nicht erreichbar."), new Ledrueckmeldung("wled/regal1", true, null)]);   // nach Adresse sortiert
         mqtt.Gesendet.ShouldBe([("wled/regal1/api",
             "{\"on\":true,\"bri\":90,\"transition\":0,\"seg\":{\"id\":0,\"i\":[0,30,\"000000\",20,30,\"FF0000\"]}}")]);
 
