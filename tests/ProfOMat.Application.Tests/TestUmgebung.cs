@@ -71,6 +71,24 @@ internal sealed class TestLeds : Lagerverwaltung.ILedsteuerung
     }
 }
 
+internal sealed class TestMqtt : Lagerverwaltung.IMqttVersand
+{
+    public bool Eingerichtet { get; set; } = true;
+
+    public List<(string Topic, string Inhalt)> Gesendet { get; } = [];
+
+    public Task VeroeffentlichenAsync(string topic, string inhalt, CancellationToken abbruch = default)
+    {
+        if (topic.Contains("aus", StringComparison.Ordinal))
+        {
+            throw new Domain.Gemeinsam.FachlicherFehler("Der MQTT-Broker ist nicht erreichbar.");
+        }
+
+        Gesendet.Add((topic, inhalt));
+        return Task.CompletedTask;
+    }
+}
+
 /// <summary>
 /// Vollständige Anwendung mit eigener PostgreSQL-Wegwerfdatenbank (Kopie der migrierten Vorlage, deploy/docker-compose.yml), Demodaten,
 /// fester Uhr. Mit <c>sqlite: true</c> stattdessen eine alte SQLite-Datei in-memory (für die Aufwertungskette der Übernahme).
@@ -140,6 +158,8 @@ internal sealed class TestUmgebung : IAsyncDisposable
         dienste.AddSingleton<Finanzen.IKiDokumentleser>(d => d.GetRequiredService<TestKiLeser>());   // nie die echte Claude-API
         dienste.AddSingleton<TestLeds>();
         dienste.AddSingleton<Lagerverwaltung.ILedsteuerung>(d => d.GetRequiredService<TestLeds>());   // nie echte Controller
+        dienste.AddSingleton<TestMqtt>();
+        dienste.AddSingleton<Lagerverwaltung.IMqttVersand>(d => d.GetRequiredService<TestMqtt>());   // nie ein echter Broker
         if (sqlite)
         {
             // PostgreSQL-Registrierung durch SQLite ersetzen (alle Bausteine des Kontexts, sonst sammeln sich die Konfigurationen)

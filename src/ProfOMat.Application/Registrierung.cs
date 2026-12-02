@@ -33,6 +33,7 @@ public static class Registrierung
         dienste.Configure<Finanzen.KiOptionen>(konfiguration.GetSection(Finanzen.KiOptionen.Abschnitt));
         dienste.AddScoped<Finanzen.FinanzDienst>();
         dienste.Configure<Lagerverwaltung.LagerOptionen>(konfiguration.GetSection(Lagerverwaltung.LagerOptionen.Abschnitt));
+        dienste.Configure<Lagerverwaltung.MqttOptionen>(konfiguration.GetSection(Lagerverwaltung.MqttOptionen.Abschnitt));
         dienste.AddScoped<Lagerverwaltung.LagerDienst>();
         return dienste;
     }

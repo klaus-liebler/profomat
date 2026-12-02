@@ -139,6 +139,24 @@ public sealed class LagerTests
         Should.Throw<FachlicherFehler>(() => l.StrebeEinstellen(2, null, 0, "5", Ledrichtung.VonOben));   // nur 0 … 1
     }
 
+    [Theory]
+    [InlineData("wled/regal1", "wled/regal1")]
+    [InlineData("wled/regal1/api", "wled/regal1")]
+    [InlineData(" labor/regal_2 ", "labor/regal_2")]
+    public void Mqtt_Topic_gueltig(string eingabe, string erwartet)
+        => Ledadresse.Pruefen(eingabe, Ledweg.Mqtt).ShouldBe(erwartet);
+
+    [Theory]
+    [InlineData("wled/#")]
+    [InlineData("wled/+/x")]
+    [InlineData("/wled")]
+    [InlineData("wled/")]
+    [InlineData("wled//x")]
+    [InlineData("wled regal")]
+    [InlineData("abcdefghijklmnopqrstuvwxyz0123456")]
+    public void Mqtt_Topic_ungueltig(string eingabe)
+        => Should.Throw<FachlicherFehler>(() => Ledadresse.Pruefen(eingabe, Ledweg.Mqtt));
+
     [Fact]
     public void WledJson_und_Weg()
     {

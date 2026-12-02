@@ -252,4 +252,32 @@ public sealed class LagerTests
         await u.AlsAsync("niemeyer");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.LedsAusAsync(l.Id)));
     }
+
+    [Fact]
+    public async Task Weg_Mqtt_veroeffentlicht_an_Topic_api()
+    {
+        await using var u = await TestUmgebung.StartenAsync();
+        await u.AlsAsync("liebler");
+        var l = await BeispielAsync(u);
+        var leds = u.Dienste.GetRequiredService<TestLeds>();
+        var mqtt = u.Dienste.GetRequiredService<TestMqtt>();
+        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.LedEinstellenAsync(l.Id, true, "192.168.10.40:80", 90, Ledweg.Mqtt)));   // kein Topic
+        await Mit(u, d => d.LedEinstellenAsync(l.Id, true, "wled/regal1", 90, Ledweg.Mqtt));
+        l = await Mit(u, d => d.StrebeEinstellenAsync(l.Id, 3, null, 0, "10", Ledrichtung.VonOben));
+        l = await Mit(u, d => d.StrebeEinstellenAsync(l.Id, 4, "wled/aus", 0, "10", Ledrichtung.VonOben));
+
+        var antwort = await Mit(u, d => d.FachZeigenAsync(l.Id, l.Element(3, 4)!.Id));
+        leds.Gesendet.ShouldBeEmpty();
+        antwort.ImBrowser.ShouldBeEmpty();
+        antwort.Rueckmeldungen.ShouldBe([new Ledrueckmeldung("wled/regal1", true, null), new Ledrueckmeldung("wled/aus", false, "Der MQTT-Broker ist nicht erreichbar.")]);
+        mqtt.Gesendet.ShouldBe([("wled/regal1/api",
+            "{\"on\":true,\"bri\":90,\"transition\":0,\"seg\":{\"id\":0,\"i\":[0,30,\"000000\",20,30,\"FF0000\"]}}")]);
+
+        // Zurück auf „Server“ geht nur, wenn die Streben-Topics durch Adressen ersetzt sind.
+        (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.LedEinstellenAsync(l.Id, true, "192.168.10.40", 90, Ledweg.Server)))).Message.ShouldContain("Strebe 4");
+
+        // Ohne Broker: verständlicher Fehler statt stiller Verlust.
+        mqtt.Eingerichtet = false;
+        (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.LedsAusAsync(l.Id)))).Message.ShouldContain("Mqtt:Host");
+    }
 }

@@ -24,6 +24,9 @@
 
 ## Offene Abklärungen
 
+- **Pick-by-Light über MQTT (FA-811):** Broker auf liebler: Listener ohne TLS für WLED nur im Labornetz (oder Bridge-Broker im Labor),
+  Benutzer für ProfOMat (schreibt `…/api`) und je Regal (liest). Am echten Regal prüfen, ob WLED die ganze Nachricht annimmt (lange
+  `seg.i`-Listen bei vielen Streben).
 - **Pick-by-Light (FA-809/810):** Erreicht der Server die WLED-Controller im Labornetz? Falls nicht: Weg „Browser“ (FA-810) – am echten Regal
   mit Chrome/Edge prüfen (Erlaubnis für das lokale Netz, `Lager:BrowserZiele`). Für Firefox/Safari bliebe MQTT über einen Broker (neues
   Paket) oder eine kleine Brücke im Labor.
