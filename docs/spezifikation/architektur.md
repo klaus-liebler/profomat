@@ -351,7 +351,7 @@ Budgetzeilen (930300) keine Ausgaben sind.
 - **KI-Suche (FA-806):** zwei kurze Textanfragen über `IKiDokumentleser.TextAnfragenAsync` mit strukturierter Ausgabe (`output_config.format`
   JSON-Schema) und eigenem Aufwand (`Ki:SuchAufwand`, Standard `low`), sonst wie FA-720 (Streaming, Ausweichmodelle, Fehlertexte). Die KI sieht
   nur die Kategorien des Lagers (Schritt 1) und die Kandidaten mit ihren Einträgen (Schritt 2), nie das ganze Lager.
-- **WLED (FA-809):** Entscheidung (02.12.2026, Vorschlag): Der Server steuert die Controller direkt per HTTP (`WledSteuerung` hinter
+- **WLED (FA-809):** Entscheidung (Klaus, 02.12.2026): Der Server steuert die Controller direkt per HTTP (`WledSteuerung` hinter
   `ILedsteuerung`). Der Browser schiede aus (Mixed Content von https nach http, Private Network Access), MQTT bräuchte Broker und Paket.
   Schutz gegen Missbrauch als Proxy: Name auflösen, Loopback/Link-Local/Multicast ablehnen, optional nur `Lager:WledNetze`; Verbindung mit der
   geprüften IP, ohne Weiterleitungen und ohne Proxy. Ein Aufruf je Controller: `seg.i` erst `[0, Länge, "000000"]`, dann die farbigen Bereiche.
