@@ -21,9 +21,13 @@
     @if (offen && !string.IsNullOrWhiteSpace(text))
     {
         <div class="webkern-suche-liste" id="@($"{Id}-liste")" role="listbox">
-            @if (eintraege.Count == 0)
+            @if (!fertig)
             {
-                <div class="webkern-suche-leer">@(fertig ? "Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager." : "Suche …")</div>
+                <div class="webkern-suche-leer">Suche …</div>
+            }
+            else if (!eintraege.Any(e => e.Gruppe != WeiterGruppe))
+            {
+                <div class="webkern-suche-leer">Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager.</div>
             }
             @foreach (var (e, i) in eintraege.Select((e, i) => (e, i)))
             {
@@ -39,13 +43,6 @@
                     {
                         <kbd>@k.Replace("+", " ", StringComparison.Ordinal)</kbd>
                     }
-                </a>
-            }
-            @if (fertig && Lagerweiter is { } weiter)
-            {
-                <a class="webkern-suche-treffer" href="@weiter" @onmousedown="() => Gehen(weiter)" @onmousedown:preventDefault @onclick:preventDefault>
-                    <span>In allen Lagern suchen, auch unscharf mit KI …</span>
-                    <small>Lager</small>
                 </a>
             }
             <div class="webkern-suche-hinweis"><kbd>↑</kbd> <kbd>↓</kbd> wählen · <kbd>Enter</kbd> öffnet · <kbd>Esc</kbd> schließt · <kbd>?</kbd> alle Kürzel</div>
@@ -81,8 +78,8 @@
 
     private string? Aria => Suche.Register.Suchfeld is { Kuerzel.Count: > 0 } s ? string.Join(' ', s.Kuerzel.Select(k => k.Aria)) : null;
 
-    /// <summary>Link zur Suche über alle Lager mit dem Begriff, sobald es mindestens einen Fund gibt oder der Begriff lang genug ist.</summary>
-    private string? Lagerweiter { get; set; }
+    /// <summary>Gruppe des letzten Eintrags „In allen Lagern suchen …“ (Link zur Lager-Übersicht mit dem Begriff).</summary>
+    private const string WeiterGruppe = "Weitersuchen";
 
     private async Task SuchenVerzoegert()
     {
@@ -92,6 +89,12 @@
         var token = verzoegerung.Token;
         fertig = false;
         offen = true;
+        if (eintraege.Any(e => e.Gruppe == WeiterGruppe))
+        {
+            // die alte Liste bleibt bis zum neuen Ergebnis stehen; der Link zum Weitersuchen soll aber schon den neuen Begriff tragen
+            eintraege = [.. eintraege.Where(e => e.Gruppe != WeiterGruppe), .. Weiter(text)];
+        }
+
         try
         {
             await Task.Delay(120, token);
@@ -118,14 +121,27 @@
                 .. funde.Select(f => new Eintrag("Im Lager", f.Text, $"{f.Lager} · Fach {f.Kennung}", null,
                     $"lager/{f.LagerId}?fach={f.FachId}&suche={Uri.EscapeDataString(eingabe.Trim())}", null)),
             ];
-            Lagerweiter = benutzer.Identity?.IsAuthenticated == true && Lagersuche.Woerter(eingabe).Length > 0
-                ? $"lager?suche={Uri.EscapeDataString(eingabe.Trim())}" : null;
+            if (benutzer.Identity?.IsAuthenticated == true)
+            {
+                eintraege = [.. eintraege, .. Weiter(eingabe)];
+            }
+
             markiert = 0;
             fertig = true;
         }
         catch (OperationCanceledException)
         {
             // es wird noch getippt
+        }
+    }
+
+    /// <summary>Letzter Eintrag „In allen Lagern suchen …“ – ein normaler Eintrag, damit ↑/↓ und Enter ihn erreichen.</summary>
+    private static IEnumerable<Eintrag> Weiter(string? eingabe)
+    {
+        if (Lagersuche.Woerter(eingabe).Length > 0)
+        {
+            yield return new Eintrag(WeiterGruppe, "In allen Lagern suchen, auch unscharf mit KI …", "Lager", null,
+                $"lager?suche={Uri.EscapeDataString(eingabe!.Trim())}", null);
         }
     }
 
@@ -137,7 +153,6 @@
             case "ArrowUp": markiert = Math.Max(markiert - 1, 0); break;
             case "Escape": offen = false; break;
             case "Enter" when eintraege.Count > 0: await OeffnenAsync(eintraege[Math.Clamp(markiert, 0, eintraege.Count - 1)]); break;
-            case "Enter" when Lagerweiter is { } weiter: Gehen(weiter); break;
         }
     }
 
