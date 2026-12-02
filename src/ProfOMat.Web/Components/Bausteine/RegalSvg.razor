@@ -4,7 +4,7 @@
     Regal als SVG (FA-804): Elemente im Raster mit ihren Unterteilungen, dazwischen die senkrechten Streben. Mit Werten (Suchergebnis)
     färben sich Fächer und Streben wie die LEDs am Regal (Heatmap; Strebe = Maximum der beiden Nachbarn, FA-807).
 *@
-<svg class="pm-lg-regal" viewBox="@ViewBox" role="img" aria-label="@($"Regal {Lager.Bezeichnung}: {Lager.Zeilen} Zeilen, {Lager.Spalten} Spalten")">
+<svg class="pm-lg-regal" viewBox="@ViewBox" style="--pm-lg-spalten:@Lager.Spalten" role="img" aria-label="@($"Regal {Lager.Bezeichnung}: {Lager.Zeilen} Zeilen, {Lager.Spalten} Spalten")">
     @foreach (var s in strebenwerte)
     {
         var x = s.Nr * (W + S);

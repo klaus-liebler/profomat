@@ -16,7 +16,7 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128183000_KiSchluessel";
+    public override string LastMigrationId => "20261202082931_Lagerverwaltung";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2228,6 +2228,174 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("KontoRollen");
             });
 
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Fach", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Bezeichnung")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid?>("ElternId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Kennung")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<Guid>("LagerId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Notiz")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int>("Spalte")
+                    .HasColumnType("integer");
+
+                b.Property<int>("UnterSpalten")
+                    .HasColumnType("integer");
+
+                b.Property<int>("UnterZeilen")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Zeile")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("LagerId", "ElternId");
+
+                b.ToTable("Lagerfaecher");
+            });
+
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Lager", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<long>("Angelegt")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("Art")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Bezeichnung")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<Guid>("KontoId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("LedAdresse")
+                    .HasMaxLength(260)
+                    .HasColumnType("character varying(260)");
+
+                b.Property<bool>("LedAktiv")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("LedHelligkeit")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Ort")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("Spalten")
+                    .HasColumnType("integer");
+
+                b.Property<Guid?>("TeamId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Zeilen")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("KontoId");
+
+                b.HasIndex("TeamId");
+
+                b.ToTable("Lager");
+            });
+
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Lagerinhalt", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Art")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Bezeichnung")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<Guid>("FachId")
+                    .HasColumnType("uuid");
+
+                b.Property<int?>("Menge")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Notiz")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Seriennummer")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("FachId");
+
+                b.ToTable("Lagerinhalte");
+            });
+
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Ledstrebe", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Adresse")
+                    .HasMaxLength(260)
+                    .HasColumnType("character varying(260)");
+
+                b.Property<int>("ErsteLed")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("LagerId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("LedsJeZeile")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("Nr")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Richtung")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("LagerId", "Nr")
+                    .IsUnique();
+
+                b.ToTable("Ledstreben");
+            });
+
         modelBuilder.Entity("ProfOMat.Domain.Muendlich.GestellteFrage", b =>
             {
                 b.Property<Guid>("Id")
@@ -2776,6 +2944,47 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Fach", b =>
+            {
+                b.HasOne("ProfOMat.Domain.Lagerverwaltung.Lager", null)
+                    .WithMany("Faecher")
+                    .HasForeignKey("LagerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Lager", b =>
+            {
+                b.HasOne("ProfOMat.Domain.Konten.Konto", null)
+                    .WithMany()
+                    .HasForeignKey("KontoId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("ProfOMat.Domain.Finanzen.Laborteam", null)
+                    .WithMany()
+                    .HasForeignKey("TeamId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Lagerinhalt", b =>
+            {
+                b.HasOne("ProfOMat.Domain.Lagerverwaltung.Fach", null)
+                    .WithMany("Inhalte")
+                    .HasForeignKey("FachId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Ledstrebe", b =>
+            {
+                b.HasOne("ProfOMat.Domain.Lagerverwaltung.Lager", null)
+                    .WithMany("Streben")
+                    .HasForeignKey("LagerId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("ProfOMat.Domain.Muendlich.GestellteFrage", b =>
             {
                 b.HasOne("ProfOMat.Domain.Muendlich.MuendlichePruefung", null)
@@ -2893,6 +3102,18 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Rollen");
 
                 b.Navigation("Schluessel");
+            });
+
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Fach", b =>
+            {
+                b.Navigation("Inhalte");
+            });
+
+        modelBuilder.Entity("ProfOMat.Domain.Lagerverwaltung.Lager", b =>
+            {
+                b.Navigation("Faecher");
+
+                b.Navigation("Streben");
             });
 
         modelBuilder.Entity("ProfOMat.Domain.Muendlich.MuendlichePruefung", b =>

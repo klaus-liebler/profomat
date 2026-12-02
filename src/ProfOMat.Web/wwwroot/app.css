@@ -426,7 +426,8 @@ kbd { font-family: var(--pm-mono); font-size: 11.5px; border: 1px solid var(--pm
 .pm-lg-rechts { position: sticky; top: 76px; }
 .pm-lg-rechts h3 { margin-top: 8px; }
 .pm-lg-rahmen { overflow-x: auto; }
-.pm-lg-regal { display: block; width: 100%; min-width: 320px; height: auto; user-select: none; }
+/* Höchstens auf 80 % verkleinern (Schrift lesbar, Fächer treffbar); schmaler scrollt der Rahmen waagerecht. */
+.pm-lg-regal { display: block; width: 100%; min-width: max(320px, calc(var(--pm-lg-spalten, 1) * 88px + 8px)); height: auto; user-select: none; }
 .pm-lg-strebe { fill: #C9D1D9; }
 .pm-lg-strebe-led { stroke: #8A96A3; stroke-width: 1; }
 .pm-lg-fach { fill: #FFFFFF; stroke: #AAB6C2; stroke-width: 1; cursor: pointer; }
