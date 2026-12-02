@@ -66,7 +66,9 @@ Gefache lasern: unter *Nerd Tools → Gefache lasern* ein Gefach anlegen (Euro-L
 Schnittvorlagen laden; *Öffentlich sichtbar* zeigt es allen anderen, die es als Vorlage übernehmen können. Das three.js-Bündel der 3D-Vorschau baut `tools/Three/README.md`.
 Lager: unter *Labor → Lager* ein Lager anlegen (z. B. 6 × 8), ein Fach anklicken, unterteilen und Inhalte eintragen, oben suchen; mit eigenem
 Claude-Schlüssel (Profil) sucht die KI auch nach verwandten Begriffen und färbt das Regal als Heatmap. Pick-by-Light unter *Einstellungen und LEDs*
-(WLED-Controller, Streben einrichten und testen). Erreicht der Server die Controller nicht, dort „Browser am Regal“ wählen und die
+(WLED-Controller, Streben einrichten und testen). Empfohlen ist der Weg „MQTT-Broker“: Broker in `Mqtt:Host`, `Mqtt:Port`, `Mqtt:Tls`
+eintragen, Zugangsdaten nur als Umgebungsvariablen (`Mqtt__Benutzer`, `Mqtt__Passwort`) oder User-Secrets; in WLED unter Sync → MQTT denselben
+Broker (ohne TLS, siehe Architektur) und das Geräte-Topic eintragen. Erreicht der Server die Controller nicht, dort „Browser am Regal“ wählen und die
 Controller-Adressen in `Lager:BrowserZiele` eintragen (z. B. `"http://192.168.10.40"`); das klappt in Chrome/Edge nach einmaliger Erlaubnis
 für das lokale Netz.
 Der Katalog (Mock) enthält die Maschinenbau-Studiengänge der Hochschule (Osnabrück und Lingen); Prüfungsordnungen und Prüfungen darin sind erfunden.
@@ -99,7 +101,6 @@ node tests\Browser\hausarbeit.mjs http://localhost:5310 <Ordner>  # Hausarbeit: 
 node tests\Browser\finanzen.mjs http://localhost:5310 <Ordner>    # Finanzen: Team, SAP-Auszüge, Cockpit, Zeitachse, Aufteilen, Planung, Auslagen (XLSX), Hilfskräfte, SQM-Excel, KI-JSON, 390 px
 node tests\Browser\lager.mjs http://localhost:5310 <Ordner>       # Lager: 4 × 6 anlegen, unterteilen, Inhalte, Textsuche, Streben einrichten, WLED nicht erreichbar, 390 px
 node tests\Browser\lager-browserweg.mjs http://localhost:5310 <Ordner> [http://192.168.10.40]  # Pick-by-Light aus dem Browser: Hinweis/CSP ohne Ziel, mit Ziel (Lager__BrowserZiele__0) connect-src und Meldung, 390 px
-node tests\Browserinanzen.mjs http://localhost:5310 <Ordner>    # Finanzen: Team, SAP-Auszüge, Cockpit, Zeitachse, Aufteilen, Planung, Auslagen (XLSX), Hilfskräfte, SQM-Excel, KI-JSON, 390 px
 ```
 
 ## Betrieb (Kurzfassung)

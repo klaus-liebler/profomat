@@ -24,6 +24,9 @@
 
 ## Offene Abklärungen
 
+- **Pick-by-Light über MQTT (FA-811):** Netzlage geklärt (Klaus, 02.12.2026): Der Controller erreicht den Broker auf liebler im internen Netz.
+  Dort einen Listener ohne TLS (1883) nur für das interne Netz einrichten (Firewall), Benutzer für ProfOMat (schreibt `…/api`) und je Regal
+  (liest nur sein Topic). Am echten Regal prüfen, ob WLED die ganze Nachricht annimmt (lange `seg.i`-Listen bei vielen Streben).
 - **Pick-by-Light (FA-809/810):** Erreicht der Server die WLED-Controller im Labornetz? Falls nicht: Weg „Browser“ (FA-810) – am echten Regal
   mit Chrome/Edge prüfen (Erlaubnis für das lokale Netz, `Lager:BrowserZiele`). Für Firefox/Safari bliebe MQTT über einen Broker (neues
   Paket) oder eine kleine Brücke im Labor.

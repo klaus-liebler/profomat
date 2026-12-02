@@ -20,7 +20,7 @@ public sealed record Lageransicht(Lager Lager, bool Eigenes, string? Team, strin
 /// angelegt hat, und – wenn es einem Laborteam zugeordnet ist – jedes Mitglied; löschen und das Team ändern nur, wer es angelegt hat.
 /// </summary>
 public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protokoll protokoll, TimeProvider uhr, IKiDokumentleser kiLeser,
-    IKiSchluesselschutz kiSchutz, ILedsteuerung leds)
+    IKiSchluesselschutz kiSchutz, ILedsteuerung leds, IMqttVersand mqtt)
 {
     // ------------------------------------------------------------------ Lager
 
@@ -328,12 +328,25 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
             return new([], auftraege.Select(a => new Browserauftrag(a.Adresse, Heatmap.WledJson(a, l.LedHelligkeit))).ToList());
         }
 
+        if (l.LedWeg == Ledweg.Mqtt && !mqtt.Eingerichtet)
+        {
+            throw new FachlicherFehler("Für Pick-by-Light über MQTT ist noch kein Broker eingerichtet (Einstellung „Mqtt:Host“, Administration).");
+        }
+
         var ergebnis = new List<Ledrueckmeldung>();
         foreach (var a in auftraege)
         {
             try
             {
-                await leds.SendenAsync(a, l.LedHelligkeit, abbruch);
+                if (l.LedWeg == Ledweg.Mqtt)
+                {
+                    await mqtt.VeroeffentlichenAsync($"{a.Adresse}/api", Heatmap.WledJson(a, l.LedHelligkeit), abbruch);
+                }
+                else
+                {
+                    await leds.SendenAsync(a, l.LedHelligkeit, abbruch);
+                }
+
                 ergebnis.Add(new(a.Adresse, true, null));
             }
             catch (FachlicherFehler ex)

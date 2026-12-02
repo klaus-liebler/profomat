@@ -43,6 +43,8 @@ public static class Registrierung
         // Pick-by-Light (FA-809): WLED-JSON-API vom Server aus, ohne Weiterleitungen, kurzes Zeitlimit
         dienste.AddHttpClient<ProfOMat.Application.Lagerverwaltung.ILedsteuerung, WledSteuerung>()
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false, ConnectTimeout = TimeSpan.FromSeconds(4) });
+        // Pick-by-Light über MQTT (FA-811): eine Broker-Verbindung je Prozess
+        dienste.AddSingleton<ProfOMat.Application.Lagerverwaltung.IMqttVersand, MqttVersand>();
         dienste.Configure<SmtpOptionen>(konfiguration.GetSection(SmtpOptionen.Abschnitt));
         dienste.AddSingleton<IMailZustellung, SmtpZustellung>();
 

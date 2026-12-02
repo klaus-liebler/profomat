@@ -362,3 +362,11 @@ Budgetzeilen (930300) keine Ausgaben sind.
   `connect-src` nur die Ziele aus `Lager:BrowserZiele` zu (geprüft: nur `http(s)://host[:port]`, `*.domain` oder `http:`). Grenzen: Mixed
   Content (https-Seite → http-Controller) erlauben nur Chrome/Edge über Local Network Access mit einmaliger Erlaubnis und nur für lokale
   Ziele; WLED antwortet auf die CORS-Vorabanfrage selbst (`Access-Control-Allow-Origin: *`).
+- **WLED über MQTT (FA-811):** Entscheidung (Klaus, 02.12.2026): Standardweg, weil der Server das Labornetz nicht erreicht und der Browser-Weg
+  an Chrome/Edge hängt. Auf liebler läuft ein Broker; ProfOMat veröffentlicht über `IMqttVersand` (Infrastruktur: eine dauerhafte Verbindung
+  je Prozess, TLS, Anmeldung, Wiederverbindung bei Bedarf) an `<Geräte-Topic>/api` mit `Heatmap.WledJson` – derselbe Inhalt wie
+  `/json/state`. QoS 0 und ohne retain: Ein Controller, der später online kommt, soll keine alte Heatmap zeigen; eine Bestätigung des Controllers
+  gibt es nicht (die Rückmeldung heißt „an den Broker übergeben“). WLED spricht MQTT nur ohne TLS: Der Broker braucht dafür einen Listener ohne
+  TLS, der nur aus dem internen Netz erreichbar ist (so auf liebler, Klaus 02.12.2026: der Controller erreicht den Broker intern), und einen
+  eigenen Benutzer, der nur die Regal-Topics lesen darf; wäre der Broker nur über das Internet erreichbar, bräuchte es einen Bridge-Broker im Labor. Die Wege „Server“ und „Browser“ bleiben als Alternative.
+

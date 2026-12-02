@@ -41,6 +41,12 @@ public enum Ledweg
 
     /// <summary>Der Browser am Regal schickt die Farben (Controller nur aus dem lokalen Netz erreichbar).</summary>
     Browser,
+
+    /// <summary>
+    /// Der Server veröffentlicht die Farben über einen MQTT-Broker; der Controller hat den Broker abonniert (FA-811). „Adresse“ ist dann das
+    /// Geräte-Topic des Controllers (WLED: Einstellungen → Sync → MQTT → Device Topic), gesendet wird an „&lt;Topic&gt;/api“.
+    /// </summary>
+    Mqtt,
 }
 
 /// <summary>
@@ -302,7 +308,19 @@ public sealed class Lager
             throw new FachlicherFehler("Die Helligkeit liegt zwischen 1 und 255.");
         }
 
-        LedAdresse = Ledadresse.Pruefen(adresse);
+        LedAdresse = Ledadresse.Pruefen(adresse, weg);
+        foreach (var st in streben.Where(x => x.Adresse is not null))
+        {
+            try
+            {
+                Ledadresse.Pruefen(st.Adresse, weg);
+            }
+            catch (FachlicherFehler ex)
+            {
+                throw new FachlicherFehler($"Strebe {st.Nr.ToString(CultureInfo.InvariantCulture)} passt nicht zum gewählten Weg: {ex.Message}", ex);
+            }
+        }
+
         LedAktiv = aktiv;
         LedHelligkeit = helligkeit;
         LedWeg = weg;
@@ -323,7 +341,7 @@ public sealed class Lager
             streben.Add(s);
         }
 
-        s.Einstellen(adresse, ersteLed, ledsJeZeile, richtung, Zeilen);
+        s.Einstellen(adresse, ersteLed, ledsJeZeile, richtung, Zeilen, LedWeg);
         return s;
     }
 
@@ -532,7 +550,7 @@ public sealed class Ledstrebe
 
     public Ledrichtung Richtung { get; private set; }
 
-    internal void Einstellen(string? adresse, int ersteLed, string ledsJeZeile, Ledrichtung richtung, int zeilen)
+    internal void Einstellen(string? adresse, int ersteLed, string ledsJeZeile, Ledrichtung richtung, int zeilen, Ledweg weg = Ledweg.Server)
     {
         if (ersteLed is < 0 or > MaxLeds)
         {
@@ -551,7 +569,7 @@ public sealed class Ledstrebe
             throw new FachlicherFehler($"Mehr als {MaxLeds.ToString(CultureInfo.InvariantCulture)} LEDs an einem Controller – Angaben prüfen.");
         }
 
-        Adresse = Ledadresse.Pruefen(adresse);
+        Adresse = Ledadresse.Pruefen(adresse, weg);
         ErsteLed = ersteLed;
         LedsJeZeile = string.Join(' ', text.Split([' ', ';', ',', '\t'], StringSplitOptions.RemoveEmptyEntries));
         Richtung = richtung;
@@ -586,12 +604,21 @@ public sealed class Ledstrebe
 /// <summary>Adresse eines WLED-Controllers: Host oder IP, optional mit Port – ohne Schema und Pfad.</summary>
 public static class Ledadresse
 {
-    public static string? Pruefen(string? adresse)
+    /// <summary>Höchstlänge eines MQTT-Geräte-Topics (WLED erlaubt 32 Zeichen).</summary>
+    public const int TopicMaxLaenge = 32;
+
+    /// <summary>Beim Weg <see cref="Ledweg.Mqtt"/> ein Geräte-Topic (z. B. „wled/regal1“), sonst Host oder IP mit optionalem Port.</summary>
+    public static string? Pruefen(string? adresse, Ledweg weg = Ledweg.Server)
     {
         var a = Lagertext.Kuerzen(adresse, Lager.AdresseMaxLaenge);
         if (a is null)
         {
             return null;
+        }
+
+        if (weg == Ledweg.Mqtt)
+        {
+            return Topic(a);
         }
 
         if (a.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
@@ -627,6 +654,16 @@ public static class Ledadresse
         }
 
         return a;
+    }
+
+    /// <summary>MQTT-Topic ohne Platzhalter (+, #), ohne „/“ am Anfang oder Ende und ohne leere Ebenen; „/api“ hängt ProfOMat selbst an.</summary>
+    private static string Topic(string a)
+    {
+        var t = a.EndsWith("/api", StringComparison.OrdinalIgnoreCase) ? a[..^4] : a;
+        var ok = t.Length is > 0 and <= TopicMaxLaenge && !t.StartsWith('/') && !t.EndsWith('/')
+                 && !t.Contains("//", StringComparison.Ordinal) && t.All(c => char.IsAsciiLetterOrDigit(c) || c is '/' or '-' or '_' or '.');
+        return ok ? t
+            : throw new FachlicherFehler($"„{a}“ ist kein Geräte-Topic eines WLED-Controllers – bitte wie in WLED unter „Device Topic“ eingetragen, z. B. „wled/regal1“ (Buchstaben, Ziffern, „/“, „-“, „_“, „.“, höchstens {TopicMaxLaenge.ToString(CultureInfo.InvariantCulture)} Zeichen).");
     }
 }
 
