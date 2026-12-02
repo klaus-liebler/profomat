@@ -96,7 +96,7 @@ else
                                     <td class="pm-nowrap"><button type="button" class="pm-linkbutton" @onclick="() => Waehlen(fachId)">@t.Kennung</button>
                                         @if (t.Fachbezeichnung is not null)
                                         {
-                                            <span class="pm-muted pm-small"> @t.Fachbezeichnung</span>
+                                            <span class="pm-muted pm-small">@($" {t.Fachbezeichnung}")</span>
                                         }
                                     </td>
                                     <td class="pm-nowrap">

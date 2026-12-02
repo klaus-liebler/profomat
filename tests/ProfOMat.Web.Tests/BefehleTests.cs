@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -43,9 +43,11 @@ public sealed class BefehleTests
     [Fact]
     public void Nummern_1_bis_10_wie_bisher_die_ersten_zehn_Menuepunkte()
     {
-        var ersteZehn = Hauptmenue.Punkte.Where(p => p.Geplant is null).Take(10).Select(p => p.Ziel).ToList();
-
-        Enumerable.Range(1, 10).Select(n => Register.MitNummer(n)?.Ziel).ShouldBe(ersteZehn);
+        // Feste Nummern (nie umnummerieren): neue Punkte wie „Lager“ (12) bekommen eine neue Nummer, auch wenn sie weiter oben im Menü stehen.
+        Enumerable.Range(1, 10).Select(n => Register.MitNummer(n)?.Ziel)
+            .ShouldBe(["", "antraege", "antraege/neu", "klausuren", "raeume", "muendlich", "hausarbeiten", "finanzen", "katalog", "beschriftung"]);
+        Hauptmenue.Punkte.Where(p => p.Nummer != null).ShouldAllBe(p => Register.MitNummer(p.Nummer!.Value)!.Ziel == p.Ziel);
+        Register.MitNummer(12)!.Ziel.ShouldBe("lager");
         Register.Tooltip("").ShouldBe("Start öffnen (Alt+1)");
         Register.Tooltip("beschriftung").ShouldBe("Verteiler beschriften öffnen (Alt+10: Alt halten, 1 und 0 tippen)");
         Register.MitNummer(91)!.Ziel.ShouldBe("konten");

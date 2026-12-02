@@ -186,7 +186,8 @@ public sealed class LagerTests
     {
         Lagersuche.BegriffeLesen("""{"begriffe": ["  ", "Akku", "akku", "AA Akku"]}""", "AA-Akku").ShouldBe(["Akku"]);
         Lagersuche.BegriffeLesen("[1,2]", "x").ShouldBeEmpty();
-        Lagersuche.BewertungenLesen("""{"bewertungen": [{"nr": 1, "wahrscheinlichkeit": 1.7}, {"nr": 1, "wahrscheinlichkeit": 0.1}]}""", 1)[1].Wert.ShouldBe(1);
+        Lagersuche.BewertungenLesen("""{"bewertungen": [{"nr": 1, "wahrscheinlichkeit": 170}, {"nr": 1, "wahrscheinlichkeit": 0.1}]}""", 1)[1].Wert.ShouldBe(1);   // über 100 % → 1, doppelte Nr. → erste gilt
+        Lagersuche.BewertungenLesen("""{"bewertungen": [{"nr": 1, "wahrscheinlichkeit": 1.7}]}""", 1)[1].Wert.ShouldBe(0.02);   // über 1 heißt Prozent
         Lagersuche.BewertungenLesen("{}", 3).ShouldBeEmpty();
         Lagersuche.Normalisieren("Größe: M8×40, Ätzmittel!").ShouldBe("groesse m8x40 aetzmittel");
     }
