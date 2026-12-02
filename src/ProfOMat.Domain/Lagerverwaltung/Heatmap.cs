@@ -124,7 +124,7 @@ public static class Heatmap
                 continue;
             }
 
-            IReadOnlyList<int> leds;
+            IReadOnlyList<double> leds;
             try
             {
                 leds = Ledstrebe.LedsZerlegen(s.LedsJeZeile, lager.Zeilen);
@@ -156,16 +156,24 @@ public static class Heatmap
         return [.. segmente.OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase).Select(x => new Ledauftrag(x.Key, laengen[x.Key], x.Value))];
     }
 
-    /// <summary>LED-Bereich einer Zeile (1 = oben) an einer Strebe, Ende exklusiv.</summary>
-    public static (int Start, int Ende) Bereich(Ledstrebe strebe, IReadOnlyList<int> ledsJeZeile, int zeile)
+    /// <summary>
+    /// LED-Bereich einer Zeile (1 = oben) an einer Strebe, Ende exklusiv. Erste LED und Anzahlen dürfen Kommazahlen sein: Gerundet werden
+    /// erst die Grenzen (kaufmännisch, ,5 aufwärts), damit benachbarte Zeilen lückenlos und ohne Überschneidung aneinanderstoßen und sich
+    /// Rundungsfehler über viele Zeilen nicht aufsummieren.
+    /// </summary>
+    public static (int Start, int Ende) Bereich(Ledstrebe strebe, IReadOnlyList<double> ledsJeZeile, int zeile)
     {
         ArgumentNullException.ThrowIfNull(strebe);
         ArgumentNullException.ThrowIfNull(ledsJeZeile);
         var i = zeile - 1;
         var davor = strebe.Richtung == Ledrichtung.VonOben ? ledsJeZeile.Take(i).Sum() : ledsJeZeile.Skip(i + 1).Sum();
         var start = strebe.ErsteLed + davor;
-        return (start, start + ledsJeZeile[i]);
+        return (Runden(start), Runden(start + ledsJeZeile[i]));
     }
+
+    /// <summary>Position auf die nächste LED (,5 aufwärts); kleine Gleitkommafehler (z. B. 0,1 + 0,2) werden vorher abgeschnitten.</summary>
+    public static int Runden(double position)
+        => (int)Math.Round(Math.Round(position, Ledstrebe.Nachkommastellen + 3), MidpointRounding.AwayFromZero);
 
     private static double Begrenzt(double w) => double.IsNaN(w) ? 0 : Math.Clamp(w, 0, 1);
 

@@ -347,7 +347,9 @@ Budgetzeilen (930300) keine Ausgaben sind.
 - **Umlagern** legt den Eintrag im Zielfach neu an (neue Id) und entfernt den alten – so bleibt die Zuordnung über die Sammlung des Fachs eindeutig.
 - **Heatmap (FA-807):** rein im Fachmodell (`Heatmap`): Werte je Fach → Element (Maximum im Teilbaum) → Strebe je Zeile (Maximum der Nachbarn)
   → Farbe (HSV 240° → 0°, an den LEDs gedimmt nach Wert) → `Ledauftrag` je Controller mit Bereichen aus `Ledstrebe` (erste LED, LEDs je Zeile,
-  Richtung). Regalbild und LEDs nutzen dieselbe Rechnung.
+  Richtung). Regalbild und LEDs nutzen dieselbe Rechnung. Erste LED (`double`, Migration `LedstrebeKommazahlen`) und LEDs je Zeile (Text,
+  gespeichert mit Punkt) sind Kommazahlen; `Heatmap.Bereich` summiert ungerundet und rundet erst die Grenzen (,5 aufwärts), damit
+  Nachbarzeilen lückenlos aneinanderstoßen und sich Rundungsfehler nicht aufsummieren.
 - **KI-Suche (FA-806):** zwei kurze Textanfragen über `IKiDokumentleser.TextAnfragenAsync` mit strukturierter Ausgabe (`output_config.format`
   JSON-Schema) und eigenem Aufwand (`Ki:SuchAufwand`, Standard `low`), sonst wie FA-720 (Streaming, Ausweichmodelle, Fehlertexte). Die KI sieht
   nur die Kategorien des Lagers (Schritt 1) und die Kandidaten mit ihren Einträgen (Schritt 2), nie das ganze Lager.
