@@ -367,6 +367,6 @@ Budgetzeilen (930300) keine Ausgaben sind.
   je Prozess, TLS, Anmeldung, Wiederverbindung bei Bedarf) an `<Geräte-Topic>/api` mit `Heatmap.WledJson` – derselbe Inhalt wie
   `/json/state`. QoS 0 und ohne retain: Ein Controller, der später online kommt, soll keine alte Heatmap zeigen; eine Bestätigung des Controllers
   gibt es nicht (die Rückmeldung heißt „an den Broker übergeben“). WLED spricht MQTT nur ohne TLS: Der Broker braucht dafür einen Listener ohne
-  TLS, der nur aus dem Labornetz erreichbar ist, und einen eigenen Benutzer, der nur die Regal-Topics lesen darf; liegt der Broker nur über das
-  Internet erreichbar, ein Bridge-Broker im Labor. Die Wege „Server“ und „Browser“ bleiben als Alternative.
+  TLS, der nur aus dem internen Netz erreichbar ist (so auf liebler, Klaus 02.12.2026: der Controller erreicht den Broker intern), und einen
+  eigenen Benutzer, der nur die Regal-Topics lesen darf; wäre der Broker nur über das Internet erreichbar, bräuchte es einen Bridge-Broker im Labor. Die Wege „Server“ und „Browser“ bleiben als Alternative.
 
