@@ -56,7 +56,7 @@ HTPASSWD="/etc/nginx/$DIENST.htpasswd"
 umgebung_wert() { [[ -f "$UMGEBUNG" ]] && sed -nE "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$UMGEBUNG" | tail -1 || true; }
 
 # ════════════════════════════════════════ 1. Vorabprüfung ════════════════════════════════════════
-abschnitt "Vorabprüfung (ändert nichts) · $SYSTEM · https://$HOST$PFAD/ · Modus $MODUS"
+abschnitt "Vorabprüfung (ändert nichts) · $SYSTEM · $ADRESSE · Modus $MODUS"
 system_pruefen
 uhr_pruefen
 programme_pruefen curl tar ss journalctl systemctl systemd-run flock nginx awk df sha256sum openssl getent
@@ -206,4 +206,4 @@ if [[ -n "$zugang" ]]; then
     [[ "$MODUS" == docker ]] && quelle=$(sed -n 's/^BILD=//p' "$DOCKER_ORDNER/.env" 2>/dev/null)
     app_werkzeug "$quelle" --zugangslink "$zugang" || warn "Zugangslink konnte nicht erzeugt werden – Meldung oben."
 fi
-ok "Fertig · https://$HOST$PFAD/ · Mitschrift: $MITSCHRIFT"
+ok "Fertig · $ADRESSE · Mitschrift: $MITSCHRIFT"

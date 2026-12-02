@@ -24,7 +24,7 @@ $kit = @(
     "server\schritte\dotnet-runtime.sh", "server\schritte\nginx-schema.sh", "server\schritte\postgresql.sh",
     "server\schritte\postgresql-zurueck.sh", "server\schritte\pruefen.sh",
     "server\systemd\app.service", "server\systemd\sicherung.service", "server\systemd\sicherung.timer",
-    "server\nginx\proxy.conf", "server\docker\Dockerfile", "server\docker\compose.yml",
+    "server\nginx\proxy.conf", "server\nginx\eigener-port.conf","server\docker\Dockerfile", "server\docker\compose.yml",
     "server\werkzeuge\sicherung.sh", "server\werkzeuge\pruefer-konto.sh",
     "test\simulation.sh", "test\fake-app.py", "test\.gitattributes",
     "test\stubs\docker", "test\stubs\journalctl", "test\stubs\nginx", "test\stubs\systemctl", "test\stubs\systemd-analyze",

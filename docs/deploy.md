@@ -21,12 +21,16 @@ self-contained, Docker), Datenbank PostgreSQL 17 im eigenen Container, nginx dav
 | Logs | `/var/log/profomat` (Serilog, 30 Tage) und `journalctl -u profomat` bzw. `journalctl CONTAINER_NAME=profomat` |
 | Sicherungen | `/var/backups/profomat` (pg_dump mit Rücksicherungsprobe + Schlüssel, vor jedem Update und nachts) |
 | Umgebung | `/etc/profomat/profomat.env` (Schalter, Geheimnisse, Datenbankverbindung; root:profomat 0640), `/etc/profomat/postgres.env` (0600) |
-| nginx | `/etc/nginx/liebler.d/profomat.conf` → `/etc/nginx/snippets/profomat-*.conf` |
+| nginx | `HTTPS_PORT` 443 (Stand bis 05.12.2026): `/etc/nginx/liebler.d/profomat.conf` → `/etc/nginx/snippets/profomat-*.conf`; mit 8443: eigener Server-Block `/etc/nginx/sites-available/profomat-intern.conf` (Kit-Vorlage `nginx/eigener-port.conf`) |
 | Schema | EF-Core-Migrationen; Vorabprüfung `ProfOMat.Web --datenbankstand` |
 
 ## Sicherheitsstand – bitte zuerst lesen
 
-- **Anmeldung wie Podium, ohne nginx-Passwort.** Die Seite ist öffentlich erreichbar; die App schützt sich selbst:
+- **Nur intern (vorbereitet, geplant nach dem 05.12.2026):** Mit `HTTPS_PORT="8443"` in `konfiguration.env` läuft ProfOMat unter
+  `https://liebler.iui.hs-osnabrueck.de:8443/profomat/`, nur aus `INTERN_NETZE` (nginx `allow`/`deny`, ufw-Regeln ergänzt das Kit).
+  Die Hochschul-Firewall lässt von außen nur 80/443 durch. Auch die Studierendenlinks gehen dann nur im Hochschulnetz bzw. per VPN;
+  bis 05.12.2026 bleibt es deshalb bei 443 (versendete Links der Informatik-Hausarbeit).
+- **Anmeldung wie Podium, ohne nginx-Passwort.** Die Seite ist (bei 443) öffentlich erreichbar; die App schützt sich selbst:
   - **Ersteinrichtung:** Solange die Datenbank kein Konto enthält, zeigt `/profomat/anmelden` die Ersteinrichtung – dort einmalig
     Kennung, Name, Mail und Passwort des ersten Kontos (Systemverwaltung, auf Wunsch zugleich Prüfende) festlegen. Weil bis dahin jede
     Person mit Zugang zur Seite das Konto anlegen könnte: **direkt nach dem ersten Ausrollen** erledigen (`ausrollen.sh` erinnert daran).

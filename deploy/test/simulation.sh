@@ -67,7 +67,16 @@ ln -sf "$NGINX_SITE" /etc/nginx/sites-enabled/
 szenario "einrichten.sh"
 bash "$KIT/einrichten.sh"; pruefe "läuft durch" '[[ $? -eq 0 ]]'
 pruefe "Unit angelegt, mit Umgebung aus umgebung.kit" 'grep -q "Environment=\"PathBase=$PFAD\"" /etc/systemd/system/$DIENST.service'
-pruefe "nginx-Einbindung in NGINX_APPS_D" 'grep -q "$DIENST-locations" "${NGINX_APPS_D:-/etc/nginx/apps.d}/$DIENST.conf"'
+if [[ "${HTTPS_PORT:-443}" == 443 ]]; then
+    pruefe "nginx-Einbindung in NGINX_APPS_D" 'grep -q "$DIENST-locations" "${NGINX_APPS_D:-/etc/nginx/apps.d}/$DIENST.conf"'
+else
+    EIGENE=/etc/nginx/sites-available/$DIENST-intern.conf
+    pruefe "eigener Server-Block auf Port $HTTPS_PORT, verlinkt" 'grep -q "listen $HTTPS_PORT ssl" $EIGENE && [[ -L /etc/nginx/sites-enabled/$DIENST-intern.conf ]]'
+    pruefe "nur aus INTERN_NETZE (allow je Netz, sonst deny)" '[[ $(grep -c "^\s*allow " $EIGENE) -eq $(( $(wc -w <<<"$INTERN_NETZE") + 2 )) ]] && grep -q "deny  all" $EIGENE && ! grep -q @ $EIGENE'
+    pruefe "nicht im gemeinsamen Block (443)" '[[ ! -f "${NGINX_APPS_D:-/etc/nginx/apps.d}/$DIENST.conf" ]]'
+    pruefe "Adresse mit Port in der Unit" '! grep -q "@ADRESSE@" /etc/systemd/system/$DIENST.service && ! grep -q "https://$HOST$PFAD/" /etc/systemd/system/$DIENST.service'
+    bash "$KIT/einrichten.sh" >/dev/null 2>&1; pruefe "zweiter Lauf ändert nichts und läuft durch" '[[ $? -eq 0 && -L /etc/nginx/sites-enabled/$DIENST-intern.conf ]]'
+fi
 pruefe "Sicherungsskript mit eingesetztem Dienst" 'grep -q "^DIENST=\"$DIENST\"" /usr/local/sbin/$DIENST-sicherung.sh'
 
 szenario "Ausrollen ohne Datenbank → früher Abbruch mit Hinweis auf postgresql.sh"

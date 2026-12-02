@@ -12,7 +12,7 @@ Stand: 26.11.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Ebene | Stand in einem Satz |
 |---|---|
-| Netz | Öffentlich erreichbar über `https://liebler.iui.hs-osnabrueck.de/profomat/`, kein VPN und keine IP-Beschränkung; SSH nur aus dem VPN. |
+| Netz | Öffentlich über `https://liebler.iui.hs-osnabrueck.de/profomat/` (bis 05.12.2026 bewusst, wegen versendeter Studierendenlinks); nur intern auf Port 8443 ist vorbereitet (`HTTPS_PORT`). Von außen lässt die Hochschul-Firewall nur 80/443 durch, SSH ist von außen gesperrt. |
 | Webserver (nginx) | TLS 1.2/1.3, Umleitung auf HTTPS, `server_tokens off`; HSTS, CSP und Rate-Limits setzt die Anwendung, nicht nginx. |
 | Anwendung | Rechte im Dienst, EF Core, Antiforgery, strenge CSP; Kestrel nur auf `127.0.0.1:5082`. |
 | Anmeldung | ASP.NET Core Identity: Verfahren je Instanz schaltbar (SAML, OIDC, Passwort + TOTP, Passkey); TOTP Pflicht für Systemverwaltung und Studiendekanat; Sperre nach Fehlversuchen. **SAML an den IdP der Hochschule noch nicht angebunden.** |
@@ -23,8 +23,8 @@ Stand: 26.11.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Punkt | Stand | Umsetzung / offen |
 |---|---|---|
-| Nur intern / VPN | ❌ | Bewusst öffentlich: Studierende unterschreiben ohne Konto über persönliche Links (`deploy/server/nginx/profomat-locations.conf`). Für einen rein internen Betrieb müsste nginx die Verwaltungspfade per `allow`/`deny` auf Hochschulnetz und VPN beschränken; die Studierendenlinks blieben öffentlich. |
-| Host-Firewall | ✅ | ufw auf dem gemeinsamen Server: 80 und 443 offen, SSH nur aus dem VPN (VhsPerfekt-Kit, Schritt 07). |
+| Nur intern / VPN | 🔜 | Vorbereitet und am 02.12.2026 erprobt: `HTTPS_PORT="8443"` + `INTERN_NETZE` in `deploy/server/konfiguration.env` → eigener Server-Block mit `allow`/`deny`, ufw-Regeln nur für `131.173.0.0/16`, `172.22.0.0/16`, `2001:638:513::/48`, `fd66:b42a:bdbc::/48`; von außen (Handy-Hotspot) war 8443 zu. Bis 05.12.2026 wieder 443, weil versendete Studierendenlinks von überall funktionieren müssen. Alternative mit öffentlichen Studierendenlinks: `Sicherheit__VerwaltungNetze` (in der App eingebaut). |
+| Host-Firewall | ✅ | ufw auf dem gemeinsamen Server: 80 und 443 offen, 8443 nur aus Hochschulnetz und VPN (vorbereitet). Davor die Firewall der Hochschule (von außen nur 80/443). |
 | Kestrel nur lokal | ✅ | `ASPNETCORE_URLS=http://127.0.0.1:5082` in `deploy/server/systemd/profomat.service`. |
 | Datenbank nicht im Netz | ✅ | PostgreSQL 17 im eigenen Container `profomat-db`, nur auf `127.0.0.1` (nativ) bzw. im Container-Netz ohne veröffentlichten Port (Docker); Passwort zufällig je Instanz in `/etc/profomat/postgres.env` (0600). Bis 11/2026 SQLite. |
 

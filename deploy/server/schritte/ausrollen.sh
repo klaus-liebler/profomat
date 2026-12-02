@@ -283,7 +283,7 @@ fi
 # ════════════════════════════════════════ 6/6 Abschluss ════════════════════════════════════════
 abschnitt "6/6 Abschluss"
 rueckweg_aktiv=0
-ok "läuft: $(curl -fsS "$GESUND") · https://$HOST$PFAD/ · Modus $MODUS"
+ok "läuft: $(curl -fsS "$GESUND") · $ADRESSE · Modus $MODUS"
 case "$db_aenderung" in
     migration)  ok "Datenbankstand jetzt: $(app_werkzeug "${bild:-$PROGRAMM}" --datenbankstand 2>/dev/null | grep '^DATENBANKSTAND|' | cut -d'|' -f3,4 | tr '\n' ' ')" ;;
     neu)        warn "Datenbank ist neu – die vorige liegt als $db_beiseite im Container" ;;

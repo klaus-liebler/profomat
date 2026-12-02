@@ -21,7 +21,7 @@ if [[ -z "${NGINX_SITE:-}" || "${NGINX_SITE:-}" == auto ]]; then
     for _f in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf; do
         [[ -f "$_f" ]] || continue
         if grep -qE "^[[:space:]]*server_name[^;]*[[:space:]]${HOST//./\\.}([[:space:];]|$)" "$_f" \
-           && grep -qE '^[[:space:]]*listen[[:space:]][^;]*443' "$_f"; then NGINX_SITE=$(readlink -f "$_f"); break; fi
+           && grep -qE '^[[:space:]]*listen[[:space:]]+([^;]*[[:space:]:\]])?443([[:space:];]|$)' "$_f"; then NGINX_SITE=$(readlink -f "$_f"); break; fi
     done
     unset _f
 fi
@@ -40,6 +40,15 @@ PG_UMGEBUNG="/etc/$DIENST/postgres.env"
 MODUS="${MODUS:-framework}"
 WARTEZEIT="${WARTEZEIT:-120}"
 GESUND="http://127.0.0.1:$PORT$PFAD${GESUND_PFAD:-/gesund}"
+# Erreichbarkeit: HTTPS_PORT 443 (Standard) = im gemeinsamen Server-Block (NGINX_APPS_D); sonst eigener Server-Block auf diesem Port,
+# nur aus INTERN_NETZE (Leerzeichen-getrennte CIDR-Liste) – siehe nginx/eigener-port.conf.
+HTTPS_PORT="${HTTPS_PORT:-443}"
+INTERN_NETZE="${INTERN_NETZE:-}"
+[[ "$HTTPS_PORT" =~ ^[0-9]+$ ]] || { echo "✗ HTTPS_PORT in konfiguration.env ist keine Zahl: $HTTPS_PORT" >&2; exit 1; }
+EIGENER_PORT=0; ADRESSE="https://$HOST$PFAD/"
+if [[ "$HTTPS_PORT" != 443 ]]; then EIGENER_PORT=1; ADRESSE="https://$HOST:$HTTPS_PORT$PFAD/"; fi
+EIGENE_SITE="/etc/nginx/sites-available/$DIENST-intern.conf"
+EIGENE_SITE_AKTIV="/etc/nginx/sites-enabled/$DIENST-intern.conf"
 DB_CONTAINER="${DB_CONTAINER:-$DIENST-db}"
 DB_NETZ="${DB_NETZ:-$DIENST-netz}"
 DB_NAME="${DB_NAME:-$DIENST}"
@@ -104,7 +113,7 @@ umgebung_zeilen() {   # <nativ|docker>
 _platzhalter() {
     sed -e "s|@HOST@|$HOST|g" -e "s|@PFAD@|$PFAD|g" -e "s|@PORT@|$PORT|g" -e "s|@DIENST@|$DIENST|g" -e "s|@APP@|$APP|g" \
         -e "s|@SYSTEM@|$SYSTEM|g" -e "s|@DB_PORT@|$DB_PORT|g" -e "s|@DB_NAME@|$DB_NAME|g" -e "s|@DB_CONTAINER@|$DB_CONTAINER|g" \
-        -e "s|@DB_NETZ@|$DB_NETZ|g" -e "s|@VERBINDUNG@|$VERBINDUNG|g" -e "s|@SICHERN_ORDNER@|$SICHERN_ORDNER|g"         -e "s|@SICHERN_ORDNER_TEXT@|${SICHERN_ORDNER// /, }|g"
+        -e "s|@DB_NETZ@|$DB_NETZ|g" -e "s|@VERBINDUNG@|$VERBINDUNG|g" -e "s|@HTTPS_PORT@|$HTTPS_PORT|g" -e "s|@ADRESSE@|$ADRESSE|g" -e "s|@SICHERN_ORDNER@|$SICHERN_ORDNER|g"         -e "s|@SICHERN_ORDNER_TEXT@|${SICHERN_ORDNER// /, }|g"
 }
 # Vorlage aus dem Kit füllen und ausgeben. Zeilen „@UMGEBUNG_SYSTEMD@“ bzw. „@UMGEBUNG_COMPOSE@“ werden durch umgebung.kit ersetzt.
 vorlage_fuellen() {   # <pfad-im-kit>
@@ -124,6 +133,15 @@ vorlage_fuellen() {   # <pfad-im-kit>
             *@UMGEBUNG_COMPOSE@*)
                 local einzug="${zeile%%@*}"
                 while IFS= read -r kv; do k="${kv%%=*}"; v="${kv#*=}"; printf '%s%s: "%s"\n' "$einzug" "$k" "${v//\"/\\\"}"; done < <(umgebung_zeilen docker) ;;
+            *@NETZE_ALLOW@*)   # je Netz aus INTERN_NETZE eine allow-Zeile (Einzug wie die Platzhalterzeile)
+                local einzug="${zeile%%@*}" netz
+                for netz in $INTERN_NETZE; do printf '%sallow %s;\n' "$einzug" "$netz"; done ;;
+            *@ZERTIFIKAT@*)    # Zertifikat wie im gemeinsamen TLS-Server-Block (NGINX_SITE): ssl_certificate-Zeilen bzw. include-Anker
+                local einzug="${zeile%%@*}"
+                if [[ -n "${NGINX_SITE:-}" && -f "$NGINX_SITE" ]]; then
+                    grep -E '^[[:space:]]*ssl_certificate(_key)?[[:space:]]' "$NGINX_SITE" | sed -E "s/^[[:space:]]*/$einzug/" || true
+                    if [[ "${NGINX_ANKER:-}" == include* ]] && grep -qF "$NGINX_ANKER" "$NGINX_SITE"; then printf '%s%s\n' "$einzug" "$NGINX_ANKER"; fi
+                fi ;;
             *) _platzhalter <<<"$zeile" ;;
         esac
     done < "$KIT/$1"
@@ -180,6 +198,6 @@ ersteinrichtung_hinweis() {
     [[ -n "${ERSTEINRICHTUNG_SQL:-}" ]] && db_container_bereit || return 0
     local n; n=$(psql_in "$DB_NAME" "$ERSTEINRICHTUNG_SQL" 2>/dev/null || echo "?")
     if [[ "$n" == "0" ]]; then
-        warn "Noch KEIN Konto: jetzt sofort https://$HOST$PFAD/ öffnen und das erste Konto (Verwaltung) anlegen – bis dahin könnte das jede Person tun."
+        warn "Noch KEIN Konto: jetzt sofort $ADRESSE öffnen und das erste Konto (Verwaltung) anlegen – bis dahin könnte das jede Person tun."
     fi
 }

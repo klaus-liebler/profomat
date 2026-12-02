@@ -314,4 +314,5 @@ if ($ErsterZugang) { $optionen += @("--erster-zugang", $ErsterZugang) }
 Auf-Server "schritte/gesamt.sh $($optionen -join ' ') /tmp/$dienst.tar.gz" $(if ($NurPruefen) { "Vorabprüfung auf dem Server" } else { "Vorabprüfung und Umsetzung auf dem Server" })
 if ($LASTEXITCODE -ne 0) { throw "Abgebrochen – Meldung oben. Eine vorhandene Version läuft unverändert weiter bzw. wurde wiederhergestellt." }
 if ($NurPruefen) { Write-Host "✓ Vorabprüfung bestanden – auf dem Server wurde nichts geändert." -ForegroundColor Green; return }
-Write-Host ("✓ ausgerollt ({0}): https://{1}{2}/" -f $(if ($stand) { $stand } else { "ohne git" }), $Hostname, $konfig["PFAD"]) -ForegroundColor Green
+$httpsPort = if ($konfig["HTTPS_PORT"] -and $konfig["HTTPS_PORT"] -ne "443") { ":" + $konfig["HTTPS_PORT"] } else { "" }
+Write-Host ("✓ ausgerollt ({0}): https://{1}{2}{3}/" -f $(if ($stand) { $stand } else { "ohne git" }), $Hostname, $httpsPort, $konfig["PFAD"]) -ForegroundColor Green

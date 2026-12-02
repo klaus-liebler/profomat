@@ -2,7 +2,8 @@
 # Deploy-Kit (KIT-DATEI): Grundgerüst für die Anwendung einrichten – einmalig vor dem ersten Ausrollen, danach idempotent.
 # Legt an: Dienstbenutzer, Verzeichnisse, Umgebungsdatei (aus umgebung.beispiel), systemd-Unit (eine vorhandene bleibt, Fehlendes
 # kommt ins Drop-in), nächtliche Sicherung mit Rücksicherungsprobe, Prüferkonto-Werkzeug, nginx-Snippets und die eigene
-# Einbindung <NGINX_APPS_D>/<dienst>.conf. Die Datenbank richtet danach postgresql.sh ein, die Anwendung bringt deploy.ps1.
+# Einbindung <NGINX_APPS_D>/<dienst>.conf (bei eigenem HTTPS_PORT: eigener Server-Block und ufw-Regeln). Die Datenbank richtet
+# danach postgresql.sh ein, die Anwendung bringt deploy.ps1.
 # Voraussetzung: nginx-Grundgerüst mit TLS (NGINX_SITE in konfiguration.env), Docker.
 # Start:   ssh -t <ziel> "sudo bash /tmp/<dienst>-kit/schritte/einrichten.sh"
 # Rückweg: sudo bash /tmp/<dienst>-kit/schritte/einrichten-zurueck.sh   (Daten, Datenbank und Sicherungen bleiben)
@@ -12,7 +13,7 @@ source "$(dirname "$0")/pruefen.sh"
 source "$(dirname "$0")/konfig-abgleich.sh"
 als_root
 
-abschnitt "Einrichten: $SYSTEM ($DIENST) · https://$HOST$PFAD/"
+abschnitt "Einrichten: $SYSTEM ($DIENST) · $ADRESSE"
 system_pruefen
 programme_pruefen curl tar ss systemctl systemd-run flock nginx docker awk
 pruef_ende
@@ -48,18 +49,11 @@ if [[ $neu -eq 1 ]]; then systemctl daemon-reload; fi
 systemctl enable --now "$DIENST-sicherung.timer" >/dev/null 2>&1 && ok "nächtliche Sicherung aktiv (→ $SICHERUNGEN, mit Rücksicherungsprobe)"
 
 # nginx: Snippets nach /etc/nginx/snippets, Einbindung als eigene Datei in NGINX_APPS_D (Einträge anderer Anwendungen bleiben unberührt;
-# bei Fehler in nginx -t zurück zum vorigen Stand)
-snippets=0
-if vorlage_einspielen nginx/proxy.conf "/etc/nginx/snippets/$DIENST-proxy.conf"; then snippets=1; fi
-if vorlage_einspielen nginx/locations.conf "/etc/nginx/snippets/$DIENST-locations.conf"; then snippets=1; fi
-eintrag=$(mktemp)
-nginx_einbindung > "$eintrag"; echo >> "$eintrag"
-nginx_app_setzen "$DIENST" "$eintrag"
-rm -f "$eintrag"
-if (( snippets )); then
-    if nginx -t 2>/dev/null; then systemctl reload nginx && ok "nginx neu geladen"
-    else nginx -t || true; fehler "nginx-Konfiguration fehlerhaft – vorige Snippets in $SICHERUNG"; fi
-fi
+# bei Fehler in nginx -t zurück zum vorigen Stand). Bei eigenem HTTPS_PORT stattdessen eigener Server-Block (nginx/eigener-port.conf)
+# und ufw-Regeln für INTERN_NETZE.
+nginx_planen
+pruef_ende
+nginx_anwenden
 
 if [[ -x "$PROGRAMM/$APP" ]] && grep -qsE "^\s*ConnectionStrings__${VERBINDUNG}=Host=" "$UMGEBUNG"; then
     systemctl restart "$DIENST"
@@ -67,4 +61,4 @@ if [[ -x "$PROGRAMM/$APP" ]] && grep -qsE "^\s*ConnectionStrings__${VERBINDUNG}=
 fi
 grep -qsE "^\s*ConnectionStrings__${VERBINDUNG}=Host=" "$UMGEBUNG" \
     || info "Nächster Schritt: Datenbank einrichten –  sudo bash $KIT/schritte/postgresql.sh"
-ok "einrichten.sh fertig · https://$HOST$PFAD/ (Anwendung bringt deploy.ps1)"
+ok "einrichten.sh fertig · $ADRESSE (Anwendung bringt deploy.ps1)"

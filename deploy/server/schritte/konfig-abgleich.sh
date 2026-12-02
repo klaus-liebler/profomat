@@ -168,7 +168,24 @@ nginx_planen() {
     grep -rqsE 'map\s+\$http_upgrade\s+\$connection_upgrade' /etc/nginx \
         || pruef_fehler "nginx: „map \$http_upgrade \$connection_upgrade“ fehlt (Blazor braucht WebSockets) – gehört in den TLS-Server-Block des Servers."
 
-    for paar in "nginx/proxy.conf|/etc/nginx/snippets/$DIENST-proxy.conf" "nginx/locations.conf|/etc/nginx/snippets/$DIENST-locations.conf"; do
+    local dateien=("nginx/proxy.conf|/etc/nginx/snippets/$DIENST-proxy.conf" "nginx/locations.conf|/etc/nginx/snippets/$DIENST-locations.conf")
+    if (( EIGENER_PORT )); then
+        dateien+=("nginx/eigener-port.conf|$EIGENE_SITE")
+        [[ -n "$INTERN_NETZE" ]] || pruef_fehler "HTTPS_PORT=$HTTPS_PORT ohne INTERN_NETZE in konfiguration.env – aus welchen Netzen soll $SYSTEM erreichbar sein?"
+        if [[ -e "$EIGENE_SITE_AKTIV" && "$(readlink -f "$EIGENE_SITE_AKTIV")" != "$EIGENE_SITE" ]]; then
+            pruef_fehler "nginx: $EIGENE_SITE_AKTIV gibt es schon, zeigt aber nicht auf $EIGENE_SITE – wird nicht überschrieben."
+        fi
+        local belegt
+        belegt=$(grep -RnsE "^\s*listen\s+(\[::\]:|[0-9.]+:)?${HTTPS_PORT}([^0-9]|$)" /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null \
+                 | grep -vF "$EIGENE_SITE_AKTIV:" | head -3 || true)
+        [[ -z "$belegt" ]] || pruef_fehler "nginx: Port $HTTPS_PORT lauscht schon in einem anderen Server-Block:"$'\n'"$(sed 's/^/      /' <<<"$belegt")"
+        belegt=$(ss -ltnpH "sport = :$HTTPS_PORT" 2>/dev/null | grep -v '"nginx"' || true)
+        [[ -z "$belegt" ]] || pruef_fehler "Port $HTTPS_PORT ist von einem anderen Programm belegt (sudo ss -ltnp)."
+        ufw_planen
+    elif [[ -f "$EIGENE_SITE" ]]; then
+        info "nginx: HTTPS_PORT ist 443 – der eigene Server-Block $EIGENE_SITE wird entfernt, $SYSTEM kommt in den gemeinsamen Block"
+    fi
+    for paar in "${dateien[@]}"; do
         vorlage="${paar%%|*}"; ziel="${paar#*|}"
         soll=$(vorlage_fuellen "$vorlage"); erste=$(head -1 <<<"$soll")
         if [[ -f "$ziel" ]]; then
@@ -190,7 +207,7 @@ nginx_planen() {
     local treffer
     treffer=$(grep -RnsE "location\s+(=\s*|\^~\s*)?${PFAD}(/|\s|\{|$)|127\.0\.0\.1:${PORT}([^0-9]|$)" \
                 /etc/nginx/sites-enabled /etc/nginx/conf.d "$SCHEMA_D" /etc/nginx/snippets 2>/dev/null \
-              | grep -vE "/(snippets/$DIENST-(proxy|locations)\.conf|$(basename "$SCHEMA_D")/$DIENST\.conf):"               | grep -vE '^[^:]+:[0-9]+:\s*#' | head -3 || true)     # Kommentarzeilen zählen nicht
+              | grep -vE "/(snippets/$DIENST-(proxy|locations)\.conf|$(basename "$SCHEMA_D")/$DIENST\.conf|sites-enabled/$DIENST-intern\.conf):"               | grep -vE '^[^:]+:[0-9]+:\s*#' | head -3 || true)     # Kommentarzeilen zählen nicht
     if [[ -n "$treffer" ]]; then
         pruef_fehler "nginx: Pfad $PFAD oder Port $PORT ist schon anderweitig vergeben:"$'\n'"$(sed 's/^/      /' <<<"$treffer")"
     fi
@@ -209,11 +226,54 @@ nginx_anwenden() {
         ok "nginx: $ziel eingespielt"; geaendert=1
     done
     konfig_merken "$SCHEMA_D/$DIENST.conf"; konfig_merken "$NGINX_SITE"
-    eintrag=$(mktemp); printf '%s\n' "$NGINX_EINBINDUNG" > "$eintrag"
-    nginx_app_setzen "$DIENST" "$eintrag"     # transaktional: nginx -t, sonst voriger Stand
-    rm -f "$eintrag"
-    if (( geaendert )); then
-        if nginx -t 2>/dev/null; then systemctl reload nginx && ok "nginx neu geladen"
-        else nginx -t || true; konfig_zurueck; fehler "nginx-Konfiguration fehlerhaft – voriger Stand wiederhergestellt."; fi
+    if (( EIGENER_PORT )); then
+        # eigener Server-Block aktiv, Einbindung in den gemeinsamen Block (443) entfernen
+        if [[ ! -L "$EIGENE_SITE_AKTIV" ]]; then
+            konfig_merken "$EIGENE_SITE_AKTIV"; ln -sfn "$EIGENE_SITE" "$EIGENE_SITE_AKTIV"
+            ok "nginx: $EIGENE_SITE_AKTIV verlinkt (Port $HTTPS_PORT, nur aus INTERN_NETZE)"; geaendert=1
+        fi
+        if (( geaendert )); then nginx_pruefen_oder_zurueck; geaendert=0; fi
+        nginx_app_entfernen "$DIENST"         # transaktional: nginx -t, sonst voriger Stand
+        ufw_anwenden
+    else
+        eintrag=$(mktemp); printf '%s\n' "$NGINX_EINBINDUNG" > "$eintrag"
+        nginx_app_setzen "$DIENST" "$eintrag"     # transaktional: nginx -t, sonst voriger Stand
+        rm -f "$eintrag"
+        if [[ -f "$EIGENE_SITE" ]] && _eigene_datei "$EIGENE_SITE" "$(vorlage_fuellen nginx/eigener-port.conf | head -1)"; then
+            konfig_merken "$EIGENE_SITE_AKTIV"; konfig_merken "$EIGENE_SITE"
+            rm -f "$EIGENE_SITE_AKTIV" "$EIGENE_SITE"; ok "nginx: eigener Server-Block $EIGENE_SITE entfernt"; geaendert=1
+        fi
     fi
+    if (( geaendert )); then nginx_pruefen_oder_zurueck; fi
+}
+nginx_pruefen_oder_zurueck() {
+    if nginx -t 2>/dev/null; then systemctl reload nginx && ok "nginx neu geladen"
+    else nginx -t || true; konfig_zurueck; fehler "nginx-Konfiguration fehlerhaft – voriger Stand wiederhergestellt."; fi
+}
+
+# ---------- ufw (nur bei eigenem HTTPS_PORT): Regeln nur ERGÄNZEN, nie löschen – so kann sich niemand aussperren ----------
+UFW_FEHLT=()
+_ufw_aktiv() { command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q '^Status: active'; }
+ufw_planen() {
+    UFW_FEHLT=()
+    if ! _ufw_aktiv; then
+        warn "ufw nicht aktiv – Port $HTTPS_PORT schützen dann nur nginx (allow/deny) und eine vorgelagerte Firewall."; return 0
+    fi
+    local status netz; status=$(ufw status 2>/dev/null)
+    for netz in $INTERN_NETZE; do
+        awk -v p="$HTTPS_PORT/tcp" -v n="$netz" '$1 == p && $2 == "ALLOW" && ($3 == n || ($3 == "IN" && $4 == n)) { f = 1 } END { exit !f }' <<<"$status" \
+            || UFW_FEHLT+=("$netz")
+    done
+    if grep -qE "^${HTTPS_PORT}(/tcp)?(\s+\(v6\))?\s+ALLOW( IN)?\s+Anywhere" <<<"$status"; then
+        warn "ufw: Port $HTTPS_PORT ist für „Anywhere“ freigegeben – bitte von Hand entfernen (sudo ufw status numbered), das Kit löscht keine Regeln."
+    fi
+    if (( ${#UFW_FEHLT[@]} )); then info "ufw: Port $HTTPS_PORT wird ergänzt für ${UFW_FEHLT[*]}"
+    else ok "ufw: Port $HTTPS_PORT nur aus INTERN_NETZE freigegeben"; fi
+}
+ufw_anwenden() {
+    local netz
+    for netz in "${UFW_FEHLT[@]}"; do
+        ufw allow proto tcp from "$netz" to any port "$HTTPS_PORT" comment "$SYSTEM intern" >/dev/null && ok "ufw: $HTTPS_PORT/tcp aus $netz erlaubt"
+    done
+    return 0
 }

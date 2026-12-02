@@ -21,6 +21,18 @@ Die **Datenbank** (PostgreSQL 17) läuft in jeder Betriebsart als eigener Contai
 lässt die Daten, wo sie sind. Docker braucht deshalb jeder Server. Startparameter für PostgreSQL (z. B. `-c max_locks_per_transaction=256`) stehen
 in `DB_PARAMETER` (konfiguration.env); sie gelten beim Anlegen des Containers.
 
+## Erreichbarkeit (`HTTPS_PORT`, `INTERN_NETZE`)
+
+| `HTTPS_PORT` in `konfiguration.env` | Wirkung |
+|---|---|
+| `443` oder fehlt (Standard) | öffentlich: `location`-Blöcke im gemeinsamen Server-Block (`<NGINX_APPS_D>/<dienst>.conf`) |
+| anderer Port, z. B. `8443` | nur intern: eigener Server-Block `/etc/nginx/sites-available/<dienst>-intern.conf` (Vorlage `nginx/eigener-port.conf`) auf diesem Port mit `allow` je Netz aus `INTERN_NETZE` und `deny all`. Die Einbindung in `<NGINX_APPS_D>/` entfällt (`<PFAD>` auf 443 → 404). Fehlende ufw-Regeln „Port nur aus diesen Netzen“ ergänzt das Kit; es löscht nie eine Regel. Zurück auf 443 entfernt den eigenen Server-Block wieder. |
+
+Platzhalter für `umgebung.kit` und Vorlagen: `@HTTPS_PORT@` und `@ADRESSE@` (= `https://<HOST>[:<HTTPS_PORT>]<PFAD>/`, z. B. für die
+öffentliche Adresse in Mail-Links). Auf liebler lässt die Firewall der Hochschule von außen nur 80 und 443 durch (geprüft 02.12.2026);
+jeder andere Port ist damit nur aus Hochschulnetz und VPN erreichbar. Das Zertifikat übernimmt der eigene Server-Block aus `NGINX_SITE`
+(`ssl_certificate`-Zeilen bzw. die `include`-Zeile aus `NGINX_ANKER`).
+
 ## Dateien
 
 | Datei | Kit oder System | Inhalt |
@@ -29,6 +41,7 @@ in `DB_PARAMETER` (konfiguration.env); sie gelten beim Anlegen des Containers.
 | `umgebung.kit` | **System** | feste Umgebung der Anwendung (`SCHLÜSSEL=WERT`, Vorsilbe `nativ:`/`docker:`), landet in Unit bzw. compose.yml |
 | `umgebung.beispiel` | **System** | Vorlage für `/etc/<dienst>/<dienst>.env` (Geheimnisse und Schalter, nur auf dem Server) |
 | `nginx/locations.conf` | **System** | `location`-Blöcke (öffentliche Teile, Ausnahmen); Platzhalter `@ZUGANGSPASSWORT@` für die Basic-Auth |
+| `nginx/eigener-port.conf` | Kit | eigener Server-Block, wenn `HTTPS_PORT` nicht 443 ist (siehe Erreichbarkeit) |
 | `deploy.ps1` | Kit | Windows-Seite: Optionen, (Tests), Build, Prüfsumme, SBOM, einmal Hochladen, Aufruf von `gesamt.sh` |
 | `schritte/gesamt.sh` | Kit | ein Lauf: umfassende Vorabprüfung, Plan, Rückfrage, Umsetzen (einrichten/postgresql nur bei Bedarf, Schalter, ausrollen) |
 | `kit-abgleich.ps1` | Kit | Kit-Dateien zwischen den Repositories vergleichen bzw. übernehmen |
