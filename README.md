@@ -64,6 +64,9 @@ Mündliche Prüfung live: als Klaus Liebler (oder Philip Niemeyer, Erika Musterm
 Verteiler beschriften: unter *Nerd Tools → Verteiler beschriften* einen Schrank anlegen, freien Platz (+) anklicken, Gerät wählen, rechts beschriften, unten *PDF erstellen*.
 Gefache lasern: unter *Nerd Tools → Gefache lasern* ein Gefach anlegen (Euro-Lagerbox vorbelegt), Höhe und Fächer einstellen, unten die
 Schnittvorlagen laden; *Öffentlich sichtbar* zeigt es allen anderen, die es als Vorlage übernehmen können. Das three.js-Bündel der 3D-Vorschau baut `tools/Three/README.md`.
+Lager: unter *Labor → Lager* ein Lager anlegen (z. B. 6 × 8), ein Fach anklicken, unterteilen und Inhalte eintragen, oben suchen; mit eigenem
+Claude-Schlüssel (Profil) sucht die KI auch nach verwandten Begriffen und färbt das Regal als Heatmap. Pick-by-Light unter *Einstellungen und LEDs*
+(WLED-Controller, Streben einrichten und testen).
 Der Katalog (Mock) enthält die Maschinenbau-Studiengänge der Hochschule (Osnabrück und Lingen); Prüfungsordnungen und Prüfungen darin sind erfunden.
 
 Einen Schlüssel zum Testen erzeugt `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -aes-256-cbc -out test.pem`.
@@ -72,7 +75,7 @@ Einen Schlüssel zum Testen erzeugt `openssl genpkey -algorithm EC -pkeyopt ec_p
 
 Die Suche in der Kopfzeile (Strg+K) findet Ansichten und Befehle, unscharf und nur mit Recht. Jede Ansicht hat eine feste Nummer:
 Alt gedrückt halten, Nummer tippen, Alt loslassen (1 Start, 2 Anträge, 3 Einladung erstellen, 4 Klausuren, 5 Räume, 6 Live-Protokoll,
-7 Hausarbeiten, 8 Finanzen, 9 Studiengänge und Prüfungen, 10 Verteiler beschriften, 11 Gefache lasern, 21–23 Persönlich,
+7 Hausarbeiten, 8 Finanzen, 9 Studiengänge und Prüfungen, 10 Verteiler beschriften, 11 Gefache lasern, 12 Lager, 21–23 Persönlich,
 91–94 Verwaltung). „?“ zeigt alle Kürzel. Quelle: `extern/webkern` (Git-Submodul, MIT), Registrierung in
 `src/ProfOMat.Web/ProfOMatBefehle.cs`, Menü in `Components/Layout/Hauptmenue.cs`. Neue Seite = Befehl mit neuer Nummer eintragen oder ausnehmen
 (Test `BefehleTests` prüft das); vergebene Nummern nie ändern.

@@ -11,7 +11,7 @@ public sealed record Navigationspunkt(string Gruppe, string Titel, string Ziel, 
 /// <summary>
 /// Hauptmenü (eine Quelle für <see cref="MainLayout"/> und die Befehlssuche aus webkern, <see cref="ProfOMatBefehle"/>). Jeder umgesetzte
 /// Punkt hat eine feste Nummer für Alt+Nummer (Alt halten, Ziffern tippen, loslassen) – fest vergeben, nicht aus der Reihenfolge errechnet:
-/// 1–11 die Punkte von Start bis Gefache lasern, 21–29 Persönlich, 91–99 Verwaltung. Nummern nie umnummerieren, nur neue vergeben.
+/// 1–12 die Punkte von Start bis Lager, 21–29 Persönlich, 91–99 Verwaltung. Nummern nie umnummerieren, nur neue vergeben.
 /// </summary>
 public static class Hauptmenue
 {
@@ -25,6 +25,7 @@ public static class Hauptmenue
         new("Mündliche Prüfungen", "Live-Protokoll", "muendlich", Recht: Application.Muendlich.MuendlichDienst.Protokollieren, Stichwoerter: "mündlich prüfung protokoll fragen", Nummer: 6),
         new("Hausarbeiten", "Hausarbeiten", "hausarbeiten", Recht: Application.Hausarbeiten.HausarbeitDienst.HausarbeitenBetreuen, Stichwoerter: "hausarbeit abgabe termine", Nummer: 7),
         new("Labor", "Finanzen", "finanzen", Stichwoerter: "budget topf auslagen buchungen hilfskräfte geld", Nummer: 8),
+        new("Labor", "Lager", "lager", Stichwoerter: "lager regal fach box schublade suchen finden pick by light led", Nummer: 12),
         new("Studium", "Studiengänge und Prüfungen", "katalog", Stichwoerter: "katalog studiengang modul prüfungsordnung", Nummer: 9),
         new("Weitere Formulare", "Abschlussarbeiten", "", Geplant: "später"),
         new("Weitere Formulare", "Anrechnungen", "", Geplant: "später"),

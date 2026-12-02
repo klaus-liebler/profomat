@@ -337,3 +337,21 @@ Budgetzeilen (930300) keine Ausgaben sind.
 - **Kalender:** RFC 5545, Zeiten in UTC, Text maskiert und auf 75 Oktette umbrochen, UID je Team (Outlook aktualisiert verschobene Termine).
   Abo-Link `/hausarbeit/kalender/{id}/{token}.ics` ohne Anmeldung, nur mit gültigem Token (gespeichert als SHA-256), `noindex`.
 
+## Lager mit Pick-by-Light (Iteration 7)
+
+- **Modell:** `Lager` ist die Wurzel (Konto, optional Laborteam, `Art` = Matrix, Zeilen × Spalten, LED-Einstellungen) mit allen `Fach`-Einträgen
+  (flach, `ElternId` für die Verschachtelung, `Zeile`/`Spalte` innerhalb des Eltern-Rasters, `UnterZeilen`/`UnterSpalten`, beim Anlegen vergebene
+  `Kennung`) und den `Ledstrebe`-Einträgen; `Lagerinhalt` hängt am Fach (`Art` Einzelstück/Teiletyp/Kategorie). Tabellen `Lager`, `Lagerfaecher`,
+  `Lagerinhalte`, `Ledstreben` (Migration `Lagerverwaltung`, SQLite-Aufwertung 21 → 22). Neue Lagerarten kommen als weiterer Wert von `Lagerart`
+  mit eigener Geometrie dazu; Fächer, Inhalte, Suche und Heatmap bleiben gleich.
+- **Umlagern** legt den Eintrag im Zielfach neu an (neue Id) und entfernt den alten – so bleibt die Zuordnung über die Sammlung des Fachs eindeutig.
+- **Heatmap (FA-807):** rein im Fachmodell (`Heatmap`): Werte je Fach → Element (Maximum im Teilbaum) → Strebe je Zeile (Maximum der Nachbarn)
+  → Farbe (HSV 240° → 0°, an den LEDs gedimmt nach Wert) → `Ledauftrag` je Controller mit Bereichen aus `Ledstrebe` (erste LED, LEDs je Zeile,
+  Richtung). Regalbild und LEDs nutzen dieselbe Rechnung.
+- **KI-Suche (FA-806):** zwei kurze Textanfragen über `IKiDokumentleser.TextAnfragenAsync` mit strukturierter Ausgabe (`output_config.format`
+  JSON-Schema) und eigenem Aufwand (`Ki:SuchAufwand`, Standard `low`), sonst wie FA-720 (Streaming, Ausweichmodelle, Fehlertexte). Die KI sieht
+  nur die Kategorien des Lagers (Schritt 1) und die Kandidaten mit ihren Einträgen (Schritt 2), nie das ganze Lager.
+- **WLED (FA-809):** Entscheidung (02.12.2026, Vorschlag): Der Server steuert die Controller direkt per HTTP (`WledSteuerung` hinter
+  `ILedsteuerung`). Der Browser schiede aus (Mixed Content von https nach http, Private Network Access), MQTT bräuchte Broker und Paket.
+  Schutz gegen Missbrauch als Proxy: Name auflösen, Loopback/Link-Local/Multicast ablehnen, optional nur `Lager:WledNetze`; Verbindung mit der
+  geprüften IP, ohne Weiterleitungen und ohne Proxy. Ein Aufruf je Controller: `seg.i` erst `[0, Länge, "000000"]`, dann die farbigen Bereiche.

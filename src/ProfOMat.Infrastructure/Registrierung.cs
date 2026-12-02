@@ -40,6 +40,9 @@ public static class Registrierung
         // Claude-API (FA-720): je Person eigener Schlüssel, verschlüsselt mit Data Protection; Zeitlimit aus „Ki:ZeitlimitSekunden“
         dienste.AddSingleton<ProfOMat.Application.Finanzen.IKiSchluesselschutz, KiSchluesselschutz>();
         dienste.AddHttpClient<ProfOMat.Application.Finanzen.IKiDokumentleser, ClaudeDokumentleser>().RedactLoggedHeaders(["x-api-key"]);
+        // Pick-by-Light (FA-809): WLED-JSON-API vom Server aus, ohne Weiterleitungen, kurzes Zeitlimit
+        dienste.AddHttpClient<ProfOMat.Application.Lagerverwaltung.ILedsteuerung, WledSteuerung>()
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false, UseProxy = false, ConnectTimeout = TimeSpan.FromSeconds(4) });
         dienste.Configure<SmtpOptionen>(konfiguration.GetSection(SmtpOptionen.Abschnitt));
         dienste.AddSingleton<IMailZustellung, SmtpZustellung>();
 

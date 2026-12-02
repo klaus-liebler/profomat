@@ -59,9 +59,22 @@ internal sealed partial class ClaudeDokumentleser : IKiDokumentleser
         }
     }
 
-    public async Task<KiAntwort> PdfAuslesenAsync(string apiSchluessel, byte[] pdf, string prompt, CancellationToken abbruch = default)
+    public Task<KiAntwort> PdfAuslesenAsync(string apiSchluessel, byte[] pdf, string prompt, CancellationToken abbruch = default)
     {
         ArgumentNullException.ThrowIfNull(pdf);
+        return SendenAsync(apiSchluessel, Inhalt(pdf, prompt), optionen.Modell,
+            "Die Antwort wurde zu lang und abgeschnitten. Bitte einen Laborbereich angeben, damit nur dessen Anträge ausgelesen werden.", abbruch);
+    }
+
+    public Task<KiAntwort> TextAnfragenAsync(string apiSchluessel, string prompt, string jsonSchema, CancellationToken abbruch = default)
+    {
+        var inhalt = TextInhalt(prompt, jsonSchema);
+        return SendenAsync(apiSchluessel, inhalt, (string)inhalt["model"]!,
+            "Die Antwort der KI wurde zu lang und abgeschnitten. Bitte den Suchbegriff genauer fassen.", abbruch);
+    }
+
+    private async Task<KiAntwort> SendenAsync(string apiSchluessel, JsonObject inhalt, string modell, string zuLang, CancellationToken abbruch)
+    {
         var uhr = Stopwatch.StartNew();
         using var anfrage = Anfrage(HttpMethod.Post, "v1/messages", apiSchluessel);
         if (optionen.Ausweichmodelle)
@@ -69,7 +82,7 @@ internal sealed partial class ClaudeDokumentleser : IKiDokumentleser
             anfrage.Headers.Add("anthropic-beta", AusweichBeta);
         }
 
-        anfrage.Content = new StringContent(Inhalt(pdf, prompt).ToJsonString(), Encoding.UTF8, "application/json");
+        anfrage.Content = new StringContent(inhalt.ToJsonString(), Encoding.UTF8, "application/json");
         HttpResponseMessage antwort;
         try
         {
@@ -85,7 +98,7 @@ internal sealed partial class ClaudeDokumentleser : IKiDokumentleser
             if (!antwort.IsSuccessStatusCode)
             {
                 var text = await FehlertextAsync(antwort, abbruch);
-                LogFehler(log, (int)antwort.StatusCode, optionen.Modell, uhr.ElapsedMilliseconds);
+                LogFehler(log, (int)antwort.StatusCode, modell, uhr.ElapsedMilliseconds);
                 throw new FachlicherFehler(text);
             }
 
@@ -100,9 +113,37 @@ internal sealed partial class ClaudeDokumentleser : IKiDokumentleser
                 throw new FachlicherFehler("Die Verbindung zur Claude-API ist während der Antwort abgebrochen. Bitte erneut versuchen.", ex);
             }
 
-            LogFertig(log, e.Modell ?? optionen.Modell, e.Grund ?? "–", e.Eingabe, e.Ausgabe, uhr.ElapsedMilliseconds);
-            return Auswerten(e, optionen.Modell);
+            LogFertig(log, e.Modell ?? modell, e.Grund ?? "–", e.Eingabe, e.Ausgabe, uhr.ElapsedMilliseconds);
+            return Auswerten(e, modell, zuLang);
         }
+    }
+
+    /// <summary>Anfrage der Suche: nur Text, Antwort als JSON nach Schema (output_config.format), kurzer Aufwand.</summary>
+    internal JsonObject TextInhalt(string prompt, string jsonSchema)
+    {
+        var inhalt = new JsonObject
+        {
+            ["model"] = string.IsNullOrWhiteSpace(optionen.SuchModell) ? optionen.Modell : optionen.SuchModell.Trim(),
+            ["max_tokens"] = Math.Clamp(optionen.SuchMaxTokens, 1024, 128_000),
+            ["stream"] = true,
+            ["messages"] = new JsonArray
+            {
+                new JsonObject { ["role"] = "user", ["content"] = prompt },
+            },
+        };
+        var ausgabe = new JsonObject { ["format"] = new JsonObject { ["type"] = "json_schema", ["schema"] = JsonNode.Parse(jsonSchema) } };
+        if (!string.IsNullOrWhiteSpace(optionen.SuchAufwand))
+        {
+            ausgabe["effort"] = optionen.SuchAufwand.Trim().ToLowerInvariant();
+        }
+
+        inhalt["output_config"] = ausgabe;
+        if (optionen.Ausweichmodelle)
+        {
+            inhalt["fallbacks"] = "default";
+        }
+
+        return inhalt;
     }
 
     private HttpRequestMessage Anfrage(HttpMethod methode, string pfad, string apiSchluessel)
@@ -211,7 +252,7 @@ internal sealed partial class ClaudeDokumentleser : IKiDokumentleser
 
     private static int Zahl(JsonNode? n) => n is JsonValue v && v.TryGetValue<int>(out var i) ? i : 0;
 
-    internal static KiAntwort Auswerten(Ergebnis e, string modell)
+    internal static KiAntwort Auswerten(Ergebnis e, string modell, string? zuLang = null)
     {
         if (e.Fehler is { } f)
         {
@@ -223,9 +264,9 @@ internal sealed partial class ClaudeDokumentleser : IKiDokumentleser
         switch (e.Grund)
         {
             case "refusal":
-                throw new FachlicherFehler("Claude hat die Verarbeitung dieses Dokuments abgelehnt. Bitte den Weg über den KI-Chat nutzen.");
+                throw new FachlicherFehler("Claude hat die Anfrage abgelehnt. Beim Auslesen eines PDFs bitte den Weg über den KI-Chat nutzen.");
             case "max_tokens":
-                throw new FachlicherFehler("Die Antwort wurde zu lang und abgeschnitten. Bitte einen Laborbereich angeben, damit nur dessen Anträge ausgelesen werden.");
+                throw new FachlicherFehler(zuLang ?? "Die Antwort wurde zu lang und abgeschnitten. Bitte einen Laborbereich angeben, damit nur dessen Anträge ausgelesen werden.");
         }
 
         if (string.IsNullOrWhiteSpace(e.Text))

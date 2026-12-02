@@ -1,0 +1,395 @@
+@page "/lager/{Id:guid}/einstellungen"
+@attribute [Authorize]
+@using System.Globalization
+@using ProfOMat.Application.Finanzen
+@using ProfOMat.Application.Lagerverwaltung
+@using ProfOMat.Domain.Finanzen
+@using ProfOMat.Domain.Lagerverwaltung
+@inject Vorgang Vorgang
+@inject NavigationManager Navigation
+
+<PageTitle>Einstellungen · @(lager?.Bezeichnung ?? "Lager") · ProfOMat</PageTitle>
+
+<a class="pm-zurueck" href="lager/@Id">← Zum Lager</a>
+
+@if (ladefehler is not null)
+{
+    <section class="pm-card" role="alert"><h1>Lager nicht verfügbar</h1><p>@ladefehler</p></section>
+}
+else if (lager is null || ansicht is null)
+{
+    <p class="pm-muted">Wird geladen …</p>
+}
+else
+{
+    var l = lager;
+    <div class="pm-head">
+        <div>
+            <h1>Einstellungen: @l.Bezeichnung</h1>
+            <p>Bezeichnung, Raster und Team des Lagers sowie Pick-by-Light: RGB-Leisten an den senkrechten Streben, angesteuert über
+                <a href="https://kno.wled.ge/interfaces/json-api/" target="_blank" rel="noopener">WLED</a>. ProfOMat schickt die Farben vom Server aus
+                an den Controller – er muss also vom Server aus erreichbar sein.</p>
+        </div>
+    </div>
+
+    @if (fehler is not null)
+    {
+        <div class="pm-alert pm-crit" role="alert">@fehler</div>
+    }
+    @if (gespeichert is not null)
+    {
+        <div class="pm-alert pm-info" role="status">@gespeichert</div>
+    }
+
+    <section class="pm-card">
+        <h2>Lager</h2>
+        <div class="pm-fields">
+            <div class="pm-field pm-field-weit">
+                <label class="pm-lbl" for="bez">Bezeichnung</label>
+                <input id="bez" class="pm-input" @bind="bezeichnung" maxlength="@Lager.BezeichnungMaxLaenge" autocomplete="off" />
+            </div>
+            <div class="pm-field pm-field-weit">
+                <label class="pm-lbl" for="ort">Ort</label>
+                <input id="ort" class="pm-input" @bind="ort" maxlength="@Lager.OrtMaxLaenge" autocomplete="off" placeholder="z. B. Labor SI 0012, Regal links" />
+            </div>
+        </div>
+        <div><BegruendeterButton Text="Speichern" Click="NameAsync" Beschaeftigt="@beschaeftigt" /></div>
+
+        <h3>Raster</h3>
+        <div class="pm-fields">
+            <div class="pm-field">
+                <label class="pm-lbl" for="zeilen">Zeilen</label>
+                <input id="zeilen" class="pm-input" type="number" min="1" max="@Lager.MaxZeilen" @bind="zeilen" />
+            </div>
+            <div class="pm-field">
+                <label class="pm-lbl" for="spalten">Spalten</label>
+                <input id="spalten" class="pm-input" type="number" min="1" max="@Lager.MaxSpalten" @bind="spalten" />
+            </div>
+        </div>
+        <p class="pm-hilfe">Weniger Zeilen oder Spalten gehen nur, wenn die wegfallenden Fächer leer sind. Streben rechts der letzten Spalte entfallen.</p>
+        <div><BegruendeterButton Text="Raster ändern" Click="RasterAsync" Beschaeftigt="@beschaeftigt" /></div>
+
+        <h3>Team</h3>
+        @if (!ansicht.Eigenes)
+        {
+            <p class="pm-muted">@(ansicht.Team is null ? "" : $"Zugeordnet: Team {ansicht.Team}. ")Das Team ändert, wer das Lager angelegt hat (@ansicht.Von).</p>
+        }
+        else
+        {
+            <div class="pm-fields">
+                <div class="pm-field pm-field-weit">
+                    <label class="pm-lbl" for="team">Sichtbar für</label>
+                    <select id="team" class="pm-select" @bind="teamId">
+                        <option value="">nur mich</option>
+                        @foreach (var t in teams)
+                        {
+                            <option value="@t.Id">Laborteam @t.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <p class="pm-hilfe">Alle Mitglieder des Laborteams (Finanzen → Laborteams) können das Lager dann sehen, durchsuchen und pflegen; löschen
+                können sie es nicht.</p>
+            <div><BegruendeterButton Text="Speichern" Click="TeamAsync" Beschaeftigt="@beschaeftigt" /></div>
+        }
+    </section>
+
+    <section class="pm-card">
+        <h2>Pick-by-Light</h2>
+        <div class="pm-fields">
+            <div class="pm-field">
+                <label class="pm-check"><input type="checkbox" @bind="ledAktiv" /> eingeschaltet</label>
+            </div>
+            <div class="pm-field pm-field-weit">
+                <label class="pm-lbl" for="adresse">WLED-Controller</label>
+                <input id="adresse" class="pm-input" @bind="ledAdresse" maxlength="@Lager.AdresseMaxLaenge" autocomplete="off" placeholder="z. B. 192.168.10.40 oder wled-regal.local" />
+                <span class="pm-hilfe">Host oder IP, optional mit Port. Gilt für alle Streben ohne eigene Adresse.</span>
+            </div>
+            <div class="pm-field">
+                <label class="pm-lbl" for="hell">Helligkeit (1–255)</label>
+                <input id="hell" class="pm-input" type="number" min="1" max="255" @bind="ledHelligkeit" />
+            </div>
+        </div>
+        <div><BegruendeterButton Text="Speichern" Click="LedAsync" Beschaeftigt="@beschaeftigt" /></div>
+
+        <h3>Alle Streben auf einmal einrichten</h3>
+        <p class="pm-hilfe">Für eine durchgehende Leiste an einem Controller: Strebe 0 (links von Spalte 1) beginnt bei der ersten LED, jede weitere
+            schließt an. Bei „Schlangenlinie“ läuft die Leiste an der nächsten Strebe in Gegenrichtung zurück.</p>
+        <div class="pm-fields">
+            <div class="pm-field">
+                <label class="pm-lbl" for="aerste">Erste LED</label>
+                <input id="aerste" class="pm-input" type="number" min="0" @bind="aErste" />
+            </div>
+            <div class="pm-field">
+                <label class="pm-lbl" for="aleds">LEDs je Zeile</label>
+                <input id="aleds" class="pm-input" @bind="aLeds" placeholder="z. B. 12 oder 12 12 10" />
+            </div>
+            <div class="pm-field">
+                <label class="pm-lbl" for="aluecke">LEDs zwischen Streben</label>
+                <input id="aluecke" class="pm-input" type="number" min="0" @bind="aLuecke" />
+            </div>
+            <div class="pm-field">
+                <label class="pm-lbl" for="arichtung">Strebe 0 läuft</label>
+                <select id="arichtung" class="pm-select" @bind="aRichtung">
+                    <option value="@Ledrichtung.VonUnten">von unten nach oben</option>
+                    <option value="@Ledrichtung.VonOben">von oben nach unten</option>
+                </select>
+            </div>
+            <div class="pm-field">
+                <label class="pm-check"><input type="checkbox" @bind="aSchlange" /> Schlangenlinie</label>
+            </div>
+        </div>
+        <div><BegruendeterButton Text="@($"Streben 0 bis {l.Spalten} einrichten")" Click="AlleAsync" Beschaeftigt="@beschaeftigt" /></div>
+
+        <h3>Streben einzeln</h3>
+        <div class="pm-tbl">
+            <table>
+                <thead><tr><th>Strebe</th><th>Controller</th><th>Erste LED</th><th>LEDs je Zeile</th><th>Richtung</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var e in eingaben.Values.OrderBy(e => e.Nr))
+                    {
+                        var x = e;
+                        var strebe = l.Streben.FirstOrDefault(s => s.Nr == e.Nr);
+                        <tr>
+                            <td class="pm-nowrap"><b>@e.Nr</b> <span class="pm-muted pm-small">@Lage(e.Nr, l.Spalten)</span>
+                                @if (strebe is not null && Passt(strebe, l.Zeilen) is { } warnung)
+                                {
+                                    <div class="pm-small" style="color:var(--pm-crit)">@warnung</div>
+                                }
+                            </td>
+                            <td><input class="pm-input" @bind="x.Adresse" placeholder="@(l.LedAdresse ?? "Adresse")" aria-label="@($"Controller Strebe {e.Nr}")" /></td>
+                            <td><input class="pm-input pm-lg-zahl" type="number" min="0" @bind="x.ErsteLed" aria-label="@($"Erste LED Strebe {e.Nr}")" /></td>
+                            <td><input class="pm-input pm-lg-zahl" @bind="x.Leds" aria-label="@($"LEDs je Zeile Strebe {e.Nr}")" /></td>
+                            <td>
+                                <select class="pm-select" @bind="x.Richtung" aria-label="@($"Richtung Strebe {e.Nr}")">
+                                    <option value="@Ledrichtung.VonUnten">von unten</option>
+                                    <option value="@Ledrichtung.VonOben">von oben</option>
+                                </select>
+                            </td>
+                            <td class="pm-nowrap">
+                                <button type="button" class="pm-btn pm-btn-klein" disabled="@beschaeftigt" @onclick="() => StrebeAsync(x)">@(strebe is null ? "Einrichten" : "Speichern")</button>
+                                @if (strebe is not null)
+                                {
+                                    <button type="button" class="pm-btn pm-btn-klein" disabled="@beschaeftigt" @onclick="() => TestenAsync(x.Nr)" title="Zeile A rot, B grün, C blau, D weiß …">Testen</button>
+                                    <button type="button" class="pm-muell" title="LED-Leiste entfernen" aria-label="@($"LED-Leiste der Strebe {x.Nr} entfernen")" @onclick="() => StrebeEntfernenAsync(x.Nr)">🗑</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="pm-hilfe">Testen: Die Strebe zeigt je Zeile eine Farbe – Zeile A rot, B grün, C blau, D weiß, E gelb, F magenta –, alle anderen
+            LEDs sind aus. Stimmt die Reihenfolge nicht, die Richtung umstellen; sind die Farben verschoben, die erste LED anpassen.</p>
+        <div class="pm-row">
+            <BegruendeterButton Text="LEDs aus" Click="AusAsync" Beschaeftigt="@beschaeftigt" Freigabe="@(l.Streben.Count == 0 ? Freigabe.Nein("Noch keine Strebe eingerichtet.") : Freigabe.Ja)" />
+        </div>
+        @foreach (var r in rueckmeldungen)
+        {
+            <p class="@(r.Erfolgreich ? "pm-muted pm-small" : "pm-alert pm-warn")">@(r.Erfolgreich ? $"{r.Adresse}: gesendet." : r.Fehler)</p>
+        }
+    </section>
+
+    @if (ansicht.Eigenes)
+    {
+        <section class="pm-card">
+            <h2>Lager löschen</h2>
+            <p>Löscht das Lager mit allen Fächern und Einträgen. Das lässt sich nicht rückgängig machen.</p>
+            <label class="pm-check"><input type="checkbox" @bind="loeschenBestaetigt" /> Ja, „@l.Bezeichnung“ mit @l.AlleInhalte.Count() Einträgen löschen</label>
+            <div>
+                <BegruendeterButton Text="Lager löschen" Gefahr="true" Click="LoeschenAsync" Beschaeftigt="@beschaeftigt"
+                                    Freigabe="@(loeschenBestaetigt ? Freigabe.Ja : Freigabe.Nein("Bitte zuerst das Löschen bestätigen."))" />
+            </div>
+        </section>
+    }
+}
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private sealed class Strebeneingabe
+    {
+        public int Nr { get; init; }
+
+        public string? Adresse { get; set; }
+
+        public int ErsteLed { get; set; }
+
+        public string? Leds { get; set; }
+
+        public Ledrichtung Richtung { get; set; } = Ledrichtung.VonUnten;
+    }
+
+    private Lageransicht? ansicht;
+    private Lager? lager;
+    private IReadOnlyList<Laborteam> teams = [];
+    private string? ladefehler, fehler, gespeichert;
+    private bool beschaeftigt, loeschenBestaetigt;
+
+    private string? bezeichnung, ort, ledAdresse;
+    private int zeilen, spalten, ledHelligkeit = 128;
+    private bool ledAktiv;
+    private Guid? teamId;
+    private Dictionary<int, Strebeneingabe> eingaben = [];
+    private IReadOnlyList<Ledrueckmeldung> rueckmeldungen = [];
+
+    private int aErste, aLuecke;
+    private string? aLeds = "10";
+    private Ledrichtung aRichtung = Ledrichtung.VonUnten;
+    private bool aSchlange = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            ansicht = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().AnsehenAsync(Id));
+            teams = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<FinanzDienst>().TeamsAsync());
+            Uebernehmen(ansicht.Lager);
+        }
+        catch (FachlicherFehler ex)
+        {
+            ladefehler = ex.Message;
+        }
+    }
+
+    private void Uebernehmen(Lager l)
+    {
+        lager = l;
+        (bezeichnung, ort, zeilen, spalten, teamId) = (l.Bezeichnung, l.Ort, l.Zeilen, l.Spalten, l.TeamId);
+        (ledAktiv, ledAdresse, ledHelligkeit) = (l.LedAktiv, l.LedAdresse, l.LedHelligkeit);
+        eingaben = [];
+        for (var nr = 0; nr <= l.Spalten; nr++)
+        {
+            var s = l.Streben.FirstOrDefault(x => x.Nr == nr);
+            eingaben[nr] = s is null
+                ? new Strebeneingabe { Nr = nr, Leds = aLeds, Richtung = aRichtung }
+                : new Strebeneingabe { Nr = nr, Adresse = s.Adresse, ErsteLed = s.ErsteLed, Leds = s.LedsJeZeile, Richtung = s.Richtung };
+        }
+    }
+
+    private static string Lage(int nr, int spalten)
+        => nr == 0 ? "links von Spalte 1" : nr == spalten ? $"rechts von Spalte {nr}" : $"zwischen Spalte {nr} und {nr + 1}";
+
+    private static string? Passt(Ledstrebe s, int zeilen)
+    {
+        try
+        {
+            Ledstrebe.LedsZerlegen(s.LedsJeZeile, zeilen);
+            return null;
+        }
+        catch (FachlicherFehler ex)
+        {
+            return ex.Message;
+        }
+    }
+
+    private Task NameAsync() => AendernAsync(d => d.UmbenennenAsync(Id, bezeichnung ?? "", ort), "Gespeichert.");
+
+    private Task RasterAsync() => AendernAsync(d => d.RasterSetzenAsync(Id, zeilen, spalten), "Raster geändert.");
+
+    private Task TeamAsync() => AendernAsync(d => d.TeamSetzenAsync(Id, teamId), "Gespeichert.");
+
+    private Task LedAsync() => AendernAsync(d => d.LedEinstellenAsync(Id, ledAktiv, ledAdresse, ledHelligkeit), "Pick-by-Light gespeichert.");
+
+    private Task StrebeAsync(Strebeneingabe e)
+        => AendernAsync(d => d.StrebeEinstellenAsync(Id, e.Nr, e.Adresse, e.ErsteLed, e.Leds ?? "", e.Richtung), $"Strebe {e.Nr} gespeichert.");
+
+    private Task StrebeEntfernenAsync(int nr) => AendernAsync(d => d.StrebeEntfernenAsync(Id, nr), $"LED-Leiste der Strebe {nr} entfernt.");
+
+    /// <summary>Streben 0 … Spalten fortlaufend an einem Controller, auf Wunsch als Schlangenlinie.</summary>
+    private Task AlleAsync()
+    {
+        var l = lager!;
+        var (erste, luecke, leds, richtung, schlange) = (aErste, aLuecke, aLeds ?? "", aRichtung, aSchlange);
+        return AendernMitDienstenAsync(async d =>
+        {
+            var dienst = d.GetRequiredService<LagerDienst>();
+            var je = Ledstrebe.LedsZerlegen(leds, l.Zeilen).Sum();
+            Lager? ergebnis = null;
+            for (var nr = 0; nr <= l.Spalten; nr++)
+            {
+                var r = schlange && nr % 2 == 1 ? (richtung == Ledrichtung.VonOben ? Ledrichtung.VonUnten : Ledrichtung.VonOben) : richtung;
+                ergebnis = await dienst.StrebeEinstellenAsync(Id, nr, null, erste + (nr * (je + luecke)), leds, r);
+            }
+
+            return ergebnis!;
+        }, $"Streben 0 bis {l.Spalten} eingerichtet.");
+    }
+
+    private async Task AendernAsync(Func<LagerDienst, Task<Lager>> aenderung, string meldung)
+        => await AendernMitDienstenAsync(d => aenderung(d.GetRequiredService<LagerDienst>()), meldung);
+
+    private async Task AendernMitDienstenAsync(Func<IServiceProvider, Task<Lager>> aenderung, string meldung)
+    {
+        if (beschaeftigt)
+        {
+            return;
+        }
+
+        fehler = gespeichert = null;
+        beschaeftigt = true;
+        try
+        {
+            var l = await Vorgang.AusfuehrenAsync(aenderung);
+            Uebernehmen(l);
+            gespeichert = meldung;
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+        }
+        finally
+        {
+            beschaeftigt = false;
+        }
+    }
+
+    private Task TestenAsync(int nr) => SendenAsync(d => d.StrebeTestenAsync(Id, nr));
+
+    private Task AusAsync() => SendenAsync(d => d.LedsAusAsync(Id));
+
+    private async Task SendenAsync(Func<LagerDienst, Task<IReadOnlyList<Ledrueckmeldung>>> senden)
+    {
+        if (beschaeftigt)
+        {
+            return;
+        }
+
+        fehler = gespeichert = null;
+        beschaeftigt = true;
+        try
+        {
+            rueckmeldungen = await Vorgang.AusfuehrenAsync(d => senden(d.GetRequiredService<LagerDienst>()));
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+        }
+        finally
+        {
+            beschaeftigt = false;
+        }
+    }
+
+    private async Task LoeschenAsync()
+    {
+        if (beschaeftigt || !loeschenBestaetigt)
+        {
+            return;
+        }
+
+        fehler = null;
+        beschaeftigt = true;
+        try
+        {
+            await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().LoeschenAsync(Id));
+            Navigation.NavigateTo("lager");
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+            beschaeftigt = false;
+        }
+    }
+}

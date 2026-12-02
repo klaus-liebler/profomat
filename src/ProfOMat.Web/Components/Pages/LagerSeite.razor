@@ -1,0 +1,581 @@
+@page "/lager/{Id:guid}"
+@attribute [Authorize]
+@using System.Globalization
+@using ProfOMat.Application.Gefache
+@using ProfOMat.Application.Lagerverwaltung
+@using ProfOMat.Domain.Lagerverwaltung
+@inject Vorgang Vorgang
+
+<PageTitle>@(lager?.Bezeichnung ?? "Lager") · Lager · ProfOMat</PageTitle>
+
+<a class="pm-zurueck" href="lager">← Zu den Lagern</a>
+
+@if (ladefehler is not null)
+{
+    <section class="pm-card" role="alert"><h1>Lager nicht verfügbar</h1><p>@ladefehler</p></section>
+}
+else if (lager is null || ansicht is null)
+{
+    <p class="pm-muted">Wird geladen …</p>
+}
+else
+{
+    var l = lager;
+    <div class="pm-head">
+        <div>
+            <h1>@l.Bezeichnung</h1>
+            <p class="pm-muted">
+                @(l.Ort is null ? "" : l.Ort + " · ")@l.Zeilen Zeilen × @l.Spalten Spalten · @l.AlleInhalte.Count() Einträge
+                · @(ansicht.Team is null ? (ansicht.Eigenes ? "nur für mich" : $"von {ansicht.Von}") : $"Team {ansicht.Team}")
+                @if (l.LedAktiv)
+                {
+                    <span> · Pick-by-Light ein</span>
+                }
+            </p>
+        </div>
+        <div class="pm-row">
+            <a class="pm-btn" href="lager/@l.Id/einstellungen">Einstellungen und LEDs</a>
+        </div>
+    </div>
+
+    @if (fehler is not null)
+    {
+        <div class="pm-alert pm-crit" role="alert">@fehler</div>
+    }
+
+    <section class="pm-card">
+        <h2>Suchen</h2>
+        <div class="pm-fields">
+            <div class="pm-field pm-field-weit">
+                <label class="pm-lbl" for="suche">Was suchen Sie?</label>
+                <input id="suche" class="pm-input" @bind="suchbegriff" @bind:event="oninput" @onkeydown="SuchtasteAsync" maxlength="@Lagersuche.BegriffMaxLaenge"
+                       autocomplete="off" placeholder="z. B. AA-Akku, Schraube M8, HDMI-Kabel, Beamer 0815" />
+            </div>
+        </div>
+        <div class="pm-row">
+            @if (kiFreigabe.Erlaubt)
+            {
+                <label class="pm-check"><input type="checkbox" @bind="mitKi" /> mit KI (verwandte Begriffe, Bewertung je Fach)</label>
+            }
+            else
+            {
+                <span class="pm-why pm-small" tabindex="0" data-why="@kiFreigabe.Begruendung"><label class="pm-check"><input type="checkbox" disabled /> mit KI</label></span>
+            }
+            <BegruendeterButton Text="Suchen" Haupt="true" Click="SuchenAsync" Beschaeftigt="@sucht" BeschaeftigtText="@(mitKi && kiFreigabe.Erlaubt ? "KI sucht …" : "Sucht …")"
+                                Freigabe="@(string.IsNullOrWhiteSpace(suchbegriff) ? Freigabe.Nein("Bitte zuerst eingeben, was Sie suchen.") : Freigabe.Ja)" />
+            @if (ergebnis is not null)
+            {
+                <button type="button" class="pm-btn" @onclick="ErgebnisLeeren">Ergebnis ausblenden</button>
+            }
+        </div>
+        @if (ergebnis is { } e)
+        {
+            @if (e.MitKi && e.Begriffe.Count > 1)
+            {
+                <div class="pm-chips" aria-label="Gesuchte Begriffe">
+                    @foreach (var b in e.Begriffe)
+                    {
+                        <span class="pm-chip">@b</span>
+                    }
+                </div>
+            }
+            @if (e.Hinweis is not null)
+            {
+                <p class="pm-alert pm-info">@e.Hinweis</p>
+            }
+            @if (e.Treffer.Count > 0)
+            {
+                <div class="pm-tbl">
+                    <table>
+                        <thead><tr><th>Fach</th><th>Wahrscheinlichkeit</th><th>Warum</th><th>Inhalt</th></tr></thead>
+                        <tbody>
+                            @foreach (var t in e.Treffer)
+                            {
+                                var fachId = t.FachId;
+                                <tr class="@(auswahl == t.FachId ? "pm-hervor" : null)">
+                                    <td class="pm-nowrap"><button type="button" class="pm-linkbutton" @onclick="() => Waehlen(fachId)">@t.Kennung</button>
+                                        @if (t.Fachbezeichnung is not null)
+                                        {
+                                            <span class="pm-muted pm-small"> @t.Fachbezeichnung</span>
+                                        }
+                                    </td>
+                                    <td class="pm-nowrap">
+                                        <span class="pm-lg-balken"><span style="width:@Zahl(t.Wahrscheinlichkeit * 100)%;background:#@Heatmap.Farbe(t.Wahrscheinlichkeit, gedimmt: false)"></span></span>
+                                        @Prozent(t.Wahrscheinlichkeit)
+                                    </td>
+                                    <td>@t.Begruendung</td>
+                                    <td class="pm-small">@string.Join(" · ", t.Inhalte.Take(4))@(t.Inhalte.Count > 4 ? " …" : "")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <div class="pm-row">
+                <BegruendeterButton Text="Heatmap am Regal zeigen" Click="HeatmapAsync" Beschaeftigt="@sendet" Freigabe="@(e.Treffer.Count == 0 ? Freigabe.Nein("Kein Treffer.") : LagerDienst.LedFreigabe(l))" />
+                <BegruendeterButton Text="LEDs aus" Click="AusAsync" Beschaeftigt="@sendet" Freigabe="@LagerDienst.LedFreigabe(l)" />
+                @if (e.MitKi)
+                {
+                    <span class="pm-muted pm-small">@e.Modell, @e.Tokens.ToString("N0", Deutsch) Tokens</span>
+                }
+            </div>
+        }
+        @Rueckmeldungen()
+    </section>
+
+    <div class="pm-lg">
+        <section class="pm-card pm-lg-links">
+            <h2>Regal</h2>
+            <p class="pm-hilfe">Fach anklicken, um es zu bearbeiten. @(ergebnis is null ? "" : "Farben: Blau = eher nicht, Rot = sehr wahrscheinlich; die Streben zeigen das Maximum ihrer beiden Nachbarn.")</p>
+            <div class="pm-lg-rahmen">
+                <RegalSvg Lager="@l" Werte="@ergebnis?.Werte" Ausgewaehlt="@auswahl" FachGeklickt="Waehlen" />
+            </div>
+        </section>
+
+        <section class="pm-card pm-lg-rechts">
+            @if (Fach is not { } f)
+            {
+                <h2>Fach</h2>
+                <p class="pm-muted">Links ein Fach anklicken.</p>
+            }
+            else
+            {
+                var element = l.Element(f);
+                <h2>Fach @f.Kennung</h2>
+                <div class="pm-row">
+                    @if (f.ElternId is { } eltern)
+                    {
+                        <button type="button" class="pm-btn pm-btn-klein" @onclick="() => Waehlen(eltern)">↑ übergeordnetes Fach</button>
+                    }
+                    <BegruendeterButton Text="Am Regal zeigen" Click="FachZeigenAsync" Beschaeftigt="@sendet" Freigabe="@LagerDienst.LedFreigabe(l)" />
+                </div>
+                @if (element.Id != f.Id)
+                {
+                    <p class="pm-hilfe">Liegt in Element @element.Kennung (Zeile @Lager.Buchstaben(element.Zeile), Spalte @element.Spalte).</p>
+                }
+
+                <h3>Beschriftung</h3>
+                <div class="pm-fields">
+                    <div class="pm-field pm-field-weit">
+                        <label class="pm-lbl" for="fachname">Bezeichnung</label>
+                        <input id="fachname" class="pm-input" @bind="fachBezeichnung" maxlength="@Fach.BezeichnungMaxLaenge" autocomplete="off" placeholder="z. B. Schrauben M8" />
+                    </div>
+                    <div class="pm-field pm-field-weit">
+                        <label class="pm-lbl" for="fachnotiz">Notiz</label>
+                        <input id="fachnotiz" class="pm-input" @bind="fachNotiz" maxlength="@Fach.NotizMaxLaenge" autocomplete="off" />
+                    </div>
+                </div>
+                <div><BegruendeterButton Text="Beschriftung speichern" Click="BeschriftenAsync" Beschaeftigt="@beschaeftigt" /></div>
+
+                <h3>Inhalt</h3>
+                @if (f.Inhalte.Count == 0)
+                {
+                    <p class="pm-muted">Noch nichts eingetragen.</p>
+                }
+                else
+                {
+                    <div class="pm-tbl">
+                        <table>
+                            <thead><tr><th>Art</th><th>Was</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var i in f.Inhalte.OrderBy(i => i.Art).ThenBy(i => i.Bezeichnung, StringComparer.CurrentCultureIgnoreCase))
+                                {
+                                    var inhalt = i;
+                                    <tr class="@(bearbeitet == i.Id ? "pm-hervor" : null)">
+                                        <td class="pm-nowrap">@Artname(i.Art)</td>
+                                        <td>@i.Anzeige
+                                            @if (i.Notiz is not null)
+                                            {
+                                                <div class="pm-muted pm-small">@i.Notiz</div>
+                                            }
+                                        </td>
+                                        <td class="pm-zelle-aktion">
+                                            <button type="button" class="pm-linkbutton" @onclick="() => Bearbeiten(inhalt)">ändern</button>
+                                            <button type="button" class="pm-muell" title="Entfernen" aria-label="@($"{i.Anzeige} entfernen")" @onclick="() => EntfernenAsync(inhalt.Id)">🗑</button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                <h4>@(bearbeitet is null ? "Eintragen" : "Eintrag ändern")</h4>
+                <div class="pm-fields">
+                    <div class="pm-field">
+                        <label class="pm-lbl" for="art">Art</label>
+                        <select id="art" class="pm-select" @bind="art">
+                            <option value="@Inhaltsart.Teiletyp">Teiletyp</option>
+                            <option value="@Inhaltsart.Einzelstueck">Einzelstück</option>
+                            <option value="@Inhaltsart.Kategorie">Kategorie</option>
+                        </select>
+                    </div>
+                    <div class="pm-field pm-field-weit">
+                        <label class="pm-lbl" for="was">@Wasbeschriftung</label>
+                        <input id="was" class="pm-input" @bind="was" @bind:event="oninput" @onkeydown="InhaltTasteAsync" maxlength="@Lagerinhalt.BezeichnungMaxLaenge"
+                               autocomplete="off" placeholder="@Wasbeispiel" />
+                    </div>
+                    @if (art == Inhaltsart.Einzelstueck)
+                    {
+                        <div class="pm-field">
+                            <label class="pm-lbl" for="sn">Seriennummer</label>
+                            <input id="sn" class="pm-input" @bind="seriennummer" maxlength="@Lagerinhalt.SeriennummerMaxLaenge" autocomplete="off" />
+                        </div>
+                    }
+                    @if (art == Inhaltsart.Teiletyp)
+                    {
+                        <div class="pm-field">
+                            <label class="pm-lbl" for="menge">Menge</label>
+                            <input id="menge" class="pm-input" type="number" min="0" @bind="menge" />
+                        </div>
+                    }
+                    <div class="pm-field pm-field-weit">
+                        <label class="pm-lbl" for="notiz">Notiz</label>
+                        <input id="notiz" class="pm-input" @bind="notiz" maxlength="@Lagerinhalt.NotizMaxLaenge" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="pm-row">
+                    <BegruendeterButton Text="@(bearbeitet is null ? "Eintragen" : "Speichern")" Haupt="true" Click="InhaltSpeichernAsync" Beschaeftigt="@beschaeftigt"
+                                        Freigabe="@(string.IsNullOrWhiteSpace(was) ? Freigabe.Nein("Bitte zuerst angeben, was im Fach liegt.") : Freigabe.Ja)" />
+                    @if (bearbeitet is not null)
+                    {
+                        <button type="button" class="pm-btn" @onclick="FormularLeeren">Abbrechen</button>
+                    }
+                </div>
+                @if (bearbeitet is not null)
+                {
+                    <div class="pm-fields">
+                        <div class="pm-field">
+                            <label class="pm-lbl" for="ziel">Umlagern nach Fach</label>
+                            <input id="ziel" class="pm-input" list="kennungen" @bind="zielKennung" autocomplete="off" placeholder="z. B. B4-a1" />
+                            <datalist id="kennungen">
+                                @foreach (var k in l.Faecher.Select(x => x.Kennung).Order(StringComparer.Ordinal))
+                                {
+                                    <option value="@k"></option>
+                                }
+                            </datalist>
+                        </div>
+                    </div>
+                    <div><BegruendeterButton Text="Umlagern" Click="UmlagernAsync" Beschaeftigt="@beschaeftigt"
+                                             Freigabe="@(string.IsNullOrWhiteSpace(zielKennung) ? Freigabe.Nein("Bitte das Zielfach angeben.") : Freigabe.Ja)" /></div>
+                }
+
+                <h3>Unterteilen</h3>
+                <p class="pm-hilfe">Das Fach in Zeilen × Spalten teilen (Draufsicht: Zeile a vorn); 1 × 1 hebt die Unterteilung auf. Fächer mit Inhalt
+                    fallen dabei nie weg.</p>
+                <div class="pm-fields">
+                    <div class="pm-field">
+                        <label class="pm-lbl" for="uz">Zeilen</label>
+                        <input id="uz" class="pm-input" type="number" min="1" max="@Lager.MaxUnterteilung" @bind="unterZeilen" />
+                    </div>
+                    <div class="pm-field">
+                        <label class="pm-lbl" for="us">Spalten</label>
+                        <input id="us" class="pm-input" type="number" min="1" max="@Lager.MaxUnterteilung" @bind="unterSpalten" />
+                    </div>
+                </div>
+                <div><BegruendeterButton Text="Unterteilen" Click="UnterteilenAsync" Beschaeftigt="@beschaeftigt" /></div>
+                @if (gefache.Count > 0)
+                {
+                    <div class="pm-fields">
+                        <div class="pm-field pm-field-weit">
+                            <label class="pm-lbl" for="gefach">… oder wie ein Gefach</label>
+                            <select id="gefach" class="pm-select" @bind="gefachId">
+                                <option value="">– Gefach wählen –</option>
+                                @foreach (var g in gefache)
+                                {
+                                    <option value="@g.Id">@g.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div><BegruendeterButton Text="Unterteilung übernehmen" Click="NachGefachAsync" Beschaeftigt="@beschaeftigt"
+                                             Freigabe="@(gefachId is null ? Freigabe.Nein("Bitte ein Gefach wählen.") : Freigabe.Ja)" /></div>
+                }
+            }
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private static readonly CultureInfo Deutsch = CultureInfo.GetCultureInfo("de-DE");
+
+    private sealed record Gefachwahl(Guid Id, string Name);
+
+    private Lageransicht? ansicht;
+    private Lager? lager;
+    private string? ladefehler, fehler;
+    private Freigabe kiFreigabe = Freigabe.Ja;
+    private IReadOnlyList<Gefachwahl> gefache = [];
+
+    private string? suchbegriff;
+    private bool mitKi = true, sucht, sendet, beschaeftigt;
+    private Suchergebnis? ergebnis;
+    private IReadOnlyList<Ledrueckmeldung> rueckmeldungen = [];
+
+    private Guid? auswahl, bearbeitet, gefachId;
+    private string? fachBezeichnung, fachNotiz, was, seriennummer, notiz, zielKennung;
+    private int? menge;
+    private Inhaltsart art = Inhaltsart.Teiletyp;
+    private int unterZeilen = 1, unterSpalten = 1;
+
+    private Fach? Fach => auswahl is { } id ? lager?.Faecher.FirstOrDefault(f => f.Id == id) : null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            ansicht = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().AnsehenAsync(Id));
+            lager = ansicht.Lager;
+            kiFreigabe = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().KiFreigabeAsync());
+            mitKi = kiFreigabe.Erlaubt;
+            var eigene = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<GefachDienst>().ListeAsync());
+            var oeffentliche = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<GefachDienst>().OeffentlicheAsync());
+            gefache = [.. eigene.Select(g => new Gefachwahl(g.Id, g.Bezeichnung)), .. oeffentliche.Select(o => new Gefachwahl(o.Gefach.Id, $"{o.Gefach.Bezeichnung} ({o.Von})"))];
+        }
+        catch (FachlicherFehler ex)
+        {
+            ladefehler = ex.Message;
+        }
+    }
+
+    private void Waehlen(Guid id)
+    {
+        auswahl = id;
+        var f = Fach;
+        fachBezeichnung = f?.Bezeichnung;
+        fachNotiz = f?.Notiz;
+        (unterZeilen, unterSpalten) = f is null ? (1, 1) : (f.UnterZeilen, f.UnterSpalten);
+        gefachId = null;
+        FormularLeeren();
+    }
+
+    private void FormularLeeren()
+    {
+        bearbeitet = null;
+        was = seriennummer = notiz = zielKennung = null;
+        menge = null;
+    }
+
+    private void Bearbeiten(Lagerinhalt i)
+    {
+        bearbeitet = i.Id;
+        (art, was, seriennummer, menge, notiz) = (i.Art, i.Bezeichnung, i.Seriennummer, i.Menge, i.Notiz);
+        zielKennung = null;
+    }
+
+    private void ErgebnisLeeren()
+    {
+        ergebnis = null;
+        rueckmeldungen = [];
+    }
+
+    // ------------------------------------------------------------------ Suche und LEDs
+
+    private async Task SuchtasteAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(suchbegriff))
+        {
+            await SuchenAsync();
+        }
+    }
+
+    private async Task SuchenAsync()
+    {
+        if (sucht || string.IsNullOrWhiteSpace(suchbegriff))
+        {
+            return;
+        }
+
+        fehler = null;
+        sucht = true;
+        rueckmeldungen = [];
+        try
+        {
+            var begriff = suchbegriff;
+            var ki = mitKi && kiFreigabe.Erlaubt;
+            ergebnis = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().SuchenAsync(Id, begriff, ki));
+            if (ergebnis.Treffer.Count > 0)
+            {
+                auswahl = null;
+                Waehlen(ergebnis.Treffer[0].FachId);
+                if (lager is not null && LagerDienst.LedFreigabe(lager).Erlaubt)
+                {
+                    await HeatmapAsync();
+                }
+            }
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+        }
+        finally
+        {
+            sucht = false;
+        }
+    }
+
+    private Task HeatmapAsync()
+    {
+        var werte = ergebnis?.Werte ?? new Dictionary<Guid, double>();
+        return SendenAsync(d => d.GetRequiredService<LagerDienst>().HeatmapZeigenAsync(Id, werte));
+    }
+
+    private Task AusAsync() => SendenAsync(d => d.GetRequiredService<LagerDienst>().LedsAusAsync(Id));
+
+    private Task FachZeigenAsync()
+    {
+        var id = auswahl;
+        return id is null ? Task.CompletedTask : SendenAsync(d => d.GetRequiredService<LagerDienst>().FachZeigenAsync(Id, id.Value));
+    }
+
+    private async Task SendenAsync(Func<IServiceProvider, Task<IReadOnlyList<Ledrueckmeldung>>> senden)
+    {
+        if (sendet)
+        {
+            return;
+        }
+
+        fehler = null;
+        sendet = true;
+        try
+        {
+            rueckmeldungen = await Vorgang.AusfuehrenAsync(senden);
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+        }
+        finally
+        {
+            sendet = false;
+        }
+    }
+
+    private RenderFragment Rueckmeldungen() => __builder =>
+    {
+        foreach (var r in rueckmeldungen.Where(r => !r.Erfolgreich))
+        {
+            <p class="pm-alert pm-warn">@r.Fehler</p>
+        }
+
+        if (rueckmeldungen.Count > 0 && rueckmeldungen.All(r => r.Erfolgreich))
+        {
+            <p class="pm-muted pm-small">An @rueckmeldungen.Count WLED-Controller gesendet.</p>
+        }
+    };
+
+    // ------------------------------------------------------------------ Fach und Inhalte
+
+    private Task BeschriftenAsync()
+        => FachAendernAsync((d, f) => d.FachBeschriftenAsync(Id, f, fachBezeichnung, fachNotiz));
+
+    private async Task InhaltTasteAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(was))
+        {
+            await InhaltSpeichernAsync();
+        }
+    }
+
+    private async Task InhaltSpeichernAsync()
+    {
+        if (string.IsNullOrWhiteSpace(was))
+        {
+            return;
+        }
+
+        var (a, w, sn, m, n, b) = (art, was, seriennummer, menge, notiz, bearbeitet);
+        if (await FachAendernAsync((d, f) => b is { } inhalt
+                ? d.InhaltAendernAsync(Id, inhalt, a, w, sn, m, n)
+                : d.InhaltHinzufuegenAsync(Id, f, a, w, sn, m, n)))
+        {
+            FormularLeeren();
+        }
+    }
+
+    private Task EntfernenAsync(Guid inhaltId) => FachAendernAsync((d, _) => d.InhaltEntfernenAsync(Id, inhaltId));
+
+    private async Task UmlagernAsync()
+    {
+        var ziel = lager?.Faecher.FirstOrDefault(x => string.Equals(x.Kennung, zielKennung?.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (ziel is null)
+        {
+            fehler = $"Ein Fach „{zielKennung}“ gibt es in diesem Lager nicht.";
+            return;
+        }
+
+        var inhalt = bearbeitet;
+        if (inhalt is not null && await FachAendernAsync((d, _) => d.InhaltUmlagernAsync(Id, inhalt.Value, ziel.Id)))
+        {
+            FormularLeeren();
+        }
+    }
+
+    private Task UnterteilenAsync()
+    {
+        var (z, s) = (unterZeilen, unterSpalten);
+        return FachAendernAsync((d, f) => d.UnterteilenAsync(Id, f, z, s));
+    }
+
+    private Task NachGefachAsync()
+    {
+        var g = gefachId;
+        return g is null ? Task.CompletedTask : FachAendernAsync((d, f) => d.UnterteilenNachGefachAsync(Id, f, g.Value));
+    }
+
+    /// <summary>Änderung am gewählten Fach; danach das neue Lager anzeigen. <c>false</c> bei einem fachlichen Fehler.</summary>
+    private async Task<bool> FachAendernAsync(Func<LagerDienst, Guid, Task<Lager>> aenderung)
+    {
+        if (beschaeftigt || auswahl is not { } fachId)
+        {
+            return false;
+        }
+
+        fehler = null;
+        beschaeftigt = true;
+        try
+        {
+            lager = await Vorgang.AusfuehrenAsync(d => aenderung(d.GetRequiredService<LagerDienst>(), fachId));
+            var f = Fach;
+            (unterZeilen, unterSpalten) = f is null ? (1, 1) : (f.UnterZeilen, f.UnterSpalten);
+            return true;
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+            return false;
+        }
+        finally
+        {
+            beschaeftigt = false;
+        }
+    }
+
+    private string Wasbeschriftung => art switch
+    {
+        Inhaltsart.Einzelstueck => "Gerät bzw. Teil",
+        Inhaltsart.Kategorie => "Kategorie(n)",
+        _ => "Teiletyp",
+    };
+
+    private string Wasbeispiel => art switch
+    {
+        Inhaltsart.Einzelstueck => "z. B. Beamer Epson EB-W49",
+        Inhaltsart.Kategorie => "z. B. Batterien, Akkus, Ladegeräte",
+        _ => "z. B. Zylinderkopfschraube M8 × 40",
+    };
+
+    private static string Artname(Inhaltsart a) => a switch
+    {
+        Inhaltsart.Einzelstueck => "Einzelstück",
+        Inhaltsart.Kategorie => "Kategorie",
+        _ => "Teiletyp",
+    };
+
+    private static string Prozent(double w) => w.ToString("0 %", Deutsch);
+
+    private static string Zahl(double d) => d.ToString("0.#", CultureInfo.InvariantCulture);
+}

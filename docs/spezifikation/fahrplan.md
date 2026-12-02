@@ -16,12 +16,16 @@
 | 6 | Finanzen: Laborteams, Töpfe (Laborkostenstelle, Investitions- und SQM-Maßnahmen), Import der SAP-Jahresstände, Stand per KI-JSON und SQM-Excel, geplante Ausgaben, Sammel-Auslagenabrechnung, Hilfskräfte planen und Einstellungsmöglichkeiten, Finanzcockpit mit Warnung vor der Übertragsgrenze, Zeitachse aller Töpfe, neue Ausgabe planen und aufteilen, Verlauf und Buchungssuche (FA-700–711, FA-714–717) | fertig (25.11.2026) |
 | 6b | Finanzen: Fristerinnerungen per Mail (FA-712), Budgetprognose für das Folgejahr aus Teilnehmerzahlen, SWS und Personen (FA-713), Einzelbuchungen von Hand, Verlauf und Jahresvergleich, Kommentare und Markierungen je Buchung (FA-718), Beschlussliste der Investitionsanträge (FA-719) | fertig (25.11.2026) |
 | 6c | Finanzen: Beschlussliste der Investitionsanträge direkt über die Claude-API mit eigenem API-Schlüssel je Person, PDF per Ziehen und Ablegen (FA-720) | fertig (28.11.2026) |
+| 7 | Labor: Lager mit Matrixraster, verschachtelten Fächern und Inhalten, KI-Suche mit Heatmap, Pick-by-Light über WLED an den Streben (FA-800–809) | fertig (02.12.2026), Test am echten Regal offen |
 | 3 | Anmeldung über das Hochschulsystem (SAML/Shibboleth), Vorausfüllen für Studierende | nach Klärung mit dem IT-Service |
 | 4 | Echte Katalogquelle (Webservice oder Exportdatei), PAdES-Siegel des Abschluss-PDFs, X.509-Zertifikate für Schlüssel | offen |
 | B | Server liebler.iui.hs-osnabrueck.de/profomat: Deploy-Kit (`deploy/`), Pfad-Basis, Sicherung inkl. Siegelschlüssel; Anmeldung wie Podium (Ersteinrichtung, Einladungs-/Passwort-Links, ohne nginx-Passwort), Captcha für das öffentliche Formular | fertig (23.11.2026) |
 | – | Vor dem Produktivbetrieb: ~~EF-Migrationen statt EnsureCreated~~ (11/2026 mit PostgreSQL erledigt), SSO, echter Mailversand, echte Katalogquelle | offen |
 
 ## Offene Abklärungen
+
+- **Pick-by-Light (FA-809):** Erreicht der Server die WLED-Controller im Labornetz? Falls nicht: MQTT über einen Broker (neues Paket) oder eine
+  kleine Brücke im Labor; die Ansteuerung liegt hinter `ILedsteuerung` und lässt sich austauschen.
 
 - **Rechtsform des Antrags** (ATPO § 18 Abs. 1 Satz 4 „schriftlich“): Regelung nach § 16a Abs. 1 oder ATPO-Änderung, Abstimmung mit Studierendensekretariat und Justiziariat.
 - Muss die/der **Zweitprüfende selbst unterschreiben**? Heute legt die/der Erstprüfende sie bzw. ihn nach Rücksprache fest; eine zusätzliche Bestätigung wäre ein kleiner Schritt.
