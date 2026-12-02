@@ -134,9 +134,59 @@ public sealed class LagerTests
         var unten = l.StrebeEinstellen(1, null, 0, "5 6 7", Ledrichtung.VonUnten);
         Heatmap.Bereich(unten, [5, 6, 7], 3).ShouldBe((0, 7));
         Heatmap.Bereich(unten, [5, 6, 7], 1).ShouldBe((13, 18));
-        Ledstrebe.LedsZerlegen("12", 3).ShouldBe([12, 12, 12]);
+        Ledstrebe.LedsZerlegen("12", 3).ShouldBe([12d, 12d, 12d]);
         Should.Throw<FachlicherFehler>(() => Ledstrebe.LedsZerlegen("1 2", 3)).Message.ShouldContain("3 Zeilen");
         Should.Throw<FachlicherFehler>(() => l.StrebeEinstellen(2, null, 0, "5", Ledrichtung.VonOben));   // nur 0 … 1
+    }
+
+    [Fact]
+    public void Led_Positionen_als_Kommazahlen_werden_erst_an_den_Grenzen_gerundet()
+    {
+        var l = Neu(4, 1);
+        var s = l.StrebeEinstellen(0, null, 2.4, "8,5 8.5 8,25 8,25", Ledrichtung.VonOben);
+        s.ErsteLed.ShouldBe(2.4);
+        s.LedsJeZeile.ShouldBe("8.5 8.5 8.25 8.25");   // mit Punkt gespeichert, unabhängig von der Eingabe
+        var leds = Ledstrebe.LedsZerlegen(s.LedsJeZeile, 4);
+        leds.ShouldBe([8.5, 8.5, 8.25, 8.25]);
+
+        // Grenzen 2,4 | 10,9 | 19,4 | 27,65 | 35,9 → gerundet 2 | 11 | 19 | 28 | 36: lückenlos, ohne Überschneidung
+        Heatmap.Bereich(s, leds, 1).ShouldBe((2, 11));
+        Heatmap.Bereich(s, leds, 2).ShouldBe((11, 19));
+        Heatmap.Bereich(s, leds, 3).ShouldBe((19, 28));
+        Heatmap.Bereich(s, leds, 4).ShouldBe((28, 36));
+
+        var unten = l.StrebeEinstellen(1, null, 0, "2,5", Ledrichtung.VonUnten);
+        var u = Ledstrebe.LedsZerlegen(unten.LedsJeZeile, 4);
+        Heatmap.Bereich(unten, u, 4).ShouldBe((0, 3));    // 0 … 2,5: ,5 wird aufgerundet
+        Heatmap.Bereich(unten, u, 3).ShouldBe((3, 5));
+        Heatmap.Bereich(unten, u, 1).ShouldBe((8, 10));   // 7,5 … 10
+    }
+
+    [Fact]
+    public void Led_Rundung_ohne_Gleitkommafehler_und_ganze_Zahlen_wie_bisher()
+    {
+        Heatmap.Runden(0.1 + 0.2 + 0.2).ShouldBe(1);   // 0,5000000000000001 bzw. 0,49999… → 1
+        Heatmap.Runden(4.5).ShouldBe(5);
+        Heatmap.Runden(5.5).ShouldBe(6);               // nicht „zur geraden Zahl“
+        Heatmap.Runden(4.49).ShouldBe(4);
+        var l = Neu(3, 1);
+        l.StrebeEinstellen(0, null, 3, "12 12 10", Ledrichtung.VonOben).LedsJeZeile.ShouldBe("12 12 10");
+    }
+
+    [Theory]
+    [InlineData("8,5,9")]
+    [InlineData("-1")]
+    [InlineData("1e3")]
+    [InlineData("500.5")]
+    public void Led_Anzahl_unlesbar(string text)
+        => Should.Throw<FachlicherFehler>(() => Ledstrebe.LedsZerlegen(text, 1));
+
+    [Fact]
+    public void Erste_Led_darf_nicht_negativ_oder_unendlich_sein()
+    {
+        var l = Neu(2, 1);
+        Should.Throw<FachlicherFehler>(() => l.StrebeEinstellen(0, null, -0.5, "4", Ledrichtung.VonOben));
+        Should.Throw<FachlicherFehler>(() => l.StrebeEinstellen(0, null, double.NaN, "4", Ledrichtung.VonOben));
     }
 
     [Theory]

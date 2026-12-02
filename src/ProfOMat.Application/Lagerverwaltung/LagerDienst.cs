@@ -301,7 +301,7 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
     public Task<Lager> LedEinstellenAsync(Guid id, bool aktiv, string? adresse, int helligkeit, Ledweg weg = Ledweg.Server, CancellationToken abbruch = default)
         => AendernAsync(id, l => l.LedEinstellen(aktiv, adresse, helligkeit, weg), abbruch);
 
-    public Task<Lager> StrebeEinstellenAsync(Guid id, int nr, string? adresse, int ersteLed, string ledsJeZeile, Ledrichtung richtung, CancellationToken abbruch = default)
+    public Task<Lager> StrebeEinstellenAsync(Guid id, int nr, string? adresse, double ersteLed, string ledsJeZeile, Ledrichtung richtung, CancellationToken abbruch = default)
         => AendernAsync(id, l => l.StrebeEinstellen(nr, adresse, ersteLed, ledsJeZeile, richtung), abbruch);
 
     public Task<Lager> StrebeEntfernenAsync(Guid id, int nr, CancellationToken abbruch = default)

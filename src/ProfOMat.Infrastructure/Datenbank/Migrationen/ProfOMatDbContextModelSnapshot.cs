@@ -16,7 +16,7 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261202083737_LagerLedWeg";
+    public override string LastMigrationId => "20261202153000_LedstrebeKommazahlen";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2374,8 +2374,8 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(260)
                     .HasColumnType("character varying(260)");
 
-                b.Property<int>("ErsteLed")
-                    .HasColumnType("integer");
+                b.Property<double>("ErsteLed")
+                    .HasColumnType("double precision");
 
                 b.Property<Guid>("LagerId")
                     .HasColumnType("uuid");

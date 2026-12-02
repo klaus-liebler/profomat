@@ -327,7 +327,7 @@ public sealed class Lager
     }
 
     /// <summary>LED-Leiste einer Strebe festlegen oder ändern (Nr. 0 = links von Spalte 1, Nr. n = rechts von Spalte n).</summary>
-    public Ledstrebe StrebeEinstellen(int nr, string? adresse, int ersteLed, string ledsJeZeile, Ledrichtung richtung)
+    public Ledstrebe StrebeEinstellen(int nr, string? adresse, double ersteLed, string ledsJeZeile, Ledrichtung richtung)
     {
         if (nr < 0 || nr > Spalten)
         {
@@ -515,11 +515,16 @@ public sealed class Lagerinhalt
 /// <summary>
 /// RGB-Leiste an einer senkrechten Strebe: ab <see cref="ErsteLed"/> je Zeile eine Anzahl LEDs (eine Zahl für alle Zeilen oder eine je Zeile,
 /// von oben gezählt), in Richtung <see cref="Richtung"/>. Eine Strebe leuchtet für die Elemente links und rechts von ihr.
+/// Erste LED und Anzahlen dürfen Kommazahlen sein, weil das Raster der Fächer nicht zum Raster der LEDs passen muss; gerundet wird erst
+/// beim Ansteuern (<see cref="Heatmap.Bereich"/>).
 /// </summary>
 public sealed class Ledstrebe
 {
     public const int LedsMaxLaenge = 200;
     public const int MaxLeds = 4000;
+
+    /// <summary>Nachkommastellen, die für Positionen und Anzahlen gespeichert werden.</summary>
+    public const int Nachkommastellen = 3;
 
     private Ledstrebe()
     {
@@ -542,17 +547,17 @@ public sealed class Ledstrebe
     /// <summary>Eigener WLED-Controller; leer = der des Lagers.</summary>
     public string? Adresse { get; private set; }
 
-    /// <summary>Index der ersten LED dieser Strebe am Controller (0-basiert, wie in WLED).</summary>
-    public int ErsteLed { get; private set; }
+    /// <summary>Position der ersten LED dieser Strebe am Controller (0-basiert, wie in WLED; Kommazahl erlaubt).</summary>
+    public double ErsteLed { get; private set; }
 
-    /// <summary>„12“ (alle Zeilen gleich) oder „12 12 10 10“ (je Zeile, von oben).</summary>
+    /// <summary>„12“ (alle Zeilen gleich) oder „12 12 10 10“ (je Zeile, von oben); Kommazahlen wie „8.5“ erlaubt, gespeichert mit Punkt.</summary>
     public string LedsJeZeile { get; private set; } = "10";
 
     public Ledrichtung Richtung { get; private set; }
 
-    internal void Einstellen(string? adresse, int ersteLed, string ledsJeZeile, Ledrichtung richtung, int zeilen, Ledweg weg = Ledweg.Server)
+    internal void Einstellen(string? adresse, double ersteLed, string ledsJeZeile, Ledrichtung richtung, int zeilen, Ledweg weg = Ledweg.Server)
     {
-        if (ersteLed is < 0 or > MaxLeds)
+        if (!double.IsFinite(ersteLed) || ersteLed is < 0 or > MaxLeds)
         {
             throw new FachlicherFehler($"Die erste LED liegt zwischen 0 und {MaxLeds.ToString(CultureInfo.InvariantCulture)}.");
         }
@@ -562,42 +567,52 @@ public sealed class Ledstrebe
             throw new FachlicherFehler("Unbekannte Richtung.");
         }
 
-        var text = Lagertext.Kuerzen(ledsJeZeile, LedsMaxLaenge) ?? throw new FachlicherFehler("Bitte angeben, wie viele LEDs je Zeile leuchten (z. B. „12“ oder „12 12 10“).");
+        var text = Lagertext.Kuerzen(ledsJeZeile, LedsMaxLaenge) ?? throw new FachlicherFehler("Bitte angeben, wie viele LEDs je Zeile leuchten (z. B. „12“, „12 12 10“ oder „8,5 8,5 9“).");
         var anzahl = LedsZerlegen(text, zeilen);
         if (ersteLed + anzahl.Sum() > MaxLeds)
         {
             throw new FachlicherFehler($"Mehr als {MaxLeds.ToString(CultureInfo.InvariantCulture)} LEDs an einem Controller – Angaben prüfen.");
         }
 
+        var normiert = string.Join(' ', anzahl.Take(Teile(text).Length).Select(n => n.ToString(CultureInfo.InvariantCulture)));
+        if (normiert.Length > LedsMaxLaenge)
+        {
+            throw new FachlicherFehler("Zu viele Angaben für LEDs je Zeile – bitte kürzer schreiben.");
+        }
+
         Adresse = Ledadresse.Pruefen(adresse, weg);
-        ErsteLed = ersteLed;
-        LedsJeZeile = string.Join(' ', text.Split([' ', ';', ',', '\t'], StringSplitOptions.RemoveEmptyEntries));
+        ErsteLed = Math.Round(ersteLed, Nachkommastellen);
+        LedsJeZeile = normiert;
         Richtung = richtung;
     }
 
-    /// <summary>LEDs je Zeile (von oben) für ein Raster mit <paramref name="zeilen"/> Zeilen.</summary>
+    /// <summary>
+    /// LEDs je Zeile (von oben) für ein Raster mit <paramref name="zeilen"/> Zeilen. Getrennt durch Leerzeichen oder „;“; als Dezimaltrennzeichen
+    /// gelten Komma und Punkt („8,5“ = „8.5“).
+    /// </summary>
     /// <exception cref="FachlicherFehler">Unlesbar oder passt nicht zur Zahl der Zeilen.</exception>
-    public static IReadOnlyList<int> LedsZerlegen(string? text, int zeilen)
+    public static IReadOnlyList<double> LedsZerlegen(string? text, int zeilen)
     {
-        var teile = (text ?? "").Split([' ', ';', ',', '\t'], StringSplitOptions.RemoveEmptyEntries);
-        var zahlen = new List<int>();
-        foreach (var t in teile)
-        {
-            if (!int.TryParse(t, NumberStyles.None, CultureInfo.InvariantCulture, out var n) || n > 500)
-            {
-                throw new FachlicherFehler($"„{t}“ ist keine LED-Anzahl (0 bis 500, getrennt durch Leerzeichen).");
-            }
-
-            zahlen.Add(n);
-        }
-
+        var zahlen = Teile(text).Select(Zahl).ToList();
         return zahlen.Count switch
         {
-            0 => throw new FachlicherFehler("Bitte angeben, wie viele LEDs je Zeile leuchten (z. B. „12“ oder „12 12 10“)."),
+            0 => throw new FachlicherFehler("Bitte angeben, wie viele LEDs je Zeile leuchten (z. B. „12“, „12 12 10“ oder „8,5 8,5 9“)."),
             1 => Enumerable.Repeat(zahlen[0], zeilen).ToList(),
             _ when zahlen.Count == zeilen => zahlen,
             _ => throw new FachlicherFehler($"{zahlen.Count.ToString(CultureInfo.InvariantCulture)} Angaben für {zeilen.ToString(CultureInfo.InvariantCulture)} Zeilen – eine Zahl für alle oder genau eine je Zeile."),
         };
+    }
+
+    private static string[] Teile(string? text) => (text ?? "").Split([' ', ';', '\t'], StringSplitOptions.RemoveEmptyEntries);
+
+    private static double Zahl(string t)
+    {
+        if (!double.TryParse(t.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) || n > 500)
+        {
+            throw new FachlicherFehler($"„{t}“ ist keine LED-Anzahl (0 bis 500, Kommazahlen wie „8,5“ erlaubt, getrennt durch Leerzeichen).");
+        }
+
+        return Math.Round(n, Nachkommastellen);
     }
 }
 

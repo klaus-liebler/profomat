@@ -150,19 +150,20 @@ else
 
         <h3>Alle Streben auf einmal einrichten</h3>
         <p class="pm-hilfe">Für eine durchgehende Leiste an einem Controller: Strebe 0 (links von Spalte 1) beginnt bei der ersten LED, jede weitere
-            schließt an. Bei „Schlangenlinie“ läuft die Leiste an der nächsten Strebe in Gegenrichtung zurück.</p>
+            schließt an. Bei „Schlangenlinie“ läuft die Leiste an der nächsten Strebe in Gegenrichtung zurück. Erste LED und LEDs je Zeile dürfen
+            Kommazahlen sein (z. B. „8,5“), wenn das Raster der Fächer nicht zum Raster der LEDs passt; beim Ansteuern wird auf ganze LEDs gerundet.</p>
         <div class="pm-fields">
             <div class="pm-field">
                 <label class="pm-lbl" for="aerste">Erste LED</label>
-                <input id="aerste" class="pm-input" type="number" min="0" @bind="aErste" />
+                <input id="aerste" class="pm-input" type="number" min="0" step="any" @bind="aErste" />
             </div>
             <div class="pm-field">
                 <label class="pm-lbl" for="aleds">LEDs je Zeile</label>
-                <input id="aleds" class="pm-input" @bind="aLeds" placeholder="z. B. 12 oder 12 12 10" />
+                <input id="aleds" class="pm-input" @bind="aLeds" placeholder="z. B. 12, 12 12 10 oder 8,5" />
             </div>
             <div class="pm-field">
                 <label class="pm-lbl" for="aluecke">LEDs zwischen Streben</label>
-                <input id="aluecke" class="pm-input" type="number" min="0" @bind="aLuecke" />
+                <input id="aluecke" class="pm-input" type="number" min="0" step="any" @bind="aLuecke" />
             </div>
             <div class="pm-field">
                 <label class="pm-lbl" for="arichtung">Strebe 0 läuft</label>
@@ -194,7 +195,7 @@ else
                                 }
                             </td>
                             <td><input class="pm-input" @bind="x.Adresse" placeholder="@(l.LedAdresse ?? (l.LedWeg == Ledweg.Mqtt ? "Topic" : "Adresse"))" aria-label="@($"Controller Strebe {e.Nr}")" /></td>
-                            <td><input class="pm-input pm-lg-zahl" type="number" min="0" @bind="x.ErsteLed" aria-label="@($"Erste LED Strebe {e.Nr}")" /></td>
+                            <td><input class="pm-input pm-lg-zahl" type="number" min="0" step="any" @bind="x.ErsteLed" aria-label="@($"Erste LED Strebe {e.Nr}")" /></td>
                             <td><input class="pm-input pm-lg-zahl" @bind="x.Leds" aria-label="@($"LEDs je Zeile Strebe {e.Nr}")" /></td>
                             <td>
                                 <select class="pm-select" @bind="x.Richtung" aria-label="@($"Richtung Strebe {e.Nr}")">
@@ -250,7 +251,7 @@ else
 
         public string? Adresse { get; set; }
 
-        public int ErsteLed { get; set; }
+        public double ErsteLed { get; set; }
 
         public string? Leds { get; set; }
 
@@ -271,7 +272,7 @@ else
     private Dictionary<int, Strebeneingabe> eingaben = [];
     private IReadOnlyList<Ledrueckmeldung> rueckmeldungen = [];
 
-    private int aErste, aLuecke;
+    private double aErste, aLuecke;
     private string? aLeds = "10";
     private Ledrichtung aRichtung = Ledrichtung.VonUnten;
     private bool aSchlange = true;
