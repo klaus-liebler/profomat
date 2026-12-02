@@ -114,12 +114,12 @@ else
             <div class="pm-field pm-field-weit">
                 <label class="pm-lbl" for="weg">Wer steuert die Controller an?</label>
                 <select id="weg" class="pm-input" @bind="ledWeg">
-                    <option value="@Ledweg.Server">Der ProfOMat-Server (Server erreicht die Controller)</option>
-                    <option value="@Ledweg.Browser">Der Browser am Regal (Controller nur im lokalen Netz erreichbar)</option>
+                    <option value="@Ledweg.Server">ProfOMat-Server</option>
+                    <option value="@Ledweg.Browser">Browser am Regal</option>
                 </select>
                 @if (ledWeg == Ledweg.Browser)
                 {
-                    <span class="pm-hilfe">Der Browser schickt die Farben selbst an die Controller. Das klappt in Chrome und Edge, wenn der Controller
+                    <span class="pm-hilfe">Für Controller, die nur im lokalen Netz erreichbar sind: Der Browser schickt die Farben selbst an die Controller. Das klappt in Chrome und Edge, wenn der Controller
                         eine lokale IP (10.x, 172.16–31.x, 192.168.x) oder einen Namen auf „.local“ hat; beim ersten Mal fragt der Browser, ob die
                         Seite auf Geräte im lokalen Netz zugreifen darf. Firefox und Safari blockieren den Zugriff einer https-Seite auf http-Geräte.</span>
                     @if (LagerOptionen.Value.BrowserZiele.Count == 0)

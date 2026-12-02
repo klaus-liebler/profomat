@@ -1,4 +1,4 @@
-// Browserprüfung Pick-by-Light aus dem Browser (FA-810): Lager anlegen, „Wer steuert die Controller an?“ = „Der Browser am Regal“,
+// Browserprüfung Pick-by-Light aus dem Browser (FA-810): Lager anlegen, „Wer steuert die Controller an?“ = „Browser am Regal“,
 // Hinweis auf Lager:BrowserZiele, CSP connect-src, verständliche Meldung bei nicht erreichbarem Controller, keine CSP-/JS-Fehler außer dem
 // erwarteten fetch-Fehler, 390 px.
 // Aufruf: node tests/Browser/lager-browserweg.mjs http://localhost:5310 <Ordner> [Ziel]
