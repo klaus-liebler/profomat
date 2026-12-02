@@ -2,8 +2,10 @@
 @attribute [Authorize]
 @using ProfOMat.Application.Lagerverwaltung
 @using ProfOMat.Domain.Lagerverwaltung
+@using System.Globalization
 @inject Vorgang Vorgang
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <PageTitle>Lager · ProfOMat</PageTitle>
 
@@ -20,6 +22,107 @@
 @if (fehler is not null)
 {
     <div class="pm-alert pm-crit" role="alert">@fehler</div>
+}
+
+@if (liste.Count > 0)
+{
+    <section class="pm-card">
+        <h2>In allen Lagern suchen</h2>
+        <div class="pm-fields">
+            <div class="pm-field pm-field-weit">
+                <label class="pm-lbl" for="suche">Was suchen Sie?</label>
+                <input id="suche" class="pm-input" @bind="suchbegriff" @bind:event="oninput" @onkeydown="SuchtasteAsync" maxlength="@Lagersuche.BegriffMaxLaenge"
+                       autocomplete="off" placeholder="z. B. AA-Akku, Schraube M8, HDMI-Kabel, Beamer 0815" />
+            </div>
+        </div>
+        <div class="pm-row" role="radiogroup" aria-label="Art der Suche">
+            <label class="pm-check"><input type="radio" name="art" checked="@(!mitKi)" @onchange="() => mitKi = false" /> klassisch (genau diese Wörter)</label>
+            @if (kiFreigabe.Erlaubt)
+            {
+                <label class="pm-check"><input type="radio" name="art" checked="@mitKi" @onchange="() => mitKi = true" /> unscharf mit KI (verwandte Begriffe, Heatmap)</label>
+            }
+            else
+            {
+                <span class="pm-why pm-small" tabindex="0" data-why="@kiFreigabe.Begruendung"><label class="pm-check"><input type="radio" disabled /> unscharf mit KI</label></span>
+            }
+            <BegruendeterButton Text="Suchen" Haupt="true" Click="SuchenAsync" Beschaeftigt="@sucht" BeschaeftigtText="@(mitKi ? "KI sucht …" : "Sucht …")"
+                                Freigabe="@(string.IsNullOrWhiteSpace(suchbegriff) ? Freigabe.Nein("Bitte zuerst eingeben, was Sie suchen.") : Freigabe.Ja)" />
+            @if (ergebnis is not null)
+            {
+                <button type="button" class="pm-btn" @onclick="ErgebnisLeeren">Ergebnis ausblenden</button>
+            }
+        </div>
+        @if (ergebnis is { } e)
+        {
+            @if (e.MitKi && e.Begriffe.Count > 1)
+            {
+                <div class="pm-chips" aria-label="Gesuchte Begriffe">
+                    @foreach (var b in e.Begriffe)
+                    {
+                        <span class="pm-chip">@b</span>
+                    }
+                </div>
+            }
+            @if (e.Hinweis is not null)
+            {
+                <p class="pm-alert pm-info">@e.Hinweis</p>
+            }
+            @foreach (var gruppe in Gruppen(e))
+            {
+                var l = gruppe.Lager;
+                <h3><a href="@Link(l.Id, null)">@l.Bezeichnung</a>@(l.Ort is null ? "" : $" · {l.Ort}")</h3>
+                @if (e.MitKi)
+                {
+                    <div class="pm-lg-rahmen">
+                        <RegalSvg Lager="@l" Werte="@e.Werte" FachGeklickt="@((Guid fachId) => Navigation.NavigateTo(Link(l.Id, fachId)))" />
+                    </div>
+                }
+                <div class="pm-tbl">
+                    <table>
+                        <thead><tr><th>Fach</th>@if (e.MitKi) {<th>Wahrscheinlichkeit</th><th>Warum</th>}<th>Inhalt</th></tr></thead>
+                        <tbody>
+                            @foreach (var t in gruppe.Treffer)
+                            {
+                                <tr>
+                                    <td class="pm-nowrap"><a href="@Link(l.Id, t.FachId)">@t.Kennung</a>
+                                        @if (t.Fachbezeichnung is not null)
+                                        {
+                                            <span class="pm-muted pm-small">@($" {t.Fachbezeichnung}")</span>
+                                        }
+                                    </td>
+                                    @if (e.MitKi)
+                                    {
+                                        <td class="pm-nowrap">
+                                            <span class="pm-lg-balken"><span style="width:@Zahl(t.Wahrscheinlichkeit * 100)%;background:#@Heatmap.Farbe(t.Wahrscheinlichkeit, gedimmt: false)"></span></span>
+                                            @Prozent(t.Wahrscheinlichkeit)
+                                        </td>
+                                        <td>@t.Begruendung</td>
+                                    }
+                                    <td class="pm-small">@string.Join(" · ", t.Inhalte.Take(4))@(t.Inhalte.Count > 4 ? " …" : "")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            <div class="pm-row">
+                <BegruendeterButton Text="Heatmap an den Regalen zeigen" Click="HeatmapAsync" Beschaeftigt="@sendet" Freigabe="@LedFreigabe(e)" />
+                <BegruendeterButton Text="LEDs aus" Click="AusAsync" Beschaeftigt="@sendet" Freigabe="@LedFreigabe(e)" />
+                @if (e.MitKi)
+                {
+                    <span class="pm-muted pm-small">@e.Modell, @e.Tokens.ToString("N0", Deutsch) Tokens</span>
+                }
+            </div>
+            @foreach (var r in rueckmeldungen.Where(r => !r.Erfolgreich))
+            {
+                <p class="pm-alert pm-warn">@r.Fehler</p>
+            }
+            @if (rueckmeldungen.Count > 0 && rueckmeldungen.All(r => r.Erfolgreich))
+            {
+                <p class="pm-muted pm-small">An @rueckmeldungen.Count WLED-Controller gesendet.</p>
+            }
+        }
+    </section>
 }
 
 <section class="pm-card">
@@ -78,13 +181,162 @@
 </section>
 
 @code {
+    private static readonly CultureInfo Deutsch = CultureInfo.GetCultureInfo("de-DE");
+
+    private sealed record Gruppe(Lager Lager, IReadOnlyList<Suchtreffer> Treffer);
+
+    /// <summary>Aus der Alles-Suche: Begriff übernehmen und gleich klassisch suchen.</summary>
+    [SupplyParameterFromQuery(Name = "suche")]
+    public string? SucheAusLink { get; set; }
+
     private IReadOnlyList<Lageransicht> liste = [];
     private string? bezeichnung, fehler;
     private int zeilen = 6, spalten = 8;
     private bool beschaeftigt;
 
+    private string? suchbegriff, uebernommen;
+    private bool mitKi, sucht, sendet;
+    private Freigabe kiFreigabe = Freigabe.Ja;
+    private Suchergebnis? ergebnis;
+    private IReadOnlyList<Ledrueckmeldung> rueckmeldungen = [];
+
     protected override async Task OnInitializedAsync()
-        => liste = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().ListeAsync());
+    {
+        liste = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().ListeAsync());
+        kiFreigabe = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().KiFreigabeAsync());
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // auch wenn die Alles-Suche auf diese Seite verweist, während sie schon offen ist
+        if (!string.IsNullOrWhiteSpace(SucheAusLink) && SucheAusLink != uebernommen && liste.Count > 0)
+        {
+            uebernommen = SucheAusLink;
+            suchbegriff = SucheAusLink.Length > Lagersuche.BegriffMaxLaenge ? SucheAusLink[..Lagersuche.BegriffMaxLaenge] : SucheAusLink;
+            mitKi = false;
+            await SuchenAsync();
+        }
+    }
+
+    // ------------------------------------------------------------------ Suche über alle Lager (FA-812)
+
+    private IEnumerable<Gruppe> Gruppen(Suchergebnis e)
+        => liste.Select(a => new Gruppe(a.Lager, [.. e.Treffer.Where(t => t.LagerId == a.Lager.Id)])).Where(g => g.Treffer.Count > 0)
+            .OrderByDescending(g => g.Treffer.Max(t => t.Wahrscheinlichkeit)).ThenBy(g => g.Lager.Bezeichnung, StringComparer.CurrentCulture);
+
+    private string Link(Guid lagerId, Guid? fachId)
+    {
+        var ziel = $"lager/{lagerId}";
+        var teile = new List<string>();
+        if (fachId is { } f)
+        {
+            teile.Add($"fach={f}");
+        }
+
+        if (ergebnis is not null)
+        {
+            teile.Add($"suche={Uri.EscapeDataString(ergebnis.Begriff)}");
+        }
+
+        return teile.Count == 0 ? ziel : $"{ziel}?{string.Join('&', teile)}";
+    }
+
+    /// <summary>Regale mit Treffern, an denen Pick-by-Light senden kann.</summary>
+    private IReadOnlyList<Lager> LedLager(Suchergebnis e)
+        => [.. Gruppen(e).Select(g => g.Lager).Where(l => LagerDienst.LedFreigabe(l).Erlaubt)];
+
+    private Freigabe LedFreigabe(Suchergebnis e)
+        => e.Treffer.Count == 0 ? Freigabe.Nein("Kein Treffer.")
+            : LedLager(e).Count == 0 ? Freigabe.Nein("Kein Regal mit Treffern hat Pick-by-Light eingerichtet (Einstellungen des Lagers).") : Freigabe.Ja;
+
+    private async Task SuchtasteAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(suchbegriff))
+        {
+            await SuchenAsync();
+        }
+    }
+
+    private async Task SuchenAsync()
+    {
+        if (sucht || string.IsNullOrWhiteSpace(suchbegriff))
+        {
+            return;
+        }
+
+        fehler = null;
+        sucht = true;
+        rueckmeldungen = [];
+        try
+        {
+            var begriff = suchbegriff;
+            var ki = mitKi && kiFreigabe.Erlaubt;
+            ergebnis = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().UeberallSuchenAsync(begriff, ki));
+            if (ergebnis.MitKi && LedFreigabe(ergebnis).Erlaubt)
+            {
+                await HeatmapAsync();
+            }
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+        }
+        finally
+        {
+            sucht = false;
+        }
+    }
+
+    private void ErgebnisLeeren()
+    {
+        ergebnis = null;
+        rueckmeldungen = [];
+    }
+
+    private Task HeatmapAsync()
+    {
+        var werte = ergebnis?.Werte ?? new Dictionary<Guid, double>();
+        return SendenAsync((d, id) => d.HeatmapZeigenAsync(id, werte));
+    }
+
+    private Task AusAsync() => SendenAsync((d, id) => d.LedsAusAsync(id));
+
+    private async Task SendenAsync(Func<LagerDienst, Guid, Task<Ledsendung>> senden)
+    {
+        if (sendet || ergebnis is null)
+        {
+            return;
+        }
+
+        fehler = null;
+        sendet = true;
+        var gesammelt = new List<Ledrueckmeldung>();
+        try
+        {
+            foreach (var l in LedLager(ergebnis))
+            {
+                var id = l.Id;
+                try
+                {
+                    gesammelt.AddRange(await WledBrowser.AusfuehrenAsync(JS, Navigation,
+                        await Vorgang.AusfuehrenAsync(d => senden(d.GetRequiredService<LagerDienst>(), id))));
+                }
+                catch (FachlicherFehler ex)
+                {
+                    gesammelt.Add(new Ledrueckmeldung(l.Bezeichnung, false, $"{l.Bezeichnung}: {ex.Message}"));
+                }
+            }
+        }
+        finally
+        {
+            rueckmeldungen = gesammelt;
+            sendet = false;
+        }
+    }
+
+    private static string Prozent(double w) => w.ToString("0 %", Deutsch);
+
+    private static string Zahl(double d) => d.ToString("0.#", CultureInfo.InvariantCulture);
 
     private async Task TasteAsync(KeyboardEventArgs e)
     {

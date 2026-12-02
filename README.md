@@ -65,7 +65,7 @@ Verteiler beschriften: unter *Nerd Tools → Verteiler beschriften* einen Schran
 Gefache lasern: unter *Nerd Tools → Gefache lasern* ein Gefach anlegen (Euro-Lagerbox vorbelegt), Höhe und Fächer einstellen, unten die
 Schnittvorlagen laden; *Öffentlich sichtbar* zeigt es allen anderen, die es als Vorlage übernehmen können. Das three.js-Bündel der 3D-Vorschau baut `tools/Three/README.md`.
 Lager: unter *Labor → Lager* ein Lager anlegen (z. B. 6 × 8), ein Fach anklicken, unterteilen und Inhalte eintragen, oben suchen; mit eigenem
-Claude-Schlüssel (Profil) sucht die KI auch nach verwandten Begriffen und färbt das Regal als Heatmap. Pick-by-Light unter *Einstellungen und LEDs*
+Claude-Schlüssel (Profil) sucht die KI auch nach verwandten Begriffen und färbt das Regal als Heatmap. Die Suche oben auf der Lager-Übersicht durchsucht alle Lager, klassisch oder unscharf mit KI; die Alles-Suche in der Kopfzeile (Strg+K) findet Einträge, die den Begriff wörtlich enthalten. Pick-by-Light unter *Einstellungen und LEDs*
 (WLED-Controller, Streben einrichten und testen). Empfohlen ist der Weg „MQTT-Broker“: Broker in `Mqtt:Host`, `Mqtt:Port`, `Mqtt:Tls`
 eintragen, Zugangsdaten nur als Umgebungsvariablen (`Mqtt__Benutzer`, `Mqtt__Passwort`) oder User-Secrets; in WLED unter Sync → MQTT denselben
 Broker (ohne TLS, siehe Architektur) und das Geräte-Topic eintragen. Erreicht der Server die Controller nicht, dort „Browser am Regal“ wählen und die
