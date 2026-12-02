@@ -12,6 +12,13 @@ public interface IKiDokumentleser
     /// <summary>Prüft, ob die API den Schlüssel annimmt (Modellliste, verbraucht keine Tokens).</summary>
     /// <exception cref="Domain.Gemeinsam.FachlicherFehler">Schlüssel abgelehnt oder Dienst nicht erreichbar.</exception>
     Task SchluesselPruefenAsync(string apiSchluessel, CancellationToken abbruch = default);
+
+    /// <summary>
+    /// Kurze Textanfrage ohne Dokument (z. B. die KI-Suche im Lager, FA-806): Antwort als JSON nach <paramref name="jsonSchema"/>
+    /// (strukturierte Ausgabe), mit Modell, Aufwand und Grenzen aus <c>Ki:Such*</c>.
+    /// </summary>
+    /// <exception cref="Domain.Gemeinsam.FachlicherFehler">Wie <see cref="PdfAuslesenAsync"/>.</exception>
+    Task<KiAntwort> TextAnfragenAsync(string apiSchluessel, string prompt, string jsonSchema, CancellationToken abbruch = default);
 }
 
 /// <param name="Text">Antwort der KI (bei der Beschlussliste: das JSON).</param>
@@ -51,4 +58,13 @@ public sealed class KiOptionen
 
     /// <summary>Größtes PDF; die API nimmt höchstens 32 MB je Anfrage (Base64 eingerechnet).</summary>
     public int MaxPdfMegabyte { get; set; } = 20;
+
+    /// <summary>Modell der KI-Suche im Lager; leer = <see cref="Modell"/>.</summary>
+    public string? SuchModell { get; set; }
+
+    /// <summary>Aufwand der KI-Suche (kurze Antworten, die Person wartet): Standard „low“.</summary>
+    public string? SuchAufwand { get; set; } = "low";
+
+    /// <summary>Obergrenze der Ausgabe je Suchschritt.</summary>
+    public int SuchMaxTokens { get; set; } = 16000;
 }

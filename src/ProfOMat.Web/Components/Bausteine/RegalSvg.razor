@@ -1,0 +1,132 @@
+@using System.Globalization
+@using ProfOMat.Domain.Lagerverwaltung
+@*
+    Regal als SVG (FA-804): Elemente im Raster mit ihren Unterteilungen, dazwischen die senkrechten Streben. Mit Werten (Suchergebnis)
+    färben sich Fächer und Streben wie die LEDs am Regal (Heatmap; Strebe = Maximum der beiden Nachbarn, FA-807).
+*@
+<svg class="pm-lg-regal" viewBox="@ViewBox" style="--pm-lg-spalten:@Lager.Spalten" role="img" aria-label="@($"Regal {Lager.Bezeichnung}: {Lager.Zeilen} Zeilen, {Lager.Spalten} Spalten")">
+    @foreach (var s in strebenwerte)
+    {
+        var x = s.Nr * (W + S);
+        var y = Y(s.Zeile);
+        var led = Lager.Streben.Any(l => l.Nr == s.Nr);
+        <rect x="@Zahl(x)" y="@Zahl(y)" width="@S" height="@H" rx="2" class="@(led ? "pm-lg-strebe pm-lg-strebe-led" : "pm-lg-strebe")"
+              style="@(s.Wert >= Heatmap.Schwelle ? $"fill:#{Heatmap.Farbe(s.Wert, gedimmt: false)}" : null)">
+            <title>Strebe @s.Nr, Zeile @Lager.Buchstaben(s.Zeile)@(led ? " (LED-Leiste)" : "")@(s.Wert >= Heatmap.Schwelle ? $": {Prozent(s.Wert)}" : "")</title>
+        </rect>
+    }
+    @foreach (var f in felder)
+    {
+        var fach = f.Fach;
+        var wert = Werte?.GetValueOrDefault(fach.Id) ?? 0;
+        var id = fach.Id;
+        <rect x="@Zahl(f.X)" y="@Zahl(f.Y)" width="@Zahl(f.W)" height="@Zahl(f.H)" rx="@(f.Tiefe == 0 ? 4 : 2)"
+              class="@Klasse(f, wert)" style="@(wert >= Heatmap.Schwelle ? $"fill:#{Heatmap.Farbe(wert, gedimmt: false)};fill-opacity:{Zahl(0.3 + (0.6 * wert))}" : null)"
+              @onclick="() => FachGeklickt.InvokeAsync(id)">
+            <title>@Titel(fach, wert)</title>
+        </rect>
+        @if (f.Tiefe == 0)
+        {
+            @Beschriftung(f.X + 5, f.Y + 13, "pm-lg-text pm-lg-kennung", fach.Kennung)
+            @if (!fach.Unterteilt && fach.Bezeichnung is { } b)
+            {
+                @Beschriftung(f.X + 5, f.Y + 27, "pm-lg-text", Kuerzen(b, 16))
+            }
+            @if (!fach.Unterteilt && fach.Inhalte.Count > 0)
+            {
+                @Beschriftung(f.X + 5, f.Y + f.H - 6, "pm-lg-text pm-lg-anzahl", $"{fach.Inhalte.Count} Eintr.")
+            }
+        }
+        else if (!fach.Unterteilt && f.W >= 24 && f.H >= 14)
+        {
+            @Beschriftung(f.X + 3, f.Y + 11, "pm-lg-text pm-lg-klein", fach.Kennung[(fach.Kennung.LastIndexOf('-') + 1)..] + (fach.Inhalte.Count > 0 ? "•" : ""))
+        }
+    }
+</svg>
+
+@code {
+    private const double W = 100, H = 64, S = 10, G = 8, Rand = 3;
+
+    [Parameter, EditorRequired]
+    public Lager Lager { get; set; } = null!;
+
+    /// <summary>Wahrscheinlichkeit je Fach (Suchergebnis); <c>null</c> = ohne Heatmap.</summary>
+    [Parameter]
+    public IReadOnlyDictionary<Guid, double>? Werte { get; set; }
+
+    [Parameter]
+    public Guid? Ausgewaehlt { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> FachGeklickt { get; set; }
+
+    private sealed record Feld(Fach Fach, double X, double Y, double W, double H, int Tiefe);
+
+    private List<Feld> felder = [];
+    private IReadOnlyList<Strebenwert> strebenwerte = [];
+
+    private string ViewBox => string.Create(CultureInfo.InvariantCulture, $"0 0 {(Lager.Spalten * (W + S)) + S} {Lager.Zeilen * (H + G)}");
+
+    protected override void OnParametersSet()
+    {
+        felder = [];
+        foreach (var e in Lager.Faecher.Where(f => f.ElternId is null).OrderBy(f => f.Zeile).ThenBy(f => f.Spalte))
+        {
+            Anordnen(e, S + ((e.Spalte - 1) * (W + S)), Y(e.Zeile), W, H, 0);
+        }
+
+        strebenwerte = Heatmap.Streben(Lager, Werte ?? new Dictionary<Guid, double>());
+    }
+
+    /// <summary>Fach und (eingerückt) seine Unterteilung; Kinder kommen nach den Eltern, liegen also oben und fangen die Klicks.</summary>
+    private void Anordnen(Fach fach, double x, double y, double w, double h, int tiefe)
+    {
+        felder.Add(new Feld(fach, x, y, w, h, tiefe));
+        if (!fach.Unterteilt)
+        {
+            return;
+        }
+
+        var oben = tiefe == 0 ? 17 : Rand;   // Platz für die Kennung des Elements
+        var bw = (w - (2 * Rand)) / fach.UnterSpalten;
+        var bh = (h - oben - Rand) / fach.UnterZeilen;
+        foreach (var k in Lager.Kinder(fach))
+        {
+            Anordnen(k, x + Rand + ((k.Spalte - 1) * bw), y + oben + ((k.Zeile - 1) * bh), bw, bh, tiefe + 1);
+        }
+    }
+
+    private static double Y(int zeile) => (G / 2) + ((zeile - 1) * (H + G));
+
+    private string Klasse(Feld f, double wert)
+        => "pm-lg-fach" + (f.Tiefe == 0 ? " pm-lg-element" : "") + (f.Fach.Inhalte.Count > 0 ? " pm-lg-belegt" : "")
+           + (wert >= Heatmap.Schwelle ? " pm-lg-heiss" : "") + (f.Fach.Id == Ausgewaehlt ? " pm-lg-auswahl" : "");
+
+    private static string Titel(Fach f, double wert)
+    {
+        var teile = new List<string> { f.Anzeige };
+        if (wert >= Heatmap.Schwelle)
+        {
+            teile.Add($"Wahrscheinlichkeit {Prozent(wert)}");
+        }
+
+        teile.AddRange(f.Inhalte.Take(8).Select(i => i.Anzeige));
+        if (f.Inhalte.Count > 8)
+        {
+            teile.Add($"… und {f.Inhalte.Count - 8} weitere");
+        }
+
+        return string.Join(Environment.NewLine, teile);
+    }
+
+    private static string Prozent(double w) => w.ToString("0 %", CultureInfo.GetCultureInfo("de-DE"));
+
+    private static string Zahl(double d) => d.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string Kuerzen(string text, int laenge) => text.Length <= laenge ? text : text[..(laenge - 1)] + "…";
+
+    /// <summary>SVG-&lt;text&gt; (in Razor reserviert) als kodiertes Markup.</summary>
+    private static MarkupString Beschriftung(double x, double y, string klasse, string inhalt)
+        => new(string.Create(CultureInfo.InvariantCulture,
+            $"<text x=\"{x:0.#}\" y=\"{y:0.#}\" class=\"{klasse}\">{System.Net.WebUtility.HtmlEncode(inhalt)}</text>"));
+}

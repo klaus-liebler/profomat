@@ -64,6 +64,11 @@ Mündliche Prüfung live: als Klaus Liebler (oder Philip Niemeyer, Erika Musterm
 Verteiler beschriften: unter *Nerd Tools → Verteiler beschriften* einen Schrank anlegen, freien Platz (+) anklicken, Gerät wählen, rechts beschriften, unten *PDF erstellen*.
 Gefache lasern: unter *Nerd Tools → Gefache lasern* ein Gefach anlegen (Euro-Lagerbox vorbelegt), Höhe und Fächer einstellen, unten die
 Schnittvorlagen laden; *Öffentlich sichtbar* zeigt es allen anderen, die es als Vorlage übernehmen können. Das three.js-Bündel der 3D-Vorschau baut `tools/Three/README.md`.
+Lager: unter *Labor → Lager* ein Lager anlegen (z. B. 6 × 8), ein Fach anklicken, unterteilen und Inhalte eintragen, oben suchen; mit eigenem
+Claude-Schlüssel (Profil) sucht die KI auch nach verwandten Begriffen und färbt das Regal als Heatmap. Pick-by-Light unter *Einstellungen und LEDs*
+(WLED-Controller, Streben einrichten und testen). Erreicht der Server die Controller nicht, dort „Browser am Regal“ wählen und die
+Controller-Adressen in `Lager:BrowserZiele` eintragen (z. B. `"http://192.168.10.40"`); das klappt in Chrome/Edge nach einmaliger Erlaubnis
+für das lokale Netz.
 Der Katalog (Mock) enthält die Maschinenbau-Studiengänge der Hochschule (Osnabrück und Lingen); Prüfungsordnungen und Prüfungen darin sind erfunden.
 
 Einen Schlüssel zum Testen erzeugt `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -aes-256-cbc -out test.pem`.
@@ -72,7 +77,7 @@ Einen Schlüssel zum Testen erzeugt `openssl genpkey -algorithm EC -pkeyopt ec_p
 
 Die Suche in der Kopfzeile (Strg+K) findet Ansichten und Befehle, unscharf und nur mit Recht. Jede Ansicht hat eine feste Nummer:
 Alt gedrückt halten, Nummer tippen, Alt loslassen (1 Start, 2 Anträge, 3 Einladung erstellen, 4 Klausuren, 5 Räume, 6 Live-Protokoll,
-7 Hausarbeiten, 8 Finanzen, 9 Studiengänge und Prüfungen, 10 Verteiler beschriften, 11 Gefache lasern, 21–23 Persönlich,
+7 Hausarbeiten, 8 Finanzen, 9 Studiengänge und Prüfungen, 10 Verteiler beschriften, 11 Gefache lasern, 12 Lager, 21–23 Persönlich,
 91–94 Verwaltung). „?“ zeigt alle Kürzel. Quelle: `extern/webkern` (Git-Submodul, MIT), Registrierung in
 `src/ProfOMat.Web/ProfOMatBefehle.cs`, Menü in `Components/Layout/Hauptmenue.cs`. Neue Seite = Befehl mit neuer Nummer eintragen oder ausnehmen
 (Test `BefehleTests` prüft das); vergebene Nummern nie ändern.
@@ -92,6 +97,8 @@ node tests\Browser\beschriftung.mjs http://localhost:5310 <Ordner> # Verteiler b
 node tests\Browser\gefach.mjs http://localhost:5310 <Ordner>       # Gefache lasern: 3D, Höhe ≤ Stapelhöhe, Fachgrößen, SVG/DXF/ZIP, öffentlich/Vorlage, 390 px
 node tests\Browser\hausarbeit.mjs http://localhost:5310 <Ordner>  # Hausarbeit: Signatur, Themen, Teams, .eml, Bestätigung mit Einschränkungen, Gesprächskalender, Terminmails, ZIP, .ics/Abo, 390 px (frische Datenbank)
 node tests\Browser\finanzen.mjs http://localhost:5310 <Ordner>    # Finanzen: Team, SAP-Auszüge, Cockpit, Zeitachse, Aufteilen, Planung, Auslagen (XLSX), Hilfskräfte, SQM-Excel, KI-JSON, 390 px
+node tests\Browser\lager.mjs http://localhost:5310 <Ordner>       # Lager: 4 × 6 anlegen, unterteilen, Inhalte, Textsuche, Streben einrichten, WLED nicht erreichbar, 390 px
+node tests\Browser\lager-browserweg.mjs http://localhost:5310 <Ordner> [http://192.168.10.40]  # Pick-by-Light aus dem Browser: Hinweis/CSP ohne Ziel, mit Ziel (Lager__BrowserZiele__0) connect-src und Meldung, 390 px
 node tests\Browserinanzen.mjs http://localhost:5310 <Ordner>    # Finanzen: Team, SAP-Auszüge, Cockpit, Zeitachse, Aufteilen, Planung, Auslagen (XLSX), Hilfskräfte, SQM-Excel, KI-JSON, 390 px
 ```
 

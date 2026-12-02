@@ -1,0 +1,120 @@
+@page "/lager"
+@attribute [Authorize]
+@using ProfOMat.Application.Lagerverwaltung
+@using ProfOMat.Domain.Lagerverwaltung
+@inject Vorgang Vorgang
+@inject NavigationManager Navigation
+
+<PageTitle>Lager · ProfOMat</PageTitle>
+
+<div class="pm-head">
+    <div>
+        <h1>Lager</h1>
+        <p>Regale mit Boxen und Kleinteilemagazine mit Schubfächern nachbauen, Fächer weiter unterteilen und eintragen, was darin liegt:
+            einzelne Teile mit Seriennummer, Teiletypen oder einfach Kategorien. Die Suche findet mit KI auch verwandte Begriffe und zeigt
+            als Heatmap, wo es am wahrscheinlichsten liegt – auf Wunsch per Pick-by-Light direkt am Regal (LED-Leisten mit WLED).
+            Ein Lager sehen Sie selbst und, wenn Sie es einem Laborteam zuordnen, alle Mitglieder des Teams.</p>
+    </div>
+</div>
+
+@if (fehler is not null)
+{
+    <div class="pm-alert pm-crit" role="alert">@fehler</div>
+}
+
+<section class="pm-card">
+    <h2>Meine Lager</h2>
+    @if (liste.Count == 0)
+    {
+        <p class="pm-muted">Noch keine. Legen Sie unten das erste an.</p>
+    }
+    else
+    {
+        <div class="pm-tbl">
+            <table>
+                <thead><tr><th>Lager</th><th>Ort</th><th>Raster</th><th>Einträge</th><th>Pick-by-Light</th><th>Sichtbar für</th></tr></thead>
+                <tbody>
+                    @foreach (var a in liste)
+                    {
+                        var l = a.Lager;
+                        <tr>
+                            <td><a href="lager/@l.Id">@l.Bezeichnung</a></td>
+                            <td>@l.Ort</td>
+                            <td class="pm-nowrap">@l.Zeilen × @l.Spalten</td>
+                            <td>@l.AlleInhalte.Count()</td>
+                            <td>@(l.LedAktiv ? "ein" : "–")</td>
+                            <td>@(a.Team is null ? (a.Eigenes ? "nur ich" : a.Von) : $"Team {a.Team}")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<section class="pm-card">
+    <h2>Neues Lager</h2>
+    <div class="pm-fields">
+        <div class="pm-field pm-field-weit">
+            <label class="pm-lbl" for="bezeichnung">Bezeichnung</label>
+            <input id="bezeichnung" class="pm-input" @bind="bezeichnung" @bind:event="oninput" @onkeydown="TasteAsync"
+                   maxlength="@Lager.BezeichnungMaxLaenge" autocomplete="off" placeholder="z. B. Kleinteilemagazin Labor" />
+        </div>
+        <div class="pm-field">
+            <label class="pm-lbl" for="zeilen">Zeilen</label>
+            <input id="zeilen" class="pm-input" type="number" min="1" max="@Lager.MaxZeilen" @bind="zeilen" />
+        </div>
+        <div class="pm-field">
+            <label class="pm-lbl" for="spalten">Spalten</label>
+            <input id="spalten" class="pm-input" type="number" min="1" max="@Lager.MaxSpalten" @bind="spalten" />
+        </div>
+    </div>
+    <p class="pm-hilfe">Zeile 1 ist oben, Spalte 1 links. Die Elemente heißen wie bei einer Tabelle „A1“, „B3“ … Raster, Unterteilung der Fächer
+        und LED-Leisten lassen sich jederzeit ändern.</p>
+    <div>
+        <BegruendeterButton Text="Lager anlegen" Haupt="true" Click="AnlegenAsync" Beschaeftigt="@beschaeftigt"
+                            Freigabe="@(string.IsNullOrWhiteSpace(bezeichnung) ? Freigabe.Nein("Bitte zuerst eine Bezeichnung eingeben.") : Freigabe.Ja)" />
+    </div>
+</section>
+
+@code {
+    private IReadOnlyList<Lageransicht> liste = [];
+    private string? bezeichnung, fehler;
+    private int zeilen = 6, spalten = 8;
+    private bool beschaeftigt;
+
+    protected override async Task OnInitializedAsync()
+        => liste = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().ListeAsync());
+
+    private async Task TasteAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(bezeichnung))
+        {
+            await AnlegenAsync();
+        }
+    }
+
+    private async Task AnlegenAsync()
+    {
+        if (beschaeftigt || string.IsNullOrWhiteSpace(bezeichnung))
+        {
+            return;
+        }
+
+        fehler = null;
+        beschaeftigt = true;
+        try
+        {
+            var l = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().AnlegenAsync(bezeichnung, zeilen, spalten));
+            Navigation.NavigateTo($"lager/{l.Id}");
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+        }
+        finally
+        {
+            beschaeftigt = false;
+        }
+    }
+}

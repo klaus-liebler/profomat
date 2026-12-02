@@ -10,6 +10,7 @@ using ProfOMat.Domain.Beschriftung;
 using ProfOMat.Domain.Hausarbeiten;
 using ProfOMat.Domain.Gefache;
 using ProfOMat.Domain.Finanzen;
+using ProfOMat.Domain.Lagerverwaltung;
 using ProfOMat.Infrastructure.Sicherheit;
 
 namespace ProfOMat.Infrastructure.Datenbank;
@@ -25,7 +26,7 @@ public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> option
     /// Schemaversion der SQLite-Zeit (Tabelle Schemainfo). Die Übernahme wertet ältere Dateien vorher bis hierhin auf; kommt im Modell eine Spalte
     /// dazu (EF-Migration), braucht auch die Aufwertung in SqliteAltbestand einen Schritt, sonst fehlt sie beim Kopieren.
     /// </summary>
-    public const int Schemaversion = 21;
+    public const int Schemaversion = 22;
 
     /// <summary>Tabellen, die mit Version 10 dazugekommen sind (Aufwertung 9 → 10 legt nur diese an).</summary>
     internal static readonly string[] TabellenAbVersion10 = ["Hausarbeiten", "HausarbeitThemen", "HausarbeitPersonen", "HausarbeitTeams", "Teammitglieder", "Mailentwuerfe", "Mailsignaturen", "MailsignaturBilder"];
@@ -47,6 +48,9 @@ public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> option
 
     /// <summary>Tabellen, die mit Version 20 dazugekommen sind (Sicherheitsprotokoll, hash-verkettet).</summary>
     internal static readonly string[] TabellenAbVersion20 = ["Sicherheitsprotokoll"];
+
+    /// <summary>Tabellen, die mit Version 22 dazugekommen sind (Lagerverwaltung mit Pick-by-Light).</summary>
+    internal static readonly string[] TabellenAbVersion22 = ["Lager", "Lagerfaecher", "Lagerinhalte", "Ledstreben"];
 
     /// <summary>Spalten mit Feldverschlüsselung (Tabelle, Spalte); die Aufwertung verschlüsselt Bestandswerte, siehe Feldverschluesselung.</summary>
     public static readonly (string Tabelle, string Spalte)[] VerschluesselteSpalten =
@@ -334,6 +338,54 @@ public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> option
             e.Property(g => g.LaengeMasse).HasMaxLength(Teilung.MasseMaxLaenge);
             e.Property(g => g.BreiteMasse).HasMaxLength(Teilung.MasseMaxLaenge);
             e.HasOne<Konto>().WithMany().HasForeignKey(g => g.KontoId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        m.Entity<Lager>(e =>
+        {
+            e.ToTable("Lager");
+            e.HasKey(l => l.Id);
+            e.HasIndex(l => l.KontoId);
+            e.HasIndex(l => l.TeamId);
+            e.Ignore(l => l.AlleInhalte);
+            e.Property(l => l.Bezeichnung).HasMaxLength(Lager.BezeichnungMaxLaenge);
+            e.Property(l => l.Ort).HasMaxLength(Lager.OrtMaxLaenge);
+            e.Property(l => l.LedAdresse).HasMaxLength(Lager.AdresseMaxLaenge);
+            e.HasOne<Konto>().WithMany().HasForeignKey(l => l.KontoId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Laborteam>().WithMany().HasForeignKey(l => l.TeamId).OnDelete(DeleteBehavior.SetNull);
+            e.HasMany(l => l.Faecher).WithOne().HasForeignKey(f => f.LagerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(l => l.Streben).WithOne().HasForeignKey(s => s.LagerId).OnDelete(DeleteBehavior.Cascade);
+            e.Navigation(l => l.Faecher).AutoInclude().UsePropertyAccessMode(PropertyAccessMode.Field);
+            e.Navigation(l => l.Streben).AutoInclude().UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+        m.Entity<Fach>(e =>
+        {
+            e.ToTable("Lagerfaecher");
+            e.HasKey(f => f.Id);
+            e.HasIndex(f => new { f.LagerId, f.ElternId });
+            e.Ignore(f => f.Unterteilt);
+            e.Ignore(f => f.Anzeige);
+            e.Property(f => f.Kennung).HasMaxLength(60);
+            e.Property(f => f.Bezeichnung).HasMaxLength(Fach.BezeichnungMaxLaenge);
+            e.Property(f => f.Notiz).HasMaxLength(Fach.NotizMaxLaenge);
+            e.HasMany(f => f.Inhalte).WithOne().HasForeignKey(i => i.FachId).OnDelete(DeleteBehavior.Cascade);
+            e.Navigation(f => f.Inhalte).AutoInclude().UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+        m.Entity<Lagerinhalt>(e =>
+        {
+            e.ToTable("Lagerinhalte");
+            e.HasKey(i => i.Id);
+            e.Ignore(i => i.Anzeige);
+            e.Property(i => i.Bezeichnung).HasMaxLength(Lagerinhalt.BezeichnungMaxLaenge);
+            e.Property(i => i.Seriennummer).HasMaxLength(Lagerinhalt.SeriennummerMaxLaenge);
+            e.Property(i => i.Notiz).HasMaxLength(Lagerinhalt.NotizMaxLaenge);
+        });
+        m.Entity<Ledstrebe>(e =>
+        {
+            e.ToTable("Ledstreben");
+            e.HasKey(s => s.Id);
+            e.HasIndex(s => new { s.LagerId, s.Nr }).IsUnique();
+            e.Property(s => s.Adresse).HasMaxLength(Lager.AdresseMaxLaenge);
+            e.Property(s => s.LedsJeZeile).HasMaxLength(Ledstrebe.LedsMaxLaenge);
         });
 
         m.Entity<Hausarbeit>(e =>

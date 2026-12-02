@@ -6,19 +6,32 @@ namespace ProfOMat.Web.Sicherheit;
 /// Sicherheitsheader (OWASP Secure Headers) und Rate-Limits für die ohne Anmeldung erreichbaren Pfade (Anmeldung,
 /// Links der Studierenden). Übernommen aus VhsPerfekt/FraktionPerfekt; einstellbar über <c>Sicherheit:RateLimitProMinute</c>.
 /// </summary>
-internal static class Sicherheitsheader
+internal static partial class Sicherheitsheader
 {
     /// <summary>
     /// Content-Security-Policy ohne 'unsafe-inline' für Skripte: nur eigene Dateien plus der SHA-256-Hash der Import-Map, die Blazor
     /// inline ausgibt. Style-Elemente nur aus eigenen Dateien; Style-Attribute bleiben erlaubt (Blazor und Radzen setzen Stile per
     /// Attribut – ohne Skriptausführung unkritisch).
     /// </summary>
-    public static string Csp(string? importMapHash)
+    /// <param name="weitereZiele">Zusätzliche <c>connect-src</c>-Quellen, z. B. WLED-Controller für Pick-by-Light aus dem Browser
+    /// (<c>Lager:BrowserZiele</c>); ungültige Einträge werden ignoriert.</param>
+    public static string Csp(string? importMapHash, IEnumerable<string>? weitereZiele = null)
         => "default-src 'self'; "
            + $"script-src 'self'{(importMapHash is null ? "" : $" 'sha256-{importMapHash}'")}; "
            + "style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; "
-           + "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:; worker-src 'self'; manifest-src 'self'; "
+           + $"img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ws: wss:{Ziele(weitereZiele)}; worker-src 'self'; manifest-src 'self'; "
            + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+
+    /// <summary>Nur http(s)-Quellen der Form „http:“, „http://host“, „http://*.domain“ oder „http://host:port“ – keine Leerzeichen,
+    /// Semikolons, Anführungszeichen oder Pfade, damit ein Eintrag die übrige Richtlinie nicht verändern kann.</summary>
+    internal static string Ziele(IEnumerable<string>? ziele)
+        => ziele is null ? "" : string.Concat(ziele.Select(z => z?.Trim() ?? "").Where(GueltigesZiel).Distinct(StringComparer.OrdinalIgnoreCase).Select(z => " " + z));
+
+    private static bool GueltigesZiel(string z)
+        => z is "http:" or "https:" || ZielMuster().IsMatch(z);
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^https?://((\*\.)?[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(:[0-9]{1,5})?$", System.Text.RegularExpressions.RegexOptions.CultureInvariant, 1000)]
+    private static partial System.Text.RegularExpressions.Regex ZielMuster();
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, string> Hashes = new();
 
@@ -57,7 +70,8 @@ internal static class Sicherheitsheader
                 h["Referrer-Policy"] = "strict-origin-when-cross-origin";
                 h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
                 h["Cross-Origin-Opener-Policy"] = "same-origin";
-                h["Content-Security-Policy"] = Csp(ImportMapHash(kontext));
+                var lager = kontext.RequestServices.GetService<Microsoft.Extensions.Options.IOptions<ProfOMat.Application.Lagerverwaltung.LagerOptionen>>();
+                h["Content-Security-Policy"] = Csp(ImportMapHash(kontext), lager?.Value.BrowserZiele);
                 if (OhneCache.Any(p => kontext.Request.Path.StartsWithSegments(p)))
                 {
                     h["Cache-Control"] = "no-store";

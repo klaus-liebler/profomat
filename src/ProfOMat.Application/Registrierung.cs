@@ -32,6 +32,8 @@ public static class Registrierung
         dienste.AddScoped<Gefache.GefachDienst>();
         dienste.Configure<Finanzen.KiOptionen>(konfiguration.GetSection(Finanzen.KiOptionen.Abschnitt));
         dienste.AddScoped<Finanzen.FinanzDienst>();
+        dienste.Configure<Lagerverwaltung.LagerOptionen>(konfiguration.GetSection(Lagerverwaltung.LagerOptionen.Abschnitt));
+        dienste.AddScoped<Lagerverwaltung.LagerDienst>();
         return dienste;
     }
 }

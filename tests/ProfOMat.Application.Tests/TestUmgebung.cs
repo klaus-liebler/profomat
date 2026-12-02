@@ -38,9 +38,37 @@ internal sealed class TestKiLeser : Finanzen.IKiDokumentleser
         return Task.FromResult(new Finanzen.KiAntwort(Antwort, "claude-test", 1000, 200));
     }
 
+    /// <summary>Antworten der Textanfragen (KI-Suche) der Reihe nach; leer = „{}“.</summary>
+    public Queue<string> TextAntworten { get; } = new();
+
+    public List<(string Schluessel, string Prompt, string Schema)> Textanfragen { get; } = [];
+
+    public Task<Finanzen.KiAntwort> TextAnfragenAsync(string apiSchluessel, string prompt, string jsonSchema, CancellationToken abbruch = default)
+    {
+        Textanfragen.Add((apiSchluessel, prompt, jsonSchema));
+        return Task.FromResult(new Finanzen.KiAntwort(TextAntworten.Count > 0 ? TextAntworten.Dequeue() : "{}", "claude-test", 300, 50));
+    }
+
     public Task SchluesselPruefenAsync(string apiSchluessel, CancellationToken abbruch = default)
         => apiSchluessel.StartsWith("sk-ant-gut", StringComparison.Ordinal) ? Task.CompletedTask
             : throw new Domain.Gemeinsam.FachlicherFehler("Die Claude-API hat Ihren API-Schlüssel abgelehnt.");
+}
+
+/// <summary>WLED für Tests: merkt sich die Aufträge; Adressen mit „aus“ sind nicht erreichbar.</summary>
+internal sealed class TestLeds : Lagerverwaltung.ILedsteuerung
+{
+    public List<(Domain.Lagerverwaltung.Ledauftrag Auftrag, int Helligkeit)> Gesendet { get; } = [];
+
+    public Task SendenAsync(Domain.Lagerverwaltung.Ledauftrag auftrag, int helligkeit, CancellationToken abbruch = default)
+    {
+        if (auftrag.Adresse.Contains("aus", StringComparison.Ordinal))
+        {
+            throw new Domain.Gemeinsam.FachlicherFehler($"Der WLED-Controller „{auftrag.Adresse}“ ist nicht erreichbar.");
+        }
+
+        Gesendet.Add((auftrag, helligkeit));
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>
@@ -110,6 +138,8 @@ internal sealed class TestUmgebung : IAsyncDisposable
         dienste.AddSingleton<IAktuellerBenutzer>(d => d.GetRequiredService<TestBenutzer>());
         dienste.AddSingleton<TestKiLeser>();
         dienste.AddSingleton<Finanzen.IKiDokumentleser>(d => d.GetRequiredService<TestKiLeser>());   // nie die echte Claude-API
+        dienste.AddSingleton<TestLeds>();
+        dienste.AddSingleton<Lagerverwaltung.ILedsteuerung>(d => d.GetRequiredService<TestLeds>());   // nie echte Controller
         if (sqlite)
         {
             // PostgreSQL-Registrierung durch SQLite ersetzen (alle Bausteine des Kontexts, sonst sammeln sich die Konfigurationen)

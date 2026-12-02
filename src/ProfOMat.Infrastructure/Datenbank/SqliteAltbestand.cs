@@ -146,6 +146,13 @@ public static class SqliteAltbestand
             version = 21;
         }
 
+        if (version == 21)
+        {
+            // Lagerverwaltung mit Pick-by-Light (FA-800 ff.); PostgreSQL: Migration Lagerverwaltung
+            await TabellenErgaenzenAsync(db, 22, ProfOMatDbContext.TabellenAbVersion22, abbruch);
+            version = 22;
+        }
+
         if (version != ProfOMatDbContext.Schemaversion)
         {
             throw new InvalidOperationException(
