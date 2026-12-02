@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="ProfOMat.Web.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ProfOMat.Application\ProfOMat.Application.csproj" />
     <ProjectReference Include="..\ProfOMat.Infrastructure\ProfOMat.Infrastructure.csproj" />
     <ProjectReference Include="..\ProfOMat.Adapters.Mocks\ProfOMat.Adapters.Mocks.csproj" />

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using ProfOMat.Domain.Gemeinsam;
 
 namespace ProfOMat.Domain.Lagerverwaltung;
@@ -19,6 +20,30 @@ public sealed record Ledauftrag(string Adresse, int Laenge, IReadOnlyList<Ledseg
 /// </summary>
 public static class Heatmap
 {
+    /// <summary>
+    /// Inhalt für <c>POST http://&lt;adresse&gt;/json/state</c> der WLED-JSON-API: Segment 0, Einzel-LEDs per <c>i</c> – erst der ganze
+    /// Bereich schwarz, dann die farbigen Bereiche (Start, Ende exklusiv, Farbe). Gleich für Server und Browser.
+    /// </summary>
+    public static string WledJson(Ledauftrag auftrag, int helligkeit)
+    {
+        ArgumentNullException.ThrowIfNull(auftrag);
+        var i = new JsonArray { 0, auftrag.Laenge, "000000" };
+        foreach (var s in auftrag.Segmente)
+        {
+            i.Add(s.Start);
+            i.Add(s.Ende);
+            i.Add(s.Farbe);
+        }
+
+        return new JsonObject
+        {
+            ["on"] = true,
+            ["bri"] = Math.Clamp(helligkeit, 1, 255),
+            ["transition"] = 0,
+            ["seg"] = new JsonObject { ["id"] = 0, ["i"] = i },
+        }.ToJsonString();
+    }
+
     /// <summary>Unterhalb dieser Wahrscheinlichkeit bleibt die LED aus.</summary>
     public const double Schwelle = 0.05;
 

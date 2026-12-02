@@ -140,6 +140,18 @@ public sealed class LagerTests
     }
 
     [Fact]
+    public void WledJson_und_Weg()
+    {
+        Heatmap.WledJson(new Ledauftrag("x", 16, [new Ledsegment(4, 8, "FF0000")]), 300)
+            .ShouldBe("{\"on\":true,\"bri\":255,\"transition\":0,\"seg\":{\"id\":0,\"i\":[0,16,\"000000\",4,8,\"FF0000\"]}}");
+        var l = Neu(2, 2);
+        l.LedWeg.ShouldBe(Ledweg.Server);
+        l.LedEinstellen(true, "192.168.10.40", 100, Ledweg.Browser);
+        l.LedWeg.ShouldBe(Ledweg.Browser);
+        Should.Throw<FachlicherFehler>(() => l.LedEinstellen(true, null, 100, (Ledweg)7));
+    }
+
+    [Fact]
     public void Ledbild_je_Controller_mit_Max_Bildung_und_Laenge()
     {
         var l = Neu(2, 2);

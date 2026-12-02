@@ -261,8 +261,8 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
 
     // ------------------------------------------------------------------ Pick-by-Light
 
-    public Task<Lager> LedEinstellenAsync(Guid id, bool aktiv, string? adresse, int helligkeit, CancellationToken abbruch = default)
-        => AendernAsync(id, l => l.LedEinstellen(aktiv, adresse, helligkeit), abbruch);
+    public Task<Lager> LedEinstellenAsync(Guid id, bool aktiv, string? adresse, int helligkeit, Ledweg weg = Ledweg.Server, CancellationToken abbruch = default)
+        => AendernAsync(id, l => l.LedEinstellen(aktiv, adresse, helligkeit, weg), abbruch);
 
     public Task<Lager> StrebeEinstellenAsync(Guid id, int nr, string? adresse, int ersteLed, string ledsJeZeile, Ledrichtung richtung, CancellationToken abbruch = default)
         => AendernAsync(id, l => l.StrebeEinstellen(nr, adresse, ersteLed, ledsJeZeile, richtung), abbruch);
@@ -281,7 +281,7 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
     }
 
     /// <summary>Heatmap am Regal: Wahrscheinlichkeit je Fach → Elemente → Streben (Maximum der Nachbarn) → Farben je Controller (FA-807).</summary>
-    public async Task<IReadOnlyList<Ledrueckmeldung>> HeatmapZeigenAsync(Guid id, IReadOnlyDictionary<Guid, double> werte, CancellationToken abbruch = default)
+    public async Task<Ledsendung> HeatmapZeigenAsync(Guid id, IReadOnlyDictionary<Guid, double> werte, CancellationToken abbruch = default)
     {
         ArgumentNullException.ThrowIfNull(werte);
         var (_, l, _) = await LadenMitRechtAsync(id, abbruch);
@@ -290,7 +290,7 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
     }
 
     /// <summary>Ein Fach zeigen (Pick-by-Light im engeren Sinn): beide Streben des Elements leuchten in der Zeile rot.</summary>
-    public async Task<IReadOnlyList<Ledrueckmeldung>> FachZeigenAsync(Guid id, Guid fachId, CancellationToken abbruch = default)
+    public async Task<Ledsendung> FachZeigenAsync(Guid id, Guid fachId, CancellationToken abbruch = default)
     {
         var (_, l, _) = await LadenMitRechtAsync(id, abbruch);
         LedFreigabe(l).Sicherstellen();
@@ -299,7 +299,7 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
     }
 
     /// <summary>Zum Einrichten: eine Strebe zeigt je Zeile eine andere Farbe (Zeile 1 rot, 2 grün, 3 blau, 4 weiß, …).</summary>
-    public async Task<IReadOnlyList<Ledrueckmeldung>> StrebeTestenAsync(Guid id, int nr, CancellationToken abbruch = default)
+    public async Task<Ledsendung> StrebeTestenAsync(Guid id, int nr, CancellationToken abbruch = default)
     {
         var (_, l, _) = await LadenMitRechtAsync(id, abbruch);
         if (!l.Streben.Any(s => s.Nr == nr && (s.Adresse ?? l.LedAdresse) is not null))
@@ -310,17 +310,22 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
         return await SendenAsync(l, Heatmap.Testbild(l, nr), abbruch);
     }
 
-    public async Task<IReadOnlyList<Ledrueckmeldung>> LedsAusAsync(Guid id, CancellationToken abbruch = default)
+    public async Task<Ledsendung> LedsAusAsync(Guid id, CancellationToken abbruch = default)
     {
         var (_, l, _) = await LadenMitRechtAsync(id, abbruch);
         return await SendenAsync(l, Heatmap.Aus(l), abbruch);
     }
 
-    private async Task<IReadOnlyList<Ledrueckmeldung>> SendenAsync(Lager l, IReadOnlyList<Ledauftrag> auftraege, CancellationToken abbruch)
+    private async Task<Ledsendung> SendenAsync(Lager l, IReadOnlyList<Ledauftrag> auftraege, CancellationToken abbruch)
     {
         if (auftraege.Count == 0)
         {
             throw new FachlicherFehler("Keine Strebe mit gültiger LED-Einstellung – Einstellungen prüfen (passt „LEDs je Zeile“ noch zur Zahl der Zeilen?).");
+        }
+
+        if (l.LedWeg == Ledweg.Browser)
+        {
+            return new([], auftraege.Select(a => new Browserauftrag(a.Adresse, Heatmap.WledJson(a, l.LedHelligkeit))).ToList());
         }
 
         var ergebnis = new List<Ledrueckmeldung>();
@@ -337,7 +342,7 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
             }
         }
 
-        return ergebnis;
+        return new(ergebnis, []);
     }
 
     // ------------------------------------------------------------------ intern

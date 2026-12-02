@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProfOMat.Application.Lagerverwaltung;
@@ -52,7 +51,7 @@ internal sealed partial class WledSteuerung : ILedsteuerung
         var uri = new UriBuilder("http", ziel.ToString(), port, "json/state").Uri;
         using var anfrage = new HttpRequestMessage(HttpMethod.Post, uri)
         {
-            Content = new StringContent(Zustand(auftrag, helligkeit).ToJsonString(), Encoding.UTF8, "application/json"),
+            Content = new StringContent(Heatmap.WledJson(auftrag, helligkeit), Encoding.UTF8, "application/json"),
         };
         anfrage.Headers.Host = port == 80 ? host : $"{host}:{port.ToString(CultureInfo.InvariantCulture)}";
         try
@@ -68,26 +67,6 @@ internal sealed partial class WledSteuerung : ILedsteuerung
         {
             throw new FachlicherFehler($"Der WLED-Controller „{auftrag.Adresse}“ ist nicht erreichbar (eingeschaltet, im selben Netz wie der Server?).", ex);
         }
-    }
-
-    /// <summary>JSON für <c>/json/state</c>: Segment 0, Einzel-LEDs per <c>i</c> (Start, Ende exklusiv, Farbe).</summary>
-    internal static JsonObject Zustand(Ledauftrag auftrag, int helligkeit)
-    {
-        var i = new JsonArray { 0, auftrag.Laenge, "000000" };
-        foreach (var s in auftrag.Segmente)
-        {
-            i.Add(s.Start);
-            i.Add(s.Ende);
-            i.Add(s.Farbe);
-        }
-
-        return new JsonObject
-        {
-            ["on"] = true,
-            ["bri"] = Math.Clamp(helligkeit, 1, 255),
-            ["transition"] = 0,
-            ["seg"] = new JsonObject { ["id"] = 0, ["i"] = i },
-        };
     }
 
     internal static (string Host, int Port) Zerlegen(string adresse)

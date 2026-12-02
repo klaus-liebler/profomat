@@ -7,6 +7,8 @@
 @using ProfOMat.Domain.Lagerverwaltung
 @inject Vorgang Vorgang
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject Microsoft.Extensions.Options.IOptions<LagerOptionen> LagerOptionen
 
 <PageTitle>Einstellungen · @(lager?.Bezeichnung ?? "Lager") · ProfOMat</PageTitle>
 
@@ -108,6 +110,24 @@ else
             <div class="pm-field">
                 <label class="pm-lbl" for="hell">Helligkeit (1–255)</label>
                 <input id="hell" class="pm-input" type="number" min="1" max="255" @bind="ledHelligkeit" />
+            </div>
+            <div class="pm-field pm-field-weit">
+                <label class="pm-lbl" for="weg">Wer steuert die Controller an?</label>
+                <select id="weg" class="pm-input" @bind="ledWeg">
+                    <option value="@Ledweg.Server">Der ProfOMat-Server (Server erreicht die Controller)</option>
+                    <option value="@Ledweg.Browser">Der Browser am Regal (Controller nur im lokalen Netz erreichbar)</option>
+                </select>
+                @if (ledWeg == Ledweg.Browser)
+                {
+                    <span class="pm-hilfe">Der Browser schickt die Farben selbst an die Controller. Das klappt in Chrome und Edge, wenn der Controller
+                        eine lokale IP (10.x, 172.16–31.x, 192.168.x) oder einen Namen auf „.local“ hat; beim ersten Mal fragt der Browser, ob die
+                        Seite auf Geräte im lokalen Netz zugreifen darf. Firefox und Safari blockieren den Zugriff einer https-Seite auf http-Geräte.</span>
+                    @if (LagerOptionen.Value.BrowserZiele.Count == 0)
+                    {
+                        <span class="pm-alert pm-warn">Noch nicht freigeschaltet: Die Administration muss die Controller-Adressen in
+                            „Lager:BrowserZiele“ eintragen (z. B. „http://192.168.10.40“), sonst blockiert die Sicherheitsrichtlinie den Zugriff.</span>
+                    }
+                }
             </div>
         </div>
         <div><BegruendeterButton Text="Speichern" Click="LedAsync" Beschaeftigt="@beschaeftigt" /></div>
@@ -230,6 +250,7 @@ else
     private string? bezeichnung, ort, ledAdresse;
     private int zeilen, spalten, ledHelligkeit = 128;
     private bool ledAktiv;
+    private Ledweg ledWeg;
     private Guid? teamId;
     private Dictionary<int, Strebeneingabe> eingaben = [];
     private IReadOnlyList<Ledrueckmeldung> rueckmeldungen = [];
@@ -257,7 +278,7 @@ else
     {
         lager = l;
         (bezeichnung, ort, zeilen, spalten, teamId) = (l.Bezeichnung, l.Ort, l.Zeilen, l.Spalten, l.TeamId);
-        (ledAktiv, ledAdresse, ledHelligkeit) = (l.LedAktiv, l.LedAdresse, l.LedHelligkeit);
+        (ledAktiv, ledAdresse, ledHelligkeit, ledWeg) = (l.LedAktiv, l.LedAdresse, l.LedHelligkeit, l.LedWeg);
         eingaben = [];
         for (var nr = 0; nr <= l.Spalten; nr++)
         {
@@ -290,7 +311,7 @@ else
 
     private Task TeamAsync() => AendernAsync(d => d.TeamSetzenAsync(Id, teamId), "Gespeichert.");
 
-    private Task LedAsync() => AendernAsync(d => d.LedEinstellenAsync(Id, ledAktiv, ledAdresse, ledHelligkeit), "Pick-by-Light gespeichert.");
+    private Task LedAsync() => AendernAsync(d => d.LedEinstellenAsync(Id, ledAktiv, ledAdresse, ledHelligkeit, ledWeg), "Pick-by-Light gespeichert.");
 
     private Task StrebeAsync(Strebeneingabe e)
         => AendernAsync(d => d.StrebeEinstellenAsync(Id, e.Nr, e.Adresse, e.ErsteLed, e.Leds ?? "", e.Richtung), $"Strebe {e.Nr} gespeichert.");
@@ -349,7 +370,7 @@ else
 
     private Task AusAsync() => SendenAsync(d => d.LedsAusAsync(Id));
 
-    private async Task SendenAsync(Func<LagerDienst, Task<IReadOnlyList<Ledrueckmeldung>>> senden)
+    private async Task SendenAsync(Func<LagerDienst, Task<Ledsendung>> senden)
     {
         if (beschaeftigt)
         {
@@ -360,7 +381,7 @@ else
         beschaeftigt = true;
         try
         {
-            rueckmeldungen = await Vorgang.AusfuehrenAsync(d => senden(d.GetRequiredService<LagerDienst>()));
+            rueckmeldungen = await WledBrowser.AusfuehrenAsync(JS, Navigation, await Vorgang.AusfuehrenAsync(d => senden(d.GetRequiredService<LagerDienst>())));
         }
         catch (FachlicherFehler ex)
         {

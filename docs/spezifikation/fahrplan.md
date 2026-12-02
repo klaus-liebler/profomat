@@ -24,8 +24,9 @@
 
 ## Offene Abklärungen
 
-- **Pick-by-Light (FA-809):** Erreicht der Server die WLED-Controller im Labornetz? Falls nicht: MQTT über einen Broker (neues Paket) oder eine
-  kleine Brücke im Labor; die Ansteuerung liegt hinter `ILedsteuerung` und lässt sich austauschen.
+- **Pick-by-Light (FA-809/810):** Erreicht der Server die WLED-Controller im Labornetz? Falls nicht: Weg „Browser“ (FA-810) – am echten Regal
+  mit Chrome/Edge prüfen (Erlaubnis für das lokale Netz, `Lager:BrowserZiele`). Für Firefox/Safari bliebe MQTT über einen Broker (neues
+  Paket) oder eine kleine Brücke im Labor.
 
 - **Rechtsform des Antrags** (ATPO § 18 Abs. 1 Satz 4 „schriftlich“): Regelung nach § 16a Abs. 1 oder ATPO-Änderung, Abstimmung mit Studierendensekretariat und Justiziariat.
 - Muss die/der **Zweitprüfende selbst unterschreiben**? Heute legt die/der Erstprüfende sie bzw. ihn nach Rücksprache fest; eine zusätzliche Bestätigung wäre ein kleiner Schritt.

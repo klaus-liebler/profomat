@@ -212,7 +212,8 @@ public sealed class LagerTests
 
         var c4 = l.Element(3, 4)!.Id;
         var antwort = await Mit(u, d => d.FachZeigenAsync(l.Id, c4));
-        antwort.ShouldBe([new Ledrueckmeldung("192.168.10.40", true, null), new Ledrueckmeldung("wled-aus.local", false, "Der WLED-Controller „wled-aus.local“ ist nicht erreichbar.")]);
+        antwort.ImBrowser.ShouldBeEmpty();
+        antwort.Rueckmeldungen.ShouldBe([new Ledrueckmeldung("192.168.10.40", true, null), new Ledrueckmeldung("wled-aus.local", false, "Der WLED-Controller „wled-aus.local“ ist nicht erreichbar.")]);
         var (auftrag, hell) = leds.Gesendet.Single();
         hell.ShouldBe(100);
         auftrag.Laenge.ShouldBe(120);
@@ -227,5 +228,27 @@ public sealed class LagerTests
         leds.Gesendet.Clear();
         await Mit(u, d => d.LedsAusAsync(l.Id));
         leds.Gesendet.Single().Auftrag.Segmente.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Weg_Browser_liefert_Auftraege_statt_selbst_zu_senden()
+    {
+        await using var u = await TestUmgebung.StartenAsync();
+        await u.AlsAsync("liebler");
+        var l = await BeispielAsync(u);
+        var leds = u.Dienste.GetRequiredService<TestLeds>();
+        await Mit(u, d => d.LedEinstellenAsync(l.Id, true, "192.168.10.40", 90, Ledweg.Browser));
+        l = await Mit(u, d => d.StrebeEinstellenAsync(l.Id, 3, null, 0, "10", Ledrichtung.VonOben));
+        l.LedWeg.ShouldBe(Ledweg.Browser);
+
+        var antwort = await Mit(u, d => d.FachZeigenAsync(l.Id, l.Element(3, 4)!.Id));
+        leds.Gesendet.ShouldBeEmpty();
+        antwort.Rueckmeldungen.ShouldBeEmpty();
+        antwort.ImBrowser.ShouldBe([new Browserauftrag("192.168.10.40",
+            "{\"on\":true,\"bri\":90,\"transition\":0,\"seg\":{\"id\":0,\"i\":[0,30,\"000000\",20,30,\"FF0000\"]}}")]);
+
+        // Rechte gelten auch hier: Fremde bekommen keine Aufträge.
+        await u.AlsAsync("niemeyer");
+        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.LedsAusAsync(l.Id)));
     }
 }

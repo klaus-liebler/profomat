@@ -16,6 +16,15 @@ public interface ILedsteuerung
 /// <summary>Ergebnis je Controller.</summary>
 public sealed record Ledrueckmeldung(string Adresse, bool Erfolgreich, string? Fehler);
 
+/// <summary>Was der Browser an einen Controller schicken soll (<see cref="Ledweg.Browser"/>): Adresse und fertiger JSON-Inhalt.</summary>
+public sealed record Browserauftrag(string Adresse, string Json);
+
+/// <summary>
+/// Ergebnis einer LED-Aktion: beim Weg „Server“ die Rückmeldungen der Controller, beim Weg „Browser“ die Aufträge, die die Seite per
+/// <c>wled.js</c> selbst schickt (Rechte und Inhalt prüft trotzdem der Dienst).
+/// </summary>
+public sealed record Ledsendung(IReadOnlyList<Ledrueckmeldung> Rueckmeldungen, IReadOnlyList<Browserauftrag> ImBrowser);
+
 /// <summary>Einstellungen der Lagerverwaltung (Abschnitt „Lager“).</summary>
 public sealed class LagerOptionen
 {
@@ -29,4 +38,10 @@ public sealed class LagerOptionen
 
     /// <summary>Wie lange ProfOMat auf einen Controller wartet.</summary>
     public int WledZeitlimitSekunden { get; set; } = 4;
+
+    /// <summary>
+    /// Für den Weg „Browser“: Ziele, die die Seite per <c>fetch</c> erreichen darf – werden in die CSP (<c>connect-src</c>) übernommen,
+    /// z. B. „http://192.168.10.40“, „http://*.local“ oder „http:“ (alle http-Ziele). Leer = der Browser darf keinen Controller ansprechen.
+    /// </summary>
+    public IList<string> BrowserZiele { get; init; } = [];
 }

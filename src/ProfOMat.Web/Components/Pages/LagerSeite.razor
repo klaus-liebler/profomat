@@ -5,6 +5,8 @@
 @using ProfOMat.Application.Lagerverwaltung
 @using ProfOMat.Domain.Lagerverwaltung
 @inject Vorgang Vorgang
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
 
 <PageTitle>@(lager?.Bezeichnung ?? "Lager") · Lager · ProfOMat</PageTitle>
 
@@ -431,7 +433,7 @@ else
         return id is null ? Task.CompletedTask : SendenAsync(d => d.GetRequiredService<LagerDienst>().FachZeigenAsync(Id, id.Value));
     }
 
-    private async Task SendenAsync(Func<IServiceProvider, Task<IReadOnlyList<Ledrueckmeldung>>> senden)
+    private async Task SendenAsync(Func<IServiceProvider, Task<Ledsendung>> senden)
     {
         if (sendet)
         {
@@ -442,7 +444,7 @@ else
         sendet = true;
         try
         {
-            rueckmeldungen = await Vorgang.AusfuehrenAsync(senden);
+            rueckmeldungen = await WledBrowser.AusfuehrenAsync(JS, Navigation, await Vorgang.AusfuehrenAsync(senden));
         }
         catch (FachlicherFehler ex)
         {

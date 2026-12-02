@@ -66,7 +66,9 @@ Gefache lasern: unter *Nerd Tools → Gefache lasern* ein Gefach anlegen (Euro-L
 Schnittvorlagen laden; *Öffentlich sichtbar* zeigt es allen anderen, die es als Vorlage übernehmen können. Das three.js-Bündel der 3D-Vorschau baut `tools/Three/README.md`.
 Lager: unter *Labor → Lager* ein Lager anlegen (z. B. 6 × 8), ein Fach anklicken, unterteilen und Inhalte eintragen, oben suchen; mit eigenem
 Claude-Schlüssel (Profil) sucht die KI auch nach verwandten Begriffen und färbt das Regal als Heatmap. Pick-by-Light unter *Einstellungen und LEDs*
-(WLED-Controller, Streben einrichten und testen).
+(WLED-Controller, Streben einrichten und testen). Erreicht der Server die Controller nicht, dort „Der Browser am Regal“ wählen und die
+Controller-Adressen in `Lager:BrowserZiele` eintragen (z. B. `"http://192.168.10.40"`); das klappt in Chrome/Edge nach einmaliger Erlaubnis
+für das lokale Netz.
 Der Katalog (Mock) enthält die Maschinenbau-Studiengänge der Hochschule (Osnabrück und Lingen); Prüfungsordnungen und Prüfungen darin sind erfunden.
 
 Einen Schlüssel zum Testen erzeugt `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -aes-256-cbc -out test.pem`.

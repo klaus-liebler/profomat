@@ -33,6 +33,16 @@ public enum Ledrichtung
     VonUnten,
 }
 
+/// <summary>Wer die WLED-Controller anspricht (FA-809).</summary>
+public enum Ledweg
+{
+    /// <summary>Der ProfOMat-Server schickt die Farben (Server und Controller im selben Netz).</summary>
+    Server,
+
+    /// <summary>Der Browser am Regal schickt die Farben (Controller nur aus dem lokalen Netz erreichbar).</summary>
+    Browser,
+}
+
 /// <summary>
 /// Ein Lager (Wurzel): Raster aus Zeilen × Spalten (Zeile 1 oben, Spalte 1 links). Jedes Element ist ein <see cref="Fach"/>, das sich
 /// wieder in Zeilen × Spalten unterteilen lässt (bis <see cref="MaxTiefe"/> Ebenen). Optional Pick-by-Light: RGB-Leisten an den
@@ -95,6 +105,9 @@ public sealed class Lager
 
     /// <summary>Helligkeit 1–255 (WLED „bri“).</summary>
     public int LedHelligkeit { get; private set; } = 128;
+
+    /// <summary>Ob der Server oder der Browser die Controller ansteuert.</summary>
+    public Ledweg LedWeg { get; private set; }
 
     public IReadOnlyList<Fach> Faecher => faecher;
 
@@ -277,8 +290,13 @@ public sealed class Lager
         return neu;
     }
 
-    public void LedEinstellen(bool aktiv, string? adresse, int helligkeit)
+    public void LedEinstellen(bool aktiv, string? adresse, int helligkeit, Ledweg weg = Ledweg.Server)
     {
+        if (!Enum.IsDefined(weg))
+        {
+            throw new FachlicherFehler("Unbekannter Weg für die LED-Ansteuerung.");
+        }
+
         if (helligkeit is < 1 or > 255)
         {
             throw new FachlicherFehler("Die Helligkeit liegt zwischen 1 und 255.");
@@ -287,6 +305,7 @@ public sealed class Lager
         LedAdresse = Ledadresse.Pruefen(adresse);
         LedAktiv = aktiv;
         LedHelligkeit = helligkeit;
+        LedWeg = weg;
     }
 
     /// <summary>LED-Leiste einer Strebe festlegen oder ändern (Nr. 0 = links von Spalte 1, Nr. n = rechts von Spalte n).</summary>

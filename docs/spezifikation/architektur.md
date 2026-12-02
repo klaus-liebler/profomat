@@ -352,6 +352,13 @@ Budgetzeilen (930300) keine Ausgaben sind.
   JSON-Schema) und eigenem Aufwand (`Ki:SuchAufwand`, Standard `low`), sonst wie FA-720 (Streaming, Ausweichmodelle, Fehlertexte). Die KI sieht
   nur die Kategorien des Lagers (Schritt 1) und die Kandidaten mit ihren Einträgen (Schritt 2), nie das ganze Lager.
 - **WLED (FA-809):** Entscheidung (Klaus, 02.12.2026): Der Server steuert die Controller direkt per HTTP (`WledSteuerung` hinter
-  `ILedsteuerung`). Der Browser schiede aus (Mixed Content von https nach http, Private Network Access), MQTT bräuchte Broker und Paket.
+  `ILedsteuerung`). MQTT bräuchte Broker und Paket.
   Schutz gegen Missbrauch als Proxy: Name auflösen, Loopback/Link-Local/Multicast ablehnen, optional nur `Lager:WledNetze`; Verbindung mit der
   geprüften IP, ohne Weiterleitungen und ohne Proxy. Ein Aufruf je Controller: `seg.i` erst `[0, Länge, "000000"]`, dann die farbigen Bereiche.
+- **WLED aus dem Browser (FA-810):** Ergänzung (Klaus, 02.12.2026), weil der Server das Labornetz oft nicht erreicht. Je Lager wählbar
+  (`Lager.LedWeg`: Server oder Browser). Der Dienst prüft Rechte und berechnet Bild und JSON (`Heatmap.WledJson`, für beide Wege gleich) und
+  liefert beim Weg „Browser“ eine `Ledsendung` mit `Browserauftrag`-Einträgen statt selbst zu senden; `WledBrowser` übergibt sie an `wled.js`
+  (`fetch` mit `targetAddressSpace: "local"`, ohne Cookies, Zeitlimit 4 s), die Rückmeldungen erscheinen wie beim Server. Die CSP lässt in
+  `connect-src` nur die Ziele aus `Lager:BrowserZiele` zu (geprüft: nur `http(s)://host[:port]`, `*.domain` oder `http:`). Grenzen: Mixed
+  Content (https-Seite → http-Controller) erlauben nur Chrome/Edge über Local Network Access mit einmaliger Erlaubnis und nur für lokale
+  Ziele; WLED antwortet auf die CORS-Vorabanfrage selbst (`Access-Control-Allow-Origin: *`).
