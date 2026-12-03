@@ -33,7 +33,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-101 | ✅ | Deploy-Kit (`deploy/server`): framework, self-contained, docker. |
+| WK-101 | ✅ | Deploy-Kit aus webkern, eigene Dateien in `deploy/server`: framework, self-contained, docker. |
 | WK-102 | ✅ | PostgreSQL 17 im eigenen Container, Passwort zufällig je Instanz (`postgres.env`, 0600); Übernahme alter SQLite-Daten per `--sqlite-uebernehmen`. |
 | WK-103 | ✅ | Kestrel nur auf `127.0.0.1` (`systemd/app.service`). |
 | WK-104 | ✅ | `X-Forwarded-*` nur aus konfigurierten Proxy-Netzen. |
@@ -94,7 +94,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown, Rückweg samt Datenbank. Der Kit-Stand weicht von den anderen Systemen ab (`kit-abgleich.ps1`). → NFA-014 |
+| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown, Rückweg samt Datenbank. Kit aus webkern (Submodul `extern/webkern`), hier nur die eigenen Dateien. |
 | WK-502 | ✅ | EF-Migrationen (`Infrastructure/Datenbank/Migrationen`), `--datenbankstand` vor dem Ausrollen. |
 | WK-503 | ✅ | systemd mit `NoNewPrivileges`, `ProtectSystem=strict`, `PrivateTmp`, `UMask=0027`. |
 | WK-504 | ✅ | SHA-256 und SBOM (CycloneDX) je Paket, Prüfung beim Ausrollen (NFA-008). |

@@ -1,11 +1,14 @@
 # Bereitstellung
 
-Läuft auf **https://liebler.iui.hs-osnabrueck.de/profomat** – derselbe Server wie VhsPerfekt, FraktionPerfekt und Podium.
+ProfOMat läuft auf einem Linux-Server hinter nginx als Reverse Proxy. Ausgerollt wird mit dem **Deploy-Kit aus webkern**
+(Submodul `extern/webkern`, Beschreibung und Vertrag: [`extern/webkern/deploy/server/README.md`](../extern/webkern/deploy/server/README.md)).
+ProfOMat-Besonderheiten (Sicherheitsstand, Umstellung SQLite → PostgreSQL, Feldschlüssel, Prüferkonto): [`docs/deploy.md`](../docs/deploy.md).
 
-- `server/` – **gemeinsames Deploy-Kit** der vier Systeme (ProfOMat, FraktionPerfekt, VhsPerfekt, SchulPerfekt), beschrieben in
-  [`server/README.md`](server/README.md); ProfOMat-eigen sind `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`, `nginx/locations.conf`
-- `test/` – Simulation des Kits ohne Server (echtes PostgreSQL im Wegwerf-Container)
+- `server/deploy.ps1` – ruft das Kit auf (alle Optionen: `Get-Help .\extern\webkern\deploy\server\deploy.ps1 -Detailed`)
+- ProfOMat-eigen: `server/konfiguration.env`, `server/umgebung.kit`, `server/umgebung.beispiel`, `server/nginx/locations.conf`
+- Werte des eigenen Servers: `server/konfiguration.lokal.env` (nicht im Repository, Vorlage im Kit: `konfiguration.lokal.env.beispiel`)
+- Simulation des Kits ohne Server: `extern/webkern/deploy/test/simulation.sh` (Aufruf im README des Kits)
 - `docker-compose.yml` – PostgreSQL 17 für Entwicklung und Tests (`127.0.0.1:5443`)
 
-ProfOMat-Besonderheiten (Sicherheitsstand, Umstellung SQLite → PostgreSQL, Feldschlüssel, Prüferkonto): [`docs/deploy.md`](../docs/deploy.md).
-Datenbank und Schlüssel werden **nie** übertragen: Sie liegen nur auf dem Server (Container `profomat-db`, `/var/lib/profomat`).
+Datenbank und Schlüssel werden **nie** übertragen. Geheimnisse (Passwörter, Schlüssel, SAML/OIDC-Geheimnisse) stehen nie im
+Repository, sondern nur auf dem Server (`/etc/profomat/profomat.env`, `/etc/nginx/profomat.htpasswd`).

@@ -52,7 +52,7 @@ WK-Nummer: [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).
 | NFA-011 | Feldschlüssel als systemd-Credential bzw. Docker Secret statt im Schlüsselordner (WK-405). | offen |
 | NFA-012 | Auskunft nach Art. 15 DSGVO als Export je Person; Löschfristen je Datenart nach Prüfungsordnung mit Löschlauf im Vier-Augen-Prinzip (WK-408, WK-409). | offen |
 | NFA-013 | Abhängigkeitsprüfung in der CI; Weiterleitung des Sicherheitsprotokolls an ein SIEM beschrieben; TOM, Vorlagen für Verarbeitungsverzeichnis und DSFA, ASVS-Checkliste (WK-505, WK-602, WK-608). | offen |
-| NFA-014 | Anmeldung auf den gemeinsamen Baustein umstellen (künftig `Webkern.Sicherheit`); Deploy-Kit auf den gemeinsamen Stand bringen (`kit-abgleich.ps1` ohne Abweichung) (WK-301, WK-501). | offen |
+| NFA-014 | Anmeldung auf den gemeinsamen Baustein umstellen (künftig `Webkern.Sicherheit`); Deploy-Kit auf den gemeinsamen Stand bringen (WK-301, WK-501); Kit seit 03.12.2026 nur noch in webkern (`extern/webkern`). | offen |
 
 ## Iteration 1 – Anmeldung mündlicher Drittprüfungen (ATPO § 18 Abs. 1 Satz 3)
 
