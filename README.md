@@ -11,7 +11,7 @@ für den Lasercutter). Aufbau und Leitlinien folgen
 | [`docs/spezifikation/anforderungen.md`](docs/spezifikation/anforderungen.md) | Anforderungen (FA-Nummern), führend |
 | [`docs/spezifikation/architektur.md`](docs/spezifikation/architektur.md) | Aufbau, Entscheidungen (Signaturkette statt PDF), SSO der Hochschule, Katalogabgleich |
 | [`docs/spezifikation/fahrplan.md`](docs/spezifikation/fahrplan.md) | Iterationen und offene Abklärungen |
-| [`docs/sicherheit-und-betrieb.md`](docs/sicherheit-und-betrieb.md) | Sicherheit und Betrieb: ehrlicher Ist-Stand mit Fundstellen |
+| [`docs/sicherheit-und-betrieb.md`](docs/sicherheit-und-betrieb.md) | Sicherheit und Betrieb: Systemprofil und Ist-Stand je WK-Nummer (Zielbild in webkern) |
 
 ## Sicherheit und Betrieb (für Technik)
 
@@ -20,14 +20,16 @@ für den Lasercutter). Aufbau und Leitlinien folgen
 
 | Ebene | Stand in einem Satz |
 |---|---|
-| Netz | Öffentlich erreichbar über `https://liebler.iui.hs-osnabrueck.de/profomat/`, kein VPN und keine IP-Beschränkung; SSH nur aus dem VPN. |
+| Netz | Anwendung und PostgreSQL 17 nur lokal bzw. im Container-Netz; Verwaltung in der Anwendung auf Netze beschränkbar (`Sicherheit:VerwaltungNetze`), Studierendenlinks bleiben öffentlich. |
 | Webserver (nginx) | TLS 1.2/1.3, Umleitung auf HTTPS, `server_tokens off`; HSTS, CSP und Rate-Limits setzt die Anwendung, nicht nginx. |
-| Anwendung | Rechte im Dienst, EF Core, Antiforgery, strenge CSP; Kestrel nur auf `127.0.0.1:5082`. |
+| Anwendung | Rechte im Dienst, EF Core, Antiforgery, strenge CSP; Kestrel nur auf `127.0.0.1`. |
 | Anmeldung | ASP.NET Core Identity: Verfahren je Instanz schaltbar (SAML, OIDC, Passwort + TOTP, Passkey); TOTP Pflicht für Systemverwaltung und Studiendekanat; Sperre nach Fehlversuchen. **SAML an den IdP der Hochschule noch nicht angebunden.** |
 | Daten | PostgreSQL 17 nur lokal bzw. im Container-Netz, eigenes Passwort je Instanz; **Feldverschlüsselung** (AES-256-GCM) für Matrikelnummern und Noten mündlicher Prüfungen; Sicherungen mit `age` verschlüsselbar (auf dem Server noch einzurichten). |
 | Betrieb | systemd mit Härtung, Sicherung mit Rücksicherungsprobe, automatischer Rückweg; Gesundheitsendpunkte, OpenTelemetry und `/metrics` vorbereitet (Standard aus); Sicherheitsprotokoll und Rolle Revision. |
 
-Ausführlich mit Fundstellen im Code und offenen Punkten: [sicherheit-und-betrieb.md](docs/sicherheit-und-betrieb.md).
+Systemprofil und Stand je Anforderung mit Fundstellen im Code: [sicherheit-und-betrieb.md](docs/sicherheit-und-betrieb.md).
+Zielbild, Anforderungen und [Präsentation (PDF)](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)
+gelten gemeinsam für alle Anwendungen auf Basis von webkern.
 
 ## Starten
 

@@ -33,6 +33,10 @@ Aufbau, Leitlinien und Bausteine wie VhsPerfekt/FraktionPerfekt. FA-/NFA-Nummern
 
 ## Sicherheit und Betrieb (nicht-funktional, Zielbild Stufe 2)
 
+Zielbild und Anforderungen `WK-…` gelten gemeinsam für alle Systeme auf Basis von webkern
+([Anforderungen](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/anforderungen.md)); Stand je
+WK-Nummer: [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).
+
 | Nr. | Anforderung | Stand |
 |---|---|---|
 | NFA-001 | Feldverschlüsselung besonders schutzbedürftiger Daten (Matrikelnummern in Drittprüfungen, Klausuren, Hausarbeiten und mündlichen Prüfungen; Endnote, Abweichungsbegründung und Bemerkungen der mündlichen Prüfungen): AES-256-GCM in der Anwendung, transparent für den Fachcode; jeder Wert trägt die Schlüsselversion (Wechsel im laufenden Betrieb, Bestand wird beim Start neu verschlüsselt). Matrikelnummern deterministisch (eindeutige Indizes), sonst zufällige Nonce. Schlüssel aus systemd-Credential bzw. Docker Secret. | umgesetzt |
@@ -43,6 +47,12 @@ Aufbau, Leitlinien und Bausteine wie VhsPerfekt/FraktionPerfekt. FA-/NFA-Nummern
 | NFA-006 | Verwaltung je Instanz auf Netze beschränkbar (`Sicherheit:VerwaltungNetze`, Standard aus); persönliche Links der Studierenden bleiben von überall erreichbar. | umgesetzt |
 | NFA-007 | Sicherung: Rücksicherungsprobe bei jeder Sicherung, Verschlüsselung mit `age` (öffentlicher Schlüssel konfigurierbar, privater offline), Kopie außer Haus (rsync/rclone), Statusdatei für den Sicherheitsbericht. | umgesetzt (auf dem Server noch nicht eingerichtet) |
 | NFA-008 | Pakete: SHA-256-Prüfsumme und Stückliste (SBOM, CycloneDX) je Version; `ausrollen.sh` prüft die Prüfsumme vor jeder Änderung. `security.txt` (RFC 9116) aus der Konfiguration; befristetes Serverkonto `pruefer` (nur lesende sudo-Befehle). | umgesetzt |
+| NFA-009 | Uploads nach Größe, Endung und Dateisignatur prüfen; CSV-Exporte mit Formelschutz, XML ohne DTD (webkern WK-206). | offen |
+| NFA-010 | Vier-Augen-Prinzip für Löschläufe und Massenexporte; ausgewiesenes Notfallkonto; erstes Konto nur mit einmaligem Einrichtungscode vom Server statt „wer zuerst kommt“ (WK-314 bis WK-316). | offen |
+| NFA-011 | Feldschlüssel als systemd-Credential bzw. Docker Secret statt im Schlüsselordner (WK-405). | offen |
+| NFA-012 | Auskunft nach Art. 15 DSGVO als Export je Person; Löschfristen je Datenart nach Prüfungsordnung mit Löschlauf im Vier-Augen-Prinzip (WK-408, WK-409). | offen |
+| NFA-013 | Abhängigkeitsprüfung in der CI; Weiterleitung des Sicherheitsprotokolls an ein SIEM beschrieben; TOM, Vorlagen für Verarbeitungsverzeichnis und DSFA, ASVS-Checkliste (WK-505, WK-602, WK-608). | offen |
+| NFA-014 | Anmeldung auf den gemeinsamen Baustein umstellen (künftig `Webkern.Sicherheit`); Deploy-Kit auf den gemeinsamen Stand bringen (`kit-abgleich.ps1` ohne Abweichung) (WK-301, WK-501). | offen |
 
 ## Iteration 1 – Anmeldung mündlicher Drittprüfungen (ATPO § 18 Abs. 1 Satz 3)
 
