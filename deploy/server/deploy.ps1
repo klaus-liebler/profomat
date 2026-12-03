@@ -7,5 +7,15 @@
     .\deploy\server\deploy.ps1 -Server admin@host.example.org -NurPruefen
 #>
 $kit = Join-Path $PSScriptRoot "..\..\extern\webkern\deploy\server\deploy.ps1"
-if (-not (Test-Path $kit)) { throw "Deploy-Kit fehlt (Submodul extern/webkern) – erst: git submodule update --init --recursive" }
-& $kit -Anwendung $PSScriptRoot @args
+if (-not (Test-Path $kit)) {
+    Write-Host "✗ Deploy-Kit fehlt (Submodul extern/webkern) – erst: git submodule update --init --recursive" -ForegroundColor Red
+    exit 1
+}
+try {
+    & $kit -Anwendung $PSScriptRoot @args
+} catch {
+    # z. B. unbekannte Option oder ungültiger Wert: klare Meldung statt PowerShell-Fehlerblock
+    Write-Host ("✗ " + $_.Exception.Message) -ForegroundColor Red
+    exit 1
+}
+if (-not $?) { exit 1 }
