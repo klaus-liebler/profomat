@@ -43,15 +43,15 @@
             @for (var v = unten; v <= oben; v += schritt)
             {
                 <line class="@(v == 0 ? "pm-za-null" : "pm-za-gitter")" x1="@F(Links)" x2="@F(Breite - Rechts)" y1="@F(Y(v))" y2="@F(Y(v))" />
-                @T(Links - 8, Y(v) + 4, "pm-za-achse", Kurz(v), "end")
+                @SvgText(Links - 8, Y(v) + 4, "pm-za-achse", Kurz(v), "end")
             }
             @for (var i = 0; i < n; i++)
             {
                 var m = Achse.Monate[i];
-                @T(X(i), Hoehe - Unten + 16, "pm-za-achse", m.ToString("MMM", De), "middle")
+                @SvgText(X(i), Hoehe - Unten + 16, "pm-za-achse", m.ToString("MMM", De), "middle")
                 @if (i == 0 || m.Month == 1)
                 {
-                    @T(X(i), Hoehe - Unten + 30, "pm-za-achse pm-za-jahr", m.Year.ToString(CultureInfo.InvariantCulture), "middle")
+                    @SvgText(X(i), Hoehe - Unten + 30, "pm-za-achse pm-za-jahr", m.Year.ToString(CultureInfo.InvariantCulture), "middle")
                 }
             }
 
@@ -95,12 +95,12 @@
                     @foreach (var (p, i) in aktiv.Where(x => x.p.Grenze is not null))
                     {
                         <line class="pm-za-grenze" x1="@F(X(i) - 14)" x2="@F(X(i) + 14)" y1="@F(Y(p.Grenze!.Value))" y2="@F(Y(p.Grenze.Value))" />
-                        @T(X(i), Y(p.Grenze.Value) - 6, "pm-za-marke", "Grenze", "middle")
+                        @SvgText(X(i), Y(p.Grenze.Value) - 6, "pm-za-marke", "Grenze", "middle")
                     }
                     @foreach (var (p, i) in aktiv.Where(x => x.p.Verfaellt is not null))
                     {
                         <circle class="pm-za-verfall" cx="@F(X(i))" cy="@F(Y(p.Frei))" r="5" stroke="@Farbe(r.Topf)" />
-                        @T(X(i), Y(p.Frei) - 10, "pm-za-krit", "✕ verfällt " + Kurz(p.Verfaellt!.Value), "middle")
+                        @SvgText(X(i), Y(p.Frei) - 10, "pm-za-krit", "✕ verfällt " + Kurz(p.Verfaellt!.Value), "middle")
                     }
                     etiketten.Add((r.Topf, aktiv[^1].i == n - 1 ? Breite - Rechts + 10 : X(aktiv[^1].i) + 10, Y(aktiv[^1].p.Frei)));
                 }
@@ -116,7 +116,7 @@
                     }
 
                     <circle cx="@F(x0)" cy="@F(y - 4)" r="3.5" fill="@Farbe(topf)" />
-                    @T(x0 + 7, y, "pm-za-name", Name(topf))
+                    @SvgText(x0 + 7, y, "pm-za-name", Name(topf))
                 }
             }
 
@@ -204,7 +204,7 @@
     private static string Name(Topf t) => t.Kennung;
 
     /// <summary>SVG-&lt;text&gt; (in Razor reserviert) als kodiertes Markup.</summary>
-    private static MarkupString T(double x, double y, string klasse, string inhalt, string? anker = null)
+    private static MarkupString SvgText(double x, double y, string klasse, string inhalt, string? anker = null)
         => new($"<text x=\"{F(x)}\" y=\"{F(y)}\" class=\"{klasse}\"{(anker is null ? "" : $" text-anchor=\"{anker}\"")}>{System.Net.WebUtility.HtmlEncode(inhalt)}</text>");
 
     private static string F(double d) => d.ToString("0.#", CultureInfo.InvariantCulture);

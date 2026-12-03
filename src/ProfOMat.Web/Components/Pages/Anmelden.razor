@@ -15,12 +15,11 @@
 @inject ProfOMat.Web.Betrieb.Kennzahlen Kennzahlen
 @* Anmeldeverfahren als getrennte Kacheln; welche erscheinen, legt die Konfiguration der Instanz fest (Abschnitt „Anmeldung“). *@
 
-<PageTitle>@(ersteinrichtung ? "Ersteinrichtung" : "Anmelden") · ProfOMat</PageTitle>
+<PageTitle>@(ersteinrichtung ? T["Ersteinrichtung"] : T["Anmelden"]) · ProfOMat</PageTitle>
 
 <div class="pm-login pm-login-weit">
-    <div class="pm-row"><span class="pm-brand-zeichen">P</span><h1>@(ersteinrichtung ? "Ersteinrichtung" : "Anmelden")</h1></div>
-    <p class="pm-muted">Für Lehrende, Studiendekanat und Verwaltung. Studierende brauchen keine Anmeldung: Für den Antrag auf mündliche
-        Drittprüfung schickt ihnen die Erstprüferin bzw. der Erstprüfer einen persönlichen Link.</p>
+    <div class="pm-row"><span class="pm-brand-zeichen">P</span><h1>@(ersteinrichtung ? T["Ersteinrichtung"] : T["Anmelden"])</h1></div>
+    <p class="pm-muted">@T["Für Lehrende, Studiendekanat und Verwaltung. Studierende brauchen keine Anmeldung: Für den Antrag auf mündliche Drittprüfung schickt ihnen die Erstprüferin bzw. der Erstprüfer einen persönlichen Link."]</p>
 
     @if (fehler is not null)
     {
@@ -30,30 +29,29 @@
     @if (ersteinrichtung)
     {
         <div class="pm-alert pm-warn">
-            Es gibt noch kein Konto. Legen Sie jetzt das erste Konto der <b>Systemverwaltung</b> an – danach ist die Ersteinrichtung gesperrt;
-            weitere Kolleginnen und Kollegen laden Sie unter <i>Verwaltung → Konten</i> per Einladungslink ein. Gleich im Anschluss richten Sie den
-            zweiten Faktor (Authenticator-App) ein; für die Systemverwaltung ist er Pflicht.
+            @Hervorhebung.Fett(T["Es gibt noch kein Konto. Legen Sie jetzt das erste Konto der {0} an – danach ist die Ersteinrichtung gesperrt."], T["Systemverwaltung"])
+            @Hervorhebung.Kursiv(T["Weitere Kolleginnen und Kollegen laden Sie unter {0} per Einladungslink ein. Gleich im Anschluss richten Sie den zweiten Faktor (Authenticator-App) ein; für die Systemverwaltung ist er Pflicht."], T["Verwaltung → Konten"])
         </div>
         <form method="post" @formname="einrichtung" @onsubmit="EinrichtenAsync" class="pm-fields">
             <AntiforgeryToken />
-            <div class="pm-field"><label class="pm-lbl" for="e-kennung">Kennung</label>
-                <input id="e-kennung" name="EKennung" class="pm-input" autocomplete="username" required value="@EKennung" placeholder="z. B. liebler" /></div>
-            <div class="pm-field"><label class="pm-lbl" for="e-titel">Titel</label>
+            <div class="pm-field"><label class="pm-lbl" for="e-kennung">@T["Kennung"]</label>
+                <input id="e-kennung" name="EKennung" class="pm-input" autocomplete="username" required value="@EKennung" placeholder="@T["z. B. mustermann"]" /></div>
+            <div class="pm-field"><label class="pm-lbl" for="e-titel">@T["Titel"]</label>
                 <input id="e-titel" name="ETitel" class="pm-input" value="@ETitel" placeholder="Prof. Dr." /></div>
-            <div class="pm-field"><label class="pm-lbl" for="e-vorname">Vorname</label>
+            <div class="pm-field"><label class="pm-lbl" for="e-vorname">@T["Vorname"]</label>
                 <input id="e-vorname" name="EVorname" class="pm-input" autocomplete="given-name" value="@EVorname" /></div>
-            <div class="pm-field"><label class="pm-lbl" for="e-nachname">Nachname</label>
+            <div class="pm-field"><label class="pm-lbl" for="e-nachname">@T["Nachname"]</label>
                 <input id="e-nachname" name="ENachname" class="pm-input" autocomplete="family-name" required value="@ENachname" /></div>
-            <div class="pm-field pm-field-weit"><label class="pm-lbl" for="e-mail">Mail</label>
+            <div class="pm-field pm-field-weit"><label class="pm-lbl" for="e-mail">@T["Mail"]</label>
                 <input id="e-mail" name="EMail" type="email" class="pm-input" autocomplete="email" required value="@EMail" /></div>
-            <div class="pm-field"><label class="pm-lbl" for="e-pw">Passwort (mind. @KontoDienst.MinPasswortLaenge Zeichen)</label>
+            <div class="pm-field"><label class="pm-lbl" for="e-pw">@T["Passwort (mind. {0} Zeichen)", KontoDienst.MinPasswortLaenge]</label>
                 <input id="e-pw" name="EPasswort" type="password" class="pm-input" autocomplete="new-password" required minlength="@KontoDienst.MinPasswortLaenge" /></div>
-            <div class="pm-field"><label class="pm-lbl" for="e-pw2">Passwort wiederholen</label>
+            <div class="pm-field"><label class="pm-lbl" for="e-pw2">@T["Passwort wiederholen"]</label>
                 <input id="e-pw2" name="EPasswort2" type="password" class="pm-input" autocomplete="new-password" required /></div>
             <div class="pm-field pm-field-weit">
-                <label class="pm-check"><input type="checkbox" name="EPruefende" value="true" checked /> Ich prüfe auch selbst (Rolle Prüfende)</label>
+                <label class="pm-check"><input type="checkbox" name="EPruefende" value="true" checked /> @T["Ich prüfe auch selbst (Rolle Prüfende)"]</label>
             </div>
-            <div class="pm-field pm-field-weit"><div><button type="submit" class="pm-btn pm-btn-haupt">Konto anlegen und weiter</button></div></div>
+            <div class="pm-field pm-field-weit"><div><button type="submit" class="pm-btn pm-btn-haupt">@T["Konto anlegen und weiter"]</button></div></div>
         </form>
     }
     else
@@ -63,71 +61,68 @@
             {
                 <section class="pm-kachel" aria-labelledby="k-saml">
                     <h2 id="k-saml">@Angebot.SamlName</h2>
-                    <p class="pm-small pm-muted">Single Sign-on über den Anmeldedienst der Hochschule (SAML, Shibboleth). Passwort und zweiten Faktor prüft
-                        der Anmeldedienst.</p>
-                    <a class="pm-btn pm-btn-haupt pm-kachel-knopf" href="@ExternLink("saml")">Mit @Angebot.SamlName anmelden</a>
+                    <p class="pm-small pm-muted">@T["Single Sign-on über den Anmeldedienst der Hochschule (SAML, Shibboleth). Passwort und zweiten Faktor prüft der Anmeldedienst."]</p>
+                    <a class="pm-btn pm-btn-haupt pm-kachel-knopf" href="@ExternLink("saml")">@T["Mit {0} anmelden", Angebot.SamlName]</a>
                 </section>
             }
             @if (Angebot.Hat(Anmeldeverfahren.Oidc))
             {
                 <section class="pm-kachel" aria-labelledby="k-oidc">
                     <h2 id="k-oidc">@Angebot.OidcName</h2>
-                    <p class="pm-small pm-muted">Single Sign-on über den Identitätsdienst Ihrer Einrichtung (OpenID Connect).</p>
-                    <a class="pm-btn pm-btn-haupt pm-kachel-knopf" href="@ExternLink("oidc")">Mit @Angebot.OidcName anmelden</a>
+                    <p class="pm-small pm-muted">@T["Single Sign-on über den Identitätsdienst Ihrer Einrichtung (OpenID Connect)."]</p>
+                    <a class="pm-btn pm-btn-haupt pm-kachel-knopf" href="@ExternLink("oidc")">@T["Mit {0} anmelden", Angebot.OidcName]</a>
                 </section>
             }
             @if (Angebot.Hat(Anmeldeverfahren.Passkey))
             {
                 <section class="pm-kachel" aria-labelledby="k-passkey">
                     <h2 id="k-passkey">Passkey</h2>
-                    <p class="pm-small pm-muted">Ohne Passwort und sicher gegen Phishing: Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Einen Passkey
-                        legen Sie nach der ersten Anmeldung unter <i>Profil → Anmeldung und Sicherheit</i> an.</p>
+                    <p class="pm-small pm-muted">@Hervorhebung.Kursiv(T["Ohne Passwort und sicher gegen Phishing: Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Einen Passkey legen Sie nach der ersten Anmeldung unter {0} an."], T["Profil → Anmeldung und Sicherheit"])</p>
                     <form method="post" @formname="passkey" @onsubmit="PasskeyAsync" class="pm-kachel-form">
                         <AntiforgeryToken />
                         <input type="hidden" name="Anmeldedaten" />
                         <p class="pm-small pm-muted" data-passkey-status role="status"></p>
-                        <button type="button" class="pm-btn pm-btn-haupt pm-kachel-knopf" data-passkey="anmelden" data-optionen="anmelden/passkey/optionen">Mit Passkey anmelden</button>
+                        <button type="button" class="pm-btn pm-btn-haupt pm-kachel-knopf" data-passkey="anmelden" data-optionen="anmelden/passkey/optionen">@T["Mit Passkey anmelden"]</button>
                     </form>
                 </section>
             }
             @if (Angebot.Hat(Anmeldeverfahren.Passwort))
             {
                 <section class="pm-kachel" aria-labelledby="k-passwort">
-                    <h2 id="k-passwort">Kennung und Passwort</h2>
+                    <h2 id="k-passwort">@T["Kennung und Passwort"]</h2>
                     <form method="post" @formname="passwort" @onsubmit="PasswortAsync" class="pm-kachel-form">
                         <AntiforgeryToken />
                         <div class="pm-field">
-                            <label class="pm-lbl" for="kennung">Kennung</label>
+                            <label class="pm-lbl" for="kennung">@T["Kennung"]</label>
                             <input id="kennung" name="Kennung" class="pm-input" autocomplete="username" required value="@Kennung" />
                         </div>
                         <div class="pm-field">
-                            <label class="pm-lbl" for="pw">Passwort</label>
+                            <label class="pm-lbl" for="pw">@T["Passwort"]</label>
                             <input id="pw" name="Passwort" type="password" class="pm-input" autocomplete="current-password" required />
                         </div>
-                        <div><button type="submit" class="pm-btn pm-btn-haupt">Anmelden</button></div>
+                        <div><button type="submit" class="pm-btn pm-btn-haupt">@T["Anmelden"]</button></div>
                     </form>
-                    <p class="pm-small pm-muted">Systemverwaltung und Studiendekanat geben danach einen Code aus der Authenticator-App ein.
-                        Neu hier oder Passwort vergessen? Die Systemverwaltung schickt Ihnen einen Einladungs- bzw. Passwort-Link.</p>
+                    <p class="pm-small pm-muted">@T["Systemverwaltung und Studiendekanat geben danach einen Code aus der Authenticator-App ein. Neu hier oder Passwort vergessen? Die Systemverwaltung schickt Ihnen einen Einladungs- bzw. Passwort-Link."]</p>
                 </section>
             }
         </div>
         @if (Angebot.Verfahren.Count == 0)
         {
-            <div class="pm-alert pm-warn">Für diese Instanz ist kein Anmeldeverfahren freigeschaltet (Konfiguration „Anmeldung:Verfahren“).</div>
+            <div class="pm-alert pm-warn">@T["Für diese Instanz ist kein Anmeldeverfahren freigeschaltet (Konfiguration „Anmeldung:Verfahren“)."]</div>
         }
     }
 
     @if (Angebot.Testanmeldung && !ersteinrichtung)
     {
-        <h2>Testanmeldung (nur Entwicklung)</h2>
+        <h2>@T["Testanmeldung (nur Entwicklung)"]</h2>
         <form method="post" @formname="test" @onsubmit="TestAsync">
             <AntiforgeryToken />
             <div class="pm-list">
                 @foreach (var k in konten)
                 {
                     <div>
-                        <span class="pm-grow"><b>@k.Anzeigename</b><br /><span class="pm-small pm-muted">@string.Join(", ", k.Rollen.Select(r => r.Rolle.Anzeigename()))</span></span>
-                        <button type="submit" name="Test" value="@k.Id" class="pm-btn">Anmelden</button>
+                        <span class="pm-grow"><b><bdi>@k.Anzeigename</bdi></b><br /><span class="pm-small pm-muted">@string.Join(", ", k.Rollen.Select(r => T[r.Rolle.Anzeigename()]))</span></span>
+                        <button type="submit" name="Test" value="@k.Id" class="pm-btn">@T["Anmelden"]</button>
                     </div>
                 }
             </div>
@@ -211,7 +206,7 @@
         var kennung = Kennung ?? "";
         if (Bremse.Wartezeit(Ip, kennung) is { } warten)
         {
-            fehler = $"Zu viele Fehlversuche. Bitte in {Math.Ceiling(warten.TotalSeconds):0} s erneut versuchen.";
+            fehler = T["Zu viele Fehlversuche. Bitte in {0:0} s erneut versuchen.", Math.Ceiling(warten.TotalSeconds)];
             return;
         }
 
@@ -222,8 +217,8 @@
             Kennzahlen.Fehlversuche.Add(1, new KeyValuePair<string, object?>("verfahren", "Passwort"));
             Log.LogWarning("Anmeldung mit Passwort fehlgeschlagen ({Ergebnis})", pruefung.Ergebnis);
             fehler = pruefung.Ergebnis == Passwortergebnis.VoruebergehendGesperrt
-                ? "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt. Bitte später erneut versuchen."
-                : "Kennung oder Passwort stimmen nicht.";
+                ? T["Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt. Bitte später erneut versuchen."]
+                : T["Kennung oder Passwort stimmen nicht."];
             return;
         }
 
@@ -235,7 +230,7 @@
     {
         if (!Angebot.Hat(Anmeldeverfahren.Passkey) || string.IsNullOrEmpty(Anmeldedaten))
         {
-            fehler = "Passkey-Anmeldung nicht möglich.";
+            fehler = T["Passkey-Anmeldung nicht möglich."];
             return;
         }
 
@@ -245,7 +240,7 @@
             Log.LogWarning("Anmeldung mit Passkey fehlgeschlagen: {Grund}", ergebnis.Failure?.Message);
             Kennzahlen.Fehlversuche.Add(1, new KeyValuePair<string, object?>("verfahren", "Passkey"));
             await Sicherheitsprotokoll.EintragenAsync("Anmeldung.Fehlversuch", null, "Passkey nicht erkannt");
-            fehler = "Dieser Passkey wurde nicht erkannt. Bitte erneut versuchen oder ein anderes Verfahren wählen.";
+            fehler = T["Dieser Passkey wurde nicht erkannt. Bitte erneut versuchen oder ein anderes Verfahren wählen."];
             return;
         }
 
@@ -257,7 +252,7 @@
     {
         if (EPasswort != EPasswort2)
         {
-            fehler = "Die beiden Passwörter stimmen nicht überein.";
+            fehler = T["Die beiden Passwörter stimmen nicht überein."];
             return;
         }
 
@@ -266,7 +261,7 @@
             var benutzer = await Konten.ErsteinrichtenAsync(new Kontoangaben(EKennung ?? "", ETitel, EVorname ?? "", ENachname ?? "", EMail ?? ""),
                 EPasswort ?? "", EPruefende);
             Log.LogInformation("Ersteinrichtung: Konto {Konto} angelegt", Pseudonym.Id(benutzer.KontoIdPflicht));
-            var konto = await Konten.AktivesKontoAsync(benutzer.KontoIdPflicht) ?? throw new FachlicherFehler("Das Konto ist gesperrt.");
+            var konto = await Konten.AktivesKontoAsync(benutzer.KontoIdPflicht) ?? throw new FachlicherFehler(T["Das Konto ist gesperrt."]);
             Navigation.NavigateTo(await Abschluss.AbschliessenAsync(HttpContext, konto, Anmeldeart.Passwort, false, null));
         }
         catch (FachlicherFehler ex)
@@ -280,7 +275,7 @@
     {
         if (!Angebot.Testanmeldung || Test is not { } id || await Konten.AktivesKontoAsync(id) is not { } konto)
         {
-            fehler = "Testanmeldung nicht möglich.";
+            fehler = T["Testanmeldung nicht möglich."];
             return;
         }
 

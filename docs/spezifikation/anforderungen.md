@@ -53,6 +53,7 @@ WK-Nummer: [sicherheit-und-betrieb.md](../sicherheit-und-betrieb.md).
 | NFA-012 | Auskunft nach Art. 15 DSGVO als Export je Person; Löschfristen je Datenart nach Prüfungsordnung mit Löschlauf im Vier-Augen-Prinzip (WK-408, WK-409). | offen |
 | NFA-013 | Abhängigkeitsprüfung in der CI; Weiterleitung des Sicherheitsprotokolls an ein SIEM beschrieben; TOM, Vorlagen für Verarbeitungsverzeichnis und DSFA, ASVS-Checkliste (WK-505, WK-602, WK-608). | offen |
 | NFA-014 | Anmeldung auf den gemeinsamen Baustein umstellen (künftig `Webkern.Sicherheit`); Deploy-Kit auf den gemeinsamen Stand bringen (WK-301, WK-501); Kit seit 03.12.2026 nur noch in webkern (`extern/webkern`). | offen |
+| NFA-015 | Mehrsprachige Oberfläche (webkern WK-701 bis WK-709): Deutsch, wählbar auch Englisch, Spanisch, Arabisch (rechts nach links) und Ukrainisch; Wahl je Konto, Cookie oder Browser. Kopf, Menü, Befehlssuche, Anmeldung, zweiter Faktor und Fehlerseiten über Sprachpakete (`Sprachen/*.po`, erste Übersetzung maschinell); Seiteninhalte folgen schrittweise. Formate, Dokumente, Unterschriften und Protokoll bleiben deutsch. | Rahmen umgesetzt 03.12.2026 |
 
 ## Iteration 1 – Anmeldung mündlicher Drittprüfungen (ATPO § 18 Abs. 1 Satz 3)
 

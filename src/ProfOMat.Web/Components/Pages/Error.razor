@@ -4,13 +4,13 @@
 @layout LeeresLayout
 @using System.Diagnostics
 
-<PageTitle>Fehler · ProfOMat</PageTitle>
+<PageTitle>@T["Fehler"] · ProfOMat</PageTitle>
 
 <div class="pm-login">
-    <h1>Es ist ein Fehler aufgetreten</h1>
-    <p>Bitte noch einmal versuchen. Bleibt der Fehler, diese Kennung an die Systemverwaltung geben:</p>
-    <p><code>@RequestId</code></p>
-    <a href="">Zur Startseite</a>
+    <h1>@T["Es ist ein Fehler aufgetreten"]</h1>
+    <p>@T["Bitte noch einmal versuchen. Bleibt der Fehler, diese Kennung an die Systemverwaltung geben:"]</p>
+    <p><code dir="ltr">@RequestId</code></p>
+    <a href="">@T["Zur Startseite"]</a>
 </div>
 
 @code {

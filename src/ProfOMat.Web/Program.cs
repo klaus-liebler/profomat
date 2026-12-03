@@ -41,6 +41,8 @@ var schluesselOrdner = Path.Combine(builder.Environment.ContentRootPath, builder
 
 // Anmeldung über ASP.NET Core Identity; die Verfahren (SAML, OIDC, Passwort + TOTP, Passkey) schaltet die Konfiguration je Instanz frei.
 builder.Services.AddProfOMatAnmeldung(builder.Configuration, schluesselOrdner, builder.Environment.IsDevelopment());
+// Mehrsprachige Oberfläche (webkern, WK-701 ff.): Sprachpakete dieses Systems vor denen von webkern.
+Webkern.Oberflaeche.Sprache.SprachenErweiterungen.AddWebkernSprachen(builder.Services, builder.Configuration, typeof(ProfOMat.Web.Components.App).Assembly);
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, Sitzungspruefung>();
@@ -189,13 +191,13 @@ app.UseSerilogRequestLogging(o =>
     o.EnrichDiagnosticContext = (d, http) => d.Set("Pfad", Pfadmaske.Maskieren(http.Request.Path.Value));
 });
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseRequestLocalization("de-DE");
 if (app.Services.GetRequiredService<Anmeldeangebot>().Hat(ProfOMat.Application.Konten.Anmeldeverfahren.Saml))
 {
     app.UseSamlFehler();
 }
 
 app.UseAuthentication();
+Webkern.Oberflaeche.Sprache.SprachenErweiterungen.UseWebkernSprachen(app);   // Sprache je Anfrage (Konto, Cookie, Browser); Formate bleiben deutsch
 app.UseAuthorization();
 app.UseAntiforgery();
 app.MapStaticAssets();
@@ -203,6 +205,7 @@ app.MapStaticAssets();
 app.MapProfOMatBetrieb();
 
 app.MapAnmeldung();
+Webkern.Oberflaeche.Sprache.SprachenErweiterungen.MapWebkernSprachen(app);
 
 // Sicherheitsbericht für Prüfende (Revision, Systemverwaltung); der Abruf steht im Sicherheitsprotokoll
 app.MapGet("/revision/sicherheitsbericht.json", async (HttpContext http, ProfOMat.Application.Betrieb.RevisionDienst revision) =>

@@ -15,7 +15,7 @@
 
 <div class="webkern-suche" role="search" @onfocusout="ZuklappenSpaeter">
     <input id="@Id" type="search" @bind="text" @bind:event="oninput" @bind:after="SuchenVerzoegert" @onkeydown="Taste" autocomplete="off"
-           placeholder="@Platzhalter" aria-label="Ansichten, Befehle und Teile im Lager suchen" role="combobox" aria-keyshortcuts="@Aria" aria-autocomplete="list"
+           placeholder="@T[Platzhalter]" aria-label="@T["Ansichten, Befehle und Teile im Lager suchen"]" role="combobox" aria-keyshortcuts="@Aria" aria-autocomplete="list"
            aria-expanded="@(offen ? "true" : "false")" aria-controls="@($"{Id}-liste")"
            aria-activedescendant="@(offen && eintraege.Count > 0 ? $"{Id}-{markiert}" : null)" />
     @if (offen && !string.IsNullOrWhiteSpace(text))
@@ -23,17 +23,17 @@
         <div class="webkern-suche-liste" id="@($"{Id}-liste")" role="listbox">
             @if (!fertig)
             {
-                <div class="webkern-suche-leer">Suche …</div>
+                <div class="webkern-suche-leer">@T["Suche …"]</div>
             }
             else if (!eintraege.Any(e => e.Gruppe != WeiterGruppe))
             {
-                <div class="webkern-suche-leer">Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager.</div>
+                <div class="webkern-suche-leer">@T["Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager."]</div>
             }
             @foreach (var (e, i) in eintraege.Select((e, i) => (e, i)))
             {
                 @if (i == 0 || eintraege[i - 1].Gruppe != e.Gruppe)
                 {
-                    <div class="webkern-suche-gruppe">@e.Gruppe</div>
+                    <div class="webkern-suche-gruppe">@T[e.Gruppe]</div>
                 }
                 <a id="@($"{Id}-{i}")" href="@(e.Ziel ?? "")" role="option" class="webkern-suche-treffer @(i == markiert ? "markiert" : "")"
                    aria-selected="@(i == markiert ? "true" : "false")" @onmousedown="() => OeffnenAsync(e)" @onmousedown:preventDefault @onclick:preventDefault>
@@ -45,7 +45,7 @@
                     }
                 </a>
             }
-            <div class="webkern-suche-hinweis"><kbd>↑</kbd> <kbd>↓</kbd> wählen · <kbd>Enter</kbd> öffnet · <kbd>Esc</kbd> schließt · <kbd>?</kbd> alle Kürzel</div>
+            <div class="webkern-suche-hinweis"><kbd>↑</kbd> <kbd>↓</kbd> @T["wählen"] · <kbd>Enter</kbd> @T["öffnet"] · <kbd>Esc</kbd> @T["schließt"] · <kbd>?</kbd> @T["alle Kürzel"]</div>
         </div>
     }
 </div>
@@ -64,7 +64,7 @@
     public string Id { get; set; } = "webkern-suche";
 
     [Parameter]
-    public string Platzhalter { get; set; } = "Ansicht, Befehl oder Teil suchen … (Strg+K)";
+    public string Platzhalter { get; set; } = Webkern.Sprache.Texte.N("Ansicht, Befehl oder Teil suchen … (Strg+K)");
 
     [Parameter]
     public int Hoechstens { get; set; } = 8;
@@ -79,7 +79,7 @@
     private string? Aria => Suche.Register.Suchfeld is { Kuerzel.Count: > 0 } s ? string.Join(' ', s.Kuerzel.Select(k => k.Aria)) : null;
 
     /// <summary>Gruppe des letzten Eintrags „In allen Lagern suchen …“ (Link zur Lager-Übersicht mit dem Begriff).</summary>
-    private const string WeiterGruppe = "Weitersuchen";
+    private const string WeiterGruppe = "Weitersuchen";   // T["Weitersuchen"]
 
     private async Task SuchenVerzoegert()
     {
@@ -117,8 +117,8 @@
             token.ThrowIfCancellationRequested();
             eintraege =
             [
-                .. befehle.Select(t => new Eintrag("Befehle", t.Befehl.Titel, t.Befehl.Bereich, t.Befehl.KuerzelText, t.Befehl.Ziel, t.Befehl)),
-                .. funde.Select(f => new Eintrag("Im Lager", f.Text, $"{f.Lager} · Fach {f.Kennung}", null,
+                .. befehle.Select(t => new Eintrag(Webkern.Sprache.Texte.N("Befehle"), t.Befehl.Titel, t.Befehl.Bereich, t.Befehl.KuerzelText, t.Befehl.Ziel, t.Befehl)),
+                .. funde.Select(f => new Eintrag(Webkern.Sprache.Texte.N("Im Lager"), f.Text, T["{0} · Fach {1}", f.Lager, f.Kennung], null,
                     $"lager/{f.LagerId}?fach={f.FachId}&suche={Uri.EscapeDataString(eingabe.Trim())}", null)),
             ];
             if (benutzer.Identity?.IsAuthenticated == true)
@@ -136,11 +136,11 @@
     }
 
     /// <summary>Letzter Eintrag „In allen Lagern suchen …“ – ein normaler Eintrag, damit ↑/↓ und Enter ihn erreichen.</summary>
-    private static IEnumerable<Eintrag> Weiter(string? eingabe)
+    private IEnumerable<Eintrag> Weiter(string? eingabe)
     {
         if (Lagersuche.Woerter(eingabe).Length > 0)
         {
-            yield return new Eintrag(WeiterGruppe, "In allen Lagern suchen, auch unscharf mit KI …", "Lager", null,
+            yield return new Eintrag(WeiterGruppe, T["In allen Lagern suchen, auch unscharf mit KI …"], T["Lager"], null,
                 $"lager?suche={Uri.EscapeDataString(eingabe!.Trim())}", null);
         }
     }

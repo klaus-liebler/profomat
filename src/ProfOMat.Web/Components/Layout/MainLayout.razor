@@ -10,26 +10,26 @@
     <aside class="pm-side">
         <a class="pm-brand" href="">
             <span class="pm-brand-zeichen" aria-hidden="true">P</span>
-            <span class="pm-brand-text"><b>ProfOMat</b><span>Hochschule Osnabrück</span></span>
+            <span class="pm-brand-text"><b>ProfOMat</b><span>@T["Hochschule Osnabrück"]</span></span>
         </a>
-        <nav class="pm-nav" aria-label="Hauptnavigation">
+        <nav class="pm-nav" aria-label="@T["Hauptnavigation"]">
             @foreach (var gruppe in Sichtbar.GroupBy(n => n.Gruppe))
             {
-                <div class="pm-grp">@gruppe.Key</div>
+                <div class="pm-grp">@T[gruppe.Key]</div>
                 @foreach (var punkt in gruppe)
                 {
                     @if (Gesperrt(punkt) is { } grund)
                     {
-                        <span class="pm-why pm-nav-off" tabindex="0" data-why="@grund" aria-disabled="true">@punkt.Titel</span>
+                        <span class="pm-why pm-nav-off" tabindex="0" data-why="@grund" aria-disabled="true">@T[punkt.Titel]</span>
                     }
                     else
                     {
-                        <MenueLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" Ausser="@punkt.Ausser" ActiveClass="on" title="@Befehle.Tooltip(punkt.Ziel)" aria-keyshortcuts="@Befehle.Aria(punkt.Ziel)">@punkt.Titel</MenueLink>
+                        <MenueLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" Ausser="@punkt.Ausser" ActiveClass="on" title="@Befehle.Tooltip(punkt.Ziel)" aria-keyshortcuts="@Befehle.Aria(punkt.Ziel)">@T[punkt.Titel]</MenueLink>
                     }
                 }
             }
         </nav>
-        <div class="pm-foot">Iteration 2 · Klausuren<br />Entwicklungsstand</div>
+        <div class="pm-foot">@T["Iteration 2 · Klausuren"]<br />@T["Entwicklungsstand"]</div>
     </aside>
     <div class="pm-main">
         <div class="pm-streifen" aria-hidden="true"></div>
@@ -38,22 +38,23 @@
             {
                 <AllesSuchfeld />
                 <div class="pm-role">
-                    <span>Angemeldet als <b>@benutzer.Name</b></span>
-                    <span>@string.Join(", ", benutzer.Rollen.Select(r => r.Anzeigename()))</span>
-                    <a href="profil" class="pm-link">Profil</a>
+                    <span>@T["Angemeldet als"] <b><bdi>@benutzer.Name</bdi></b></span>
+                    <span>@string.Join(", ", benutzer.Rollen.Select(r => T[r.Anzeigename()]))</span>
+                    <a href="profil" class="pm-link">@T["Profil"]</a>
                     <form method="post" action="abmelden" class="pm-inline" data-enhance="false">
                         <AntiforgeryToken />
-                        <button type="submit" class="pm-linkbutton">Abmelden</button>
+                        <button type="submit" class="pm-linkbutton">@T["Abmelden"]</button>
                     </form>
                 </div>
             }
             else
             {
-                <div class="pm-role"><a href="anmelden" class="pm-link">Anmelden (Beschäftigte)</a></div>
+                <div class="pm-role"><a href="anmelden" class="pm-link">@T["Anmelden (Beschäftigte)"]</a></div>
             }
+            <Sprachwahl Klasse="pm-sprachwahl" />
             @if (Umgebung.IsDevelopment())
             {
-                <span class="pm-proto" title="Mails werden nur simuliert (Postausgang), das Hochschulsystem ist ein Mock.">Entwicklung · Mock-Anbindungen</span>
+                <span class="pm-proto" title="@T["Mails werden nur simuliert (Postausgang), das Hochschulsystem ist ein Mock."]">@T["Entwicklung · Mock-Anbindungen"]</span>
             }
         </header>
         <main class="pm-content">
@@ -61,9 +62,9 @@
                 <ChildContent>@Body</ChildContent>
                 <ErrorContent>
                     <section class="pm-card" role="alert">
-                        <h1>Da ist etwas schiefgelaufen</h1>
-                        <p>Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; gespeicherte Daten sind nicht betroffen.</p>
-                        <p><a href="@Navigation.Uri">Seite neu laden</a></p>
+                        <h1>@T["Da ist etwas schiefgelaufen"]</h1>
+                        <p>@T["Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; gespeicherte Daten sind nicht betroffen."]</p>
+                        <p><a href="@Navigation.Uri">@T["Seite neu laden"]</a></p>
                     </section>
                 </ErrorContent>
             </ErrorBoundary>
@@ -72,8 +73,8 @@
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    Es ist ein unerwarteter Fehler aufgetreten.
-    <a href="." class="reload">Neu laden</a>
+    @T["Es ist ein unerwarteter Fehler aufgetreten."]
+    <a href="." class="reload">@T["Neu laden"]</a>
     <span class="dismiss">🗙</span>
 </div>
 
@@ -94,6 +95,6 @@
     }
 
     private string? Gesperrt(Navigationspunkt p)
-        => p.Geplant is { } stufe ? Freigabe.Geplant(p.Titel, stufe).Begruendung
-            : p.Recht is { } recht && benutzer is not null && recht(benutzer) is { Erlaubt: false } nein ? nein.Begruendung : null;
+        => p.Geplant is { } stufe ? T["{0} folgt in Iteration {1} (siehe docs/spezifikation/fahrplan.md).", T[p.Titel], T[stufe]]
+            : p.Recht is { } recht && benutzer is not null && recht(benutzer) is { Erlaubt: false } nein ? T[nein.Begruendung ?? ""] : null;
 }

@@ -17,10 +17,10 @@
    (Systemverwaltung, Studiendekanat), richtet ihn hier ein – mit QR-Code, ohne Inline-JavaScript. Grundlage ist das kurzlebige
    Zwischen-Cookie von ASP.NET Core Identity aus der ersten Stufe (5 Minuten). *@
 
-<PageTitle>Zweiter Faktor · ProfOMat</PageTitle>
+<PageTitle>@T["Zweiter Faktor"] · ProfOMat</PageTitle>
 
 <div class="pm-login">
-    <div class="pm-row"><span class="pm-brand-zeichen">P</span><h1>@(codes is not null ? "Wiederherstellungscodes" : einrichten ? "Zweiten Faktor einrichten" : "Zweiter Faktor")</h1></div>
+    <div class="pm-row"><span class="pm-brand-zeichen">P</span><h1>@(codes is not null ? T["Wiederherstellungscodes"] : einrichten ? T["Zweiten Faktor einrichten"] : T["Zweiter Faktor"])</h1></div>
 
     @if (fehler is not null)
     {
@@ -29,58 +29,56 @@
 
     @if (codes is not null)
     {
-        <div class="pm-alert pm-gut">Der zweite Faktor ist eingerichtet und Sie sind angemeldet.</div>
-        <p>Bewahren Sie diese <b>Wiederherstellungscodes</b> sicher auf (ausdrucken oder im Passwortsafe). Jeder Code gilt einmal, falls das Telefon
-            verloren geht. Sie werden nur jetzt angezeigt.</p>
+        <div class="pm-alert pm-gut">@T["Der zweite Faktor ist eingerichtet und Sie sind angemeldet."]</div>
+        <p>@Hervorhebung.Fett(T["Bewahren Sie diese {0} sicher auf (ausdrucken oder im Passwortsafe). Jeder Code gilt einmal, falls das Telefon verloren geht. Sie werden nur jetzt angezeigt."], T["Wiederherstellungscodes"])</p>
         <ul class="pm-codes">
             @foreach (var c in codes)
             {
-                <li class="pm-mono">@c</li>
+                <li class="pm-mono" dir="ltr">@c</li>
             }
         </ul>
-        <div><a class="pm-btn pm-btn-haupt" href="@ziel">Weiter zu ProfOMat</a></div>
+        <div><a class="pm-btn pm-btn-haupt" href="@ziel">@T["Weiter zu ProfOMat"]</a></div>
     }
     else if (konto is null)
     {
-        <p>Die Anmeldung ist abgelaufen (nach fünf Minuten). Bitte <a href="anmelden">erneut anmelden</a>.</p>
+        <p>@T["Die Anmeldung ist abgelaufen (nach fünf Minuten)."] <a href="anmelden">@T["Erneut anmelden"]</a></p>
     }
     else if (einrichten && einrichtung is not null)
     {
-        <p>Für Ihre Rolle ist ein zweiter Faktor Pflicht. Scannen Sie den QR-Code mit einer Authenticator-App (z. B. Microsoft Authenticator,
-            FreeOTP, Aegis, 2FAS) und geben Sie den angezeigten sechsstelligen Code ein.</p>
+        <p>@T["Für Ihre Rolle ist ein zweiter Faktor Pflicht. Scannen Sie den QR-Code mit einer Authenticator-App (z. B. Microsoft Authenticator, FreeOTP, Aegis, 2FAS) und geben Sie den angezeigten sechsstelligen Code ein."]</p>
         <div class="pm-qr-zeile">
-            <img class="pm-qr" src="@qr" alt="QR-Code für die Authenticator-App" width="200" height="200" />
+            <img class="pm-qr" src="@qr" alt="@T["QR-Code für die Authenticator-App"]" width="200" height="200" />
             <div class="pm-small">
-                <p>QR-Code lässt sich nicht scannen? Schlüssel von Hand eingeben:</p>
-                <p class="pm-mono pm-schluessel">@einrichtung.Schluessel</p>
-                <p class="pm-muted">Art: zeitbasiert (TOTP), 6 Stellen, 30 Sekunden.</p>
+                <p>@T["QR-Code lässt sich nicht scannen? Schlüssel von Hand eingeben:"]</p>
+                <p class="pm-mono pm-schluessel" dir="ltr">@einrichtung.Schluessel</p>
+                <p class="pm-muted">@T["Art: zeitbasiert (TOTP), 6 Stellen, 30 Sekunden."]</p>
             </div>
         </div>
         <form method="post" @formname="einrichten" @onsubmit="EinrichtenAsync" class="pm-fields">
             <AntiforgeryToken />
-            <div class="pm-field"><label class="pm-lbl" for="e-code">Code aus der App</label>
+            <div class="pm-field"><label class="pm-lbl" for="e-code">@T["Code aus der App"]</label>
                 <input id="e-code" name="ECode" class="pm-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" maxlength="8" required /></div>
-            <div class="pm-field pm-field-weit"><div><button type="submit" class="pm-btn pm-btn-haupt">Einrichten und anmelden</button></div></div>
+            <div class="pm-field pm-field-weit"><div><button type="submit" class="pm-btn pm-btn-haupt">@T["Einrichten und anmelden"]</button></div></div>
         </form>
     }
     else
     {
-        <p>Geben Sie den sechsstelligen Code aus Ihrer Authenticator-App ein.</p>
+        <p>@T["Geben Sie den sechsstelligen Code aus Ihrer Authenticator-App ein."]</p>
         <form method="post" @formname="code" @onsubmit="CodeAsync" class="pm-fields">
             <AntiforgeryToken />
-            <div class="pm-field"><label class="pm-lbl" for="code">Code</label>
+            <div class="pm-field"><label class="pm-lbl" for="code">@T["Code"]</label>
                 <input id="code" name="Code" class="pm-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" maxlength="8" required autofocus /></div>
-            <div class="pm-field pm-field-weit"><div><button type="submit" class="pm-btn pm-btn-haupt">Anmelden</button></div></div>
+            <div class="pm-field pm-field-weit"><div><button type="submit" class="pm-btn pm-btn-haupt">@T["Anmelden"]</button></div></div>
         </form>
         <details>
-            <summary class="pm-small">Telefon verloren? Mit Wiederherstellungscode anmelden</summary>
+            <summary class="pm-small">@T["Telefon verloren? Mit Wiederherstellungscode anmelden"]</summary>
             <form method="post" @formname="wiederherstellung" @onsubmit="WiederherstellungAsync" class="pm-fields">
                 <AntiforgeryToken />
-                <div class="pm-field"><label class="pm-lbl" for="wcode">Wiederherstellungscode</label>
+                <div class="pm-field"><label class="pm-lbl" for="wcode">@T["Wiederherstellungscode"]</label>
                     <input id="wcode" name="Wiederherstellungscode" class="pm-input" autocomplete="off" required /></div>
-                <div class="pm-field pm-field-weit"><div><button type="submit" class="pm-btn">Mit Wiederherstellungscode anmelden</button></div></div>
+                <div class="pm-field pm-field-weit"><div><button type="submit" class="pm-btn">@T["Mit Wiederherstellungscode anmelden"]</button></div></div>
             </form>
-            <p class="pm-small pm-muted">Keine Codes mehr? Die Systemverwaltung kann den zweiten Faktor zurücksetzen.</p>
+            <p class="pm-small pm-muted">@T["Keine Codes mehr? Die Systemverwaltung kann den zweiten Faktor zurücksetzen."]</p>
         </details>
     }
 </div>
@@ -173,7 +171,7 @@
         Log.LogWarning("Zweiter Faktor fehlgeschlagen ({Ergebnis})", ergebnis.IsLockedOut ? "gesperrt" : "falsch");
         Kennzahlen.Fehlversuche.Add(1, new KeyValuePair<string, object?>("verfahren", "TOTP"));
         await Sicherheitsprotokoll.EintragenAsync(ergebnis.IsLockedOut ? "Anmeldung.Sperre" : "Anmeldung.Fehlversuch", konto?.Id, "zweiter Faktor: Code falsch");
-        fehler = ergebnis.IsLockedOut ? "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt." : "Der Code stimmt nicht. Bitte erneut versuchen.";
+        fehler = ergebnis.IsLockedOut ? T["Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt."] : T["Der Code stimmt nicht. Bitte erneut versuchen."];
     }
 
     private async Task EinrichtenAsync()
@@ -186,7 +184,7 @@
         var neu = await Sicherheit.ZweitenFaktorAktivierenAsync(konto, ECode);
         if (neu is null)
         {
-            fehler = "Der Code stimmt nicht. Bitte die Uhrzeit des Telefons prüfen und den aktuellen Code eingeben.";
+            fehler = T["Der Code stimmt nicht. Bitte die Uhrzeit des Telefons prüfen und den aktuellen Code eingeben."];
             return;
         }
 

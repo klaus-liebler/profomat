@@ -136,7 +136,7 @@
 
     private static decimal Zahl(string? s) => decimal.TryParse((s ?? "").Replace("€", "", StringComparison.Ordinal).Trim(), NumberStyles.Number, De, out var d) ? d : 0;
 
-    private static string T(decimal d) => d.ToString("0.##", De);
+    private static string Text(decimal d) => d.ToString("0.##", De);
 
     private static string Semester(int jahr, bool winter) => winter ? $"WiSe {jahr}/{(jahr + 1) % 100:00}" : $"SoSe {jahr}";
 
@@ -163,15 +163,15 @@
         fehler = null;
         ansicht = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<FinanzDienst>().PrognoseAsync(TeamId, TopfId, jahr));
         var p = ansicht.Prognose;
-        zeilen = [.. p.Veranstaltungen.OrderBy(v => v.Nr).Select(v => new Zeile { Semester = v.Semester, Bezeichnung = v.Bezeichnung, Art = v.Art, Teilnehmende = v.Teilnehmende.ToString(De), Sws = T(v.Sws) })];
+        zeilen = [.. p.Veranstaltungen.OrderBy(v => v.Nr).Select(v => new Zeile { Semester = v.Semester, Bezeichnung = v.Bezeichnung, Art = v.Art, Teilnehmende = v.Teilnehmende.ToString(De), Sws = Text(v.Sws) })];
         if (zeilen.Count == 0)
         {
             zeilen.Add(new Zeile { Semester = Semester(jahr - 1, false) });
         }
 
         (professuren, mitarbeitende, verfallenSoSe, verfallenWiSe, nichtAnrechenbar, notiz) =
-            (T(p.Professuren), T(p.Mitarbeitende), T(p.VerfalleneSwsSoSe), T(p.VerfalleneSwsWiSe), T(p.NichtAnrechenbareSws), p.Notiz);
-        (satzStudSws, satzSws, hoechst, satzProf, satzMa) = (T(p.SatzStudierendeSws), T(p.SatzSws), T(p.HoechstVerfallenJeSemester), T(p.SatzProfessur), T(p.SatzMitarbeitende));
+            (Text(p.Professuren), Text(p.Mitarbeitende), Text(p.VerfalleneSwsSoSe), Text(p.VerfalleneSwsWiSe), Text(p.NichtAnrechenbareSws), p.Notiz);
+        (satzStudSws, satzSws, hoechst, satzProf, satzMa) = (Text(p.SatzStudierendeSws), Text(p.SatzSws), Text(p.HoechstVerfallenJeSemester), Text(p.SatzProfessur), Text(p.SatzMitarbeitende));
     }
 
     private async Task SpeichernAsync()

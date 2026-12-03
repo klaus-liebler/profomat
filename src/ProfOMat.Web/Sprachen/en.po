@@ -1,0 +1,888 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/AllesSuchfeld.razor:18
+#, maschinell
+msgid "Ansichten, Befehle und Teile im Lager suchen"
+msgstr "Search views, commands and parts in storage"
+
+#: Components/Layout/AllesSuchfeld.razor:26
+#, maschinell
+msgid "Suche …"
+msgstr "Searching …"
+
+#: Components/Layout/AllesSuchfeld.razor:30
+#, maschinell
+msgid "Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager."
+msgstr "Nothing found – neither a view nor an entry in storage."
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "wählen"
+msgstr "select"
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "öffnet"
+msgstr "opens"
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "schließt"
+msgstr "closes"
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "alle Kürzel"
+msgstr "all shortcuts"
+
+#: Components/Layout/AllesSuchfeld.razor:67
+#, maschinell
+msgid "Ansicht, Befehl oder Teil suchen … (Strg+K)"
+msgstr "Search view, command or part … (Ctrl+K)"
+
+#: Components/Layout/AllesSuchfeld.razor:82
+#, maschinell
+msgid "Weitersuchen"
+msgstr "Search further"
+
+#: Components/Layout/AllesSuchfeld.razor:120
+#, maschinell
+msgid "Befehle"
+msgstr "Commands"
+
+#: Components/Layout/AllesSuchfeld.razor:121
+#, maschinell
+msgid "Im Lager"
+msgstr "In storage"
+
+#. {0} = f.Lager
+#. {1} = f.Kennung
+#: Components/Layout/AllesSuchfeld.razor:121
+#, csharp-format, maschinell
+msgid "{0} · Fach {1}"
+msgstr "{0} · compartment {1}"
+
+#: Components/Layout/AllesSuchfeld.razor:143
+#, maschinell
+msgid "In allen Lagern suchen, auch unscharf mit KI …"
+msgstr "Search all storage, also fuzzy with AI …"
+
+#: Components/Layout/AllesSuchfeld.razor:143
+#: Components/Layout/Hauptmenue.cs:31
+#, maschinell
+msgid "Lager"
+msgstr "Storage"
+
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgid "Übersicht"
+msgstr "Overview"
+
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgid "Start"
+msgstr "Home"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgctxt "Stichwörter"
+msgid "startseite übersicht aufgaben"
+msgstr "home overview tasks"
+
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+#, maschinell
+msgid "Drittprüfungen"
+msgstr "Third examinations"
+
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgid "Anträge"
+msgstr "Motions"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgctxt "Stichwörter"
+msgid "drittprüfung drittprüfer antrag unterschrift"
+msgstr "third examination third examiner application signature"
+
+#: Components/Layout/Hauptmenue.cs:25
+#, maschinell
+msgid "Einladung erstellen"
+msgstr "Create invitation"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:25
+#, maschinell
+msgctxt "Stichwörter"
+msgid "drittprüfung neu einladen link"
+msgstr "third examination new invite link"
+
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:27
+#, maschinell
+msgid "Klausuren"
+msgstr "Written exams"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:26
+#, maschinell
+msgctxt "Stichwörter"
+msgid "prüfung klausur sitzplan aufsicht"
+msgstr "examination exam seating plan invigilation"
+
+#: Components/Layout/Hauptmenue.cs:27
+#, maschinell
+msgid "Räume"
+msgstr "Rooms"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum hörsaal sitzplätze grundriss"
+msgstr "room lecture hall seats floor plan"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Mündliche Prüfungen"
+msgstr "Oral examinations"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Live-Protokoll"
+msgstr "Live minutes"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mündlich prüfung protokoll fragen"
+msgstr "oral examination minutes questions"
+
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:29
+#, maschinell
+msgid "Hausarbeiten"
+msgstr "Term papers"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hausarbeit abgabe termine"
+msgstr "term paper submission deadlines"
+
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#, maschinell
+msgid "Labor"
+msgstr "Lab"
+
+#: Components/Layout/Hauptmenue.cs:30
+#, maschinell
+msgid "Finanzen"
+msgstr "Finance"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "budget topf auslagen buchungen hilfskräfte geld"
+msgstr "budget fund expenses bookings assistants money"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "lager regal fach box schublade suchen finden pick by light led"
+msgstr "storage shelf compartment box drawer search find pick by light led"
+
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Studium"
+msgstr "Studies"
+
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Studiengänge und Prüfungen"
+msgstr "Degree programmes and examinations"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "katalog studiengang modul prüfungsordnung"
+msgstr "catalogue degree programme module examination regulations"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Weitere Formulare"
+msgstr "Further forms"
+
+#: Components/Layout/Hauptmenue.cs:33
+#, maschinell
+msgid "Abschlussarbeiten"
+msgstr "Theses"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "später"
+msgstr "later"
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Anrechnungen"
+msgstr "Credit transfers"
+
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Nerd Tools"
+msgstr "Nerd tools"
+
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgid "Verteiler beschriften"
+msgstr "Label distribution boxes"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "beschriftung etiketten verteiler drucken"
+msgstr "labelling labels distribution box print"
+
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Gefache lasern"
+msgstr "Laser-cut compartments"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "gefach laser fächer"
+msgstr "compartment laser compartments"
+
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: ProfOMatBefehle.cs:30
+#, maschinell
+msgid "Persönlich"
+msgstr "Personal"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Mails zum Versenden"
+msgstr "Emails to send"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mail entwurf entwürfe versenden"
+msgstr "email draft drafts send"
+
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "Profil und Schlüssel"
+msgstr "Profile and keys"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "profil schlüssel zertifikat signatur mailsignatur"
+msgstr "profile key certificate signature email signature"
+
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgid "Verwaltung"
+msgstr "Administration"
+
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgid "Konten"
+msgstr "Accounts"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "benutzer konto zugang rollen"
+msgstr "user account access roles"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Postausgang"
+msgstr "Outbox"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mails ausgang versand"
+msgstr "emails outbox sending"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "Protokoll"
+msgstr "Audit log"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "log ereignisse änderungen"
+msgstr "log events changes"
+
+#: Components/Layout/Hauptmenue.cs:42
+#: ../ProfOMat.Domain/Konten/Konto.cs:43
+#, maschinell
+msgid "Revision"
+msgstr "Audit"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "prüfung revision nachweis"
+msgstr "audit review evidence"
+
+#: Components/Layout/MainLayout.razor:13
+#, maschinell
+msgid "Hochschule Osnabrück"
+msgstr "Osnabrück University of Applied Sciences"
+
+#: Components/Layout/MainLayout.razor:15
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "Main navigation"
+
+#: Components/Layout/MainLayout.razor:32
+#, maschinell
+msgid "Iteration 2 · Klausuren"
+msgstr "Iteration 2 · written exams"
+
+#: Components/Layout/MainLayout.razor:32
+#, maschinell
+msgid "Entwicklungsstand"
+msgstr "Development version"
+
+#: Components/Layout/MainLayout.razor:41
+#, maschinell
+msgid "Angemeldet als"
+msgstr "Signed in as"
+
+#: Components/Layout/MainLayout.razor:43
+#, maschinell
+msgid "Profil"
+msgstr "Profile"
+
+#: Components/Layout/MainLayout.razor:46
+#, maschinell
+msgid "Abmelden"
+msgstr "Sign out"
+
+#: Components/Layout/MainLayout.razor:52
+#, maschinell
+msgid "Anmelden (Beschäftigte)"
+msgstr "Sign in (staff)"
+
+#: Components/Layout/MainLayout.razor:57
+#, maschinell
+msgid "Mails werden nur simuliert (Postausgang), das Hochschulsystem ist ein Mock."
+msgstr "Emails are only simulated (outbox); the university system is simulated."
+
+#: Components/Layout/MainLayout.razor:57
+#, maschinell
+msgid "Entwicklung · Mock-Anbindungen"
+msgstr "Development · simulated connections"
+
+#: Components/Layout/MainLayout.razor:65
+#, maschinell
+msgid "Da ist etwas schiefgelaufen"
+msgstr "Something went wrong"
+
+#: Components/Layout/MainLayout.razor:66
+#, maschinell
+msgid "Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; gespeicherte Daten sind nicht betroffen."
+msgstr "This page could not process the input. Please reload the page; saved data is not affected."
+
+#: Components/Layout/MainLayout.razor:67
+#, maschinell
+msgid "Seite neu laden"
+msgstr "Reload page"
+
+#: Components/Layout/MainLayout.razor:76
+#, maschinell
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr "An unexpected error has occurred."
+
+#: Components/Layout/MainLayout.razor:77
+#, maschinell
+msgid "Neu laden"
+msgstr "Reload"
+
+#. {0} = T[p.Titel]
+#. {1} = T[stufe]
+#: Components/Layout/MainLayout.razor:98
+#, csharp-format, maschinell
+msgid "{0} folgt in Iteration {1} (siehe docs/spezifikation/fahrplan.md)."
+msgstr "{0} follows in iteration {1} (see docs/spezifikation/fahrplan.md)."
+
+#: Components/Pages/Anmelden.razor:18
+#: Components/Pages/Anmelden.razor:21
+#, maschinell
+msgid "Ersteinrichtung"
+msgstr "Initial setup"
+
+#: Components/Pages/Anmelden.razor:18
+#: Components/Pages/Anmelden.razor:21
+#: Components/Pages/Anmelden.razor:103
+#: Components/Pages/Anmelden.razor:125
+#: Components/Pages/AnmeldenZweiterFaktor.razor:71
+#, maschinell
+msgid "Anmelden"
+msgstr "Sign in"
+
+#: Components/Pages/Anmelden.razor:22
+#, maschinell
+msgid "Für Lehrende, Studiendekanat und Verwaltung. Studierende brauchen keine Anmeldung: Für den Antrag auf mündliche Drittprüfung schickt ihnen die Erstprüferin bzw. der Erstprüfer einen persönlichen Link."
+msgstr "For teaching staff, the dean of studies office and administration. Students do not need to sign in: for the application for an oral third examination, the first examiner sends them a personal link."
+
+#: Components/Pages/Anmelden.razor:32
+#, csharp-format, maschinell
+msgid "Es gibt noch kein Konto. Legen Sie jetzt das erste Konto der {0} an – danach ist die Ersteinrichtung gesperrt."
+msgstr "There is no account yet. Create the first account of the {0} now – after that, initial setup is locked."
+
+#: Components/Pages/Anmelden.razor:32
+#: ../ProfOMat.Domain/Konten/Konto.cs:42
+#, maschinell
+msgid "Systemverwaltung"
+msgstr "System administration"
+
+#: Components/Pages/Anmelden.razor:33
+#, csharp-format, maschinell
+msgid "Weitere Kolleginnen und Kollegen laden Sie unter {0} per Einladungslink ein. Gleich im Anschluss richten Sie den zweiten Faktor (Authenticator-App) ein; für die Systemverwaltung ist er Pflicht."
+msgstr "Invite further colleagues under {0} with an invitation link. Right afterwards you set up the second factor (authenticator app); it is mandatory for system administration."
+
+#: Components/Pages/Anmelden.razor:33
+#, maschinell
+msgid "Verwaltung → Konten"
+msgstr "Administration → Accounts"
+
+#: Components/Pages/Anmelden.razor:37
+#: Components/Pages/Anmelden.razor:96
+#, maschinell
+msgid "Kennung"
+msgstr "User ID"
+
+#: Components/Pages/Anmelden.razor:38
+#, maschinell
+msgid "z. B. mustermann"
+msgstr "e.g. mustermann"
+
+#: Components/Pages/Anmelden.razor:39
+#, maschinell
+msgid "Titel"
+msgstr "Title"
+
+#: Components/Pages/Anmelden.razor:41
+#, maschinell
+msgid "Vorname"
+msgstr "First name"
+
+#: Components/Pages/Anmelden.razor:43
+#, maschinell
+msgid "Nachname"
+msgstr "Last name"
+
+#: Components/Pages/Anmelden.razor:45
+#, maschinell
+msgid "Mail"
+msgstr "Email"
+
+#. {0} = KontoDienst.MinPasswortLaenge
+#: Components/Pages/Anmelden.razor:47
+#, csharp-format, maschinell
+msgid "Passwort (mind. {0} Zeichen)"
+msgstr "Password (at least {0} characters)"
+
+#: Components/Pages/Anmelden.razor:49
+#, maschinell
+msgid "Passwort wiederholen"
+msgstr "Repeat password"
+
+#: Components/Pages/Anmelden.razor:52
+#, maschinell
+msgid "Ich prüfe auch selbst (Rolle Prüfende)"
+msgstr "I also examine myself (examiner role)"
+
+#: Components/Pages/Anmelden.razor:54
+#, maschinell
+msgid "Konto anlegen und weiter"
+msgstr "Create account and continue"
+
+#: Components/Pages/Anmelden.razor:64
+#, maschinell
+msgid "Single Sign-on über den Anmeldedienst der Hochschule (SAML, Shibboleth). Passwort und zweiten Faktor prüft der Anmeldedienst."
+msgstr "Single sign-on via the university's sign-in service (SAML, Shibboleth). The sign-in service checks the password and second factor."
+
+#. {0} = Angebot.SamlName
+#. {0} = Angebot.OidcName
+#: Components/Pages/Anmelden.razor:65
+#: Components/Pages/Anmelden.razor:73
+#, csharp-format, maschinell
+msgid "Mit {0} anmelden"
+msgstr "Sign in with {0}"
+
+#: Components/Pages/Anmelden.razor:72
+#, maschinell
+msgid "Single Sign-on über den Identitätsdienst Ihrer Einrichtung (OpenID Connect)."
+msgstr "Single sign-on via your institution's identity service (OpenID Connect)."
+
+#: Components/Pages/Anmelden.razor:80
+#, csharp-format, maschinell
+msgid "Ohne Passwort und sicher gegen Phishing: Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Einen Passkey legen Sie nach der ersten Anmeldung unter {0} an."
+msgstr "No password and safe against phishing: fingerprint, face recognition or device PIN. Create a passkey after your first sign-in under {0}."
+
+#: Components/Pages/Anmelden.razor:80
+#, maschinell
+msgid "Profil → Anmeldung und Sicherheit"
+msgstr "Profile → Sign-in and security"
+
+#: Components/Pages/Anmelden.razor:85
+#, maschinell
+msgid "Mit Passkey anmelden"
+msgstr "Sign in with passkey"
+
+#: Components/Pages/Anmelden.razor:92
+#, maschinell
+msgid "Kennung und Passwort"
+msgstr "User ID and password"
+
+#: Components/Pages/Anmelden.razor:100
+#, maschinell
+msgid "Passwort"
+msgstr "Password"
+
+#: Components/Pages/Anmelden.razor:105
+#, maschinell
+msgid "Systemverwaltung und Studiendekanat geben danach einen Code aus der Authenticator-App ein. Neu hier oder Passwort vergessen? Die Systemverwaltung schickt Ihnen einen Einladungs- bzw. Passwort-Link."
+msgstr "System administration and the dean of studies office then enter a code from the authenticator app. New here or forgot your password? System administration will send you an invitation or password link."
+
+#: Components/Pages/Anmelden.razor:111
+#, maschinell
+msgid "Für diese Instanz ist kein Anmeldeverfahren freigeschaltet (Konfiguration „Anmeldung:Verfahren“)."
+msgstr "No sign-in method is enabled for this instance (configuration “Anmeldung:Verfahren”)."
+
+#: Components/Pages/Anmelden.razor:117
+#, maschinell
+msgid "Testanmeldung (nur Entwicklung)"
+msgstr "Test sign-in (development only)"
+
+#. {0} = Math.Ceiling(warten.TotalSeconds)
+#: Components/Pages/Anmelden.razor:209
+#, csharp-format, maschinell
+msgid "Zu viele Fehlversuche. Bitte in {0:0} s erneut versuchen."
+msgstr "Too many failed attempts. Please try again in {0:0} s."
+
+#: Components/Pages/Anmelden.razor:220
+#, maschinell
+msgid "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt. Bitte später erneut versuchen."
+msgstr "Too many failed attempts – sign-in is temporarily locked. Please try again later."
+
+#: Components/Pages/Anmelden.razor:221
+#, maschinell
+msgid "Kennung oder Passwort stimmen nicht."
+msgstr "User ID or password is incorrect."
+
+#: Components/Pages/Anmelden.razor:233
+#, maschinell
+msgid "Passkey-Anmeldung nicht möglich."
+msgstr "Passkey sign-in not possible."
+
+#: Components/Pages/Anmelden.razor:243
+#, maschinell
+msgid "Dieser Passkey wurde nicht erkannt. Bitte erneut versuchen oder ein anderes Verfahren wählen."
+msgstr "This passkey was not recognised. Please try again or choose another method."
+
+#: Components/Pages/Anmelden.razor:255
+#, maschinell
+msgid "Die beiden Passwörter stimmen nicht überein."
+msgstr "The two passwords do not match."
+
+#: Components/Pages/Anmelden.razor:264
+#, maschinell
+msgid "Das Konto ist gesperrt."
+msgstr "The account is locked."
+
+#: Components/Pages/Anmelden.razor:278
+#, maschinell
+msgid "Testanmeldung nicht möglich."
+msgstr "Test sign-in not possible."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:20
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#, maschinell
+msgid "Zweiter Faktor"
+msgstr "Second factor"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#: Components/Pages/AnmeldenZweiterFaktor.razor:33
+#, maschinell
+msgid "Wiederherstellungscodes"
+msgstr "Recovery codes"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#, maschinell
+msgid "Zweiten Faktor einrichten"
+msgstr "Set up second factor"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:32
+#, maschinell
+msgid "Der zweite Faktor ist eingerichtet und Sie sind angemeldet."
+msgstr "The second factor is set up and you are signed in."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:33
+#, csharp-format, maschinell
+msgid "Bewahren Sie diese {0} sicher auf (ausdrucken oder im Passwortsafe). Jeder Code gilt einmal, falls das Telefon verloren geht. Sie werden nur jetzt angezeigt."
+msgstr "Keep these {0} safe (print them or store them in a password manager). Each code works once if your phone is lost. They are only shown now."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:40
+#, maschinell
+msgid "Weiter zu ProfOMat"
+msgstr "Continue to ProfOMat"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:44
+#, maschinell
+msgid "Die Anmeldung ist abgelaufen (nach fünf Minuten)."
+msgstr "The sign-in has expired (after five minutes)."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:44
+#, maschinell
+msgid "Erneut anmelden"
+msgstr "Sign in again"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:48
+#, maschinell
+msgid "Für Ihre Rolle ist ein zweiter Faktor Pflicht. Scannen Sie den QR-Code mit einer Authenticator-App (z. B. Microsoft Authenticator, FreeOTP, Aegis, 2FAS) und geben Sie den angezeigten sechsstelligen Code ein."
+msgstr "A second factor is mandatory for your role. Scan the QR code with an authenticator app (e.g. Microsoft Authenticator, FreeOTP, Aegis, 2FAS) and enter the six-digit code shown."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:50
+#, maschinell
+msgid "QR-Code für die Authenticator-App"
+msgstr "QR code for the authenticator app"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:52
+#, maschinell
+msgid "QR-Code lässt sich nicht scannen? Schlüssel von Hand eingeben:"
+msgstr "QR code cannot be scanned? Enter the key manually:"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:54
+#, maschinell
+msgid "Art: zeitbasiert (TOTP), 6 Stellen, 30 Sekunden."
+msgstr "Type: time-based (TOTP), 6 digits, 30 seconds."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:59
+#, maschinell
+msgid "Code aus der App"
+msgstr "Code from the app"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:61
+#, maschinell
+msgid "Einrichten und anmelden"
+msgstr "Set up and sign in"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:66
+#, maschinell
+msgid "Geben Sie den sechsstelligen Code aus Ihrer Authenticator-App ein."
+msgstr "Enter the six-digit code from your authenticator app."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:69
+#, maschinell
+msgid "Code"
+msgstr "Code"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:74
+#, maschinell
+msgid "Telefon verloren? Mit Wiederherstellungscode anmelden"
+msgstr "Lost your phone? Sign in with a recovery code"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:77
+#, maschinell
+msgid "Wiederherstellungscode"
+msgstr "Recovery code"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:79
+#, maschinell
+msgid "Mit Wiederherstellungscode anmelden"
+msgstr "Sign in with recovery code"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:81
+#, maschinell
+msgid "Keine Codes mehr? Die Systemverwaltung kann den zweiten Faktor zurücksetzen."
+msgstr "No codes left? System administration can reset the second factor."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:174
+#, maschinell
+msgid "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt."
+msgstr "Too many failed attempts – sign-in is temporarily locked."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:174
+#, maschinell
+msgid "Der Code stimmt nicht. Bitte erneut versuchen."
+msgstr "The code is incorrect. Please try again."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:187
+#, maschinell
+msgid "Der Code stimmt nicht. Bitte die Uhrzeit des Telefons prüfen und den aktuellen Code eingeben."
+msgstr "The code is incorrect. Please check the time on your phone and enter the current code."
+
+#: Components/Pages/Error.razor:7
+#, maschinell
+msgid "Fehler"
+msgstr "Error"
+
+#: Components/Pages/Error.razor:10
+#, maschinell
+msgid "Es ist ein Fehler aufgetreten"
+msgstr "An error has occurred"
+
+#: Components/Pages/Error.razor:11
+#, maschinell
+msgid "Bitte noch einmal versuchen. Bleibt der Fehler, diese Kennung an die Systemverwaltung geben:"
+msgstr "Please try again. If the error persists, give this ID to system administration:"
+
+#: Components/Pages/Error.razor:13
+#: Components/Pages/NotFound.razor:8
+#, maschinell
+msgid "Zur Startseite"
+msgstr "To the home page"
+
+#: Components/Pages/NotFound.razor:4
+#, maschinell
+msgid "Nicht gefunden"
+msgstr "Not found"
+
+#: Components/Pages/NotFound.razor:6
+#, maschinell
+msgid "Seite nicht gefunden"
+msgstr "Page not found"
+
+#: Components/Pages/NotFound.razor:7
+#, maschinell
+msgid "Diese Adresse gibt es nicht (mehr)."
+msgstr "This address does not exist (any more)."
+
+#: ProfOMatBefehle.cs:30
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "Sign-in and security"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ProfOMatBefehle.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey sitzungen"
+msgstr "password second factor passkey sessions"
+
+#: ProfOMatBefehle.cs:31
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "Show keyboard shortcuts"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ProfOMatBefehle.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "help keyboard shortcuts keys"
+
+#: ProfOMatBefehle.cs:31
+#, maschinell
+msgid "Hilfe"
+msgstr "Help"
+
+#: Sicherheit/Anmeldeverfahren.cs:49
+#, maschinell
+msgid "Der Identitätsdienst ist gerade nicht erreichbar. Bitte später erneut versuchen."
+msgstr "The identity service is currently unavailable. Please try again later."
+
+#: Sicherheit/Anmeldeverfahren.cs:50
+#, maschinell
+msgid "Die Antwort des Identitätsdienstes konnte nicht verarbeitet werden. Bitte erneut versuchen; besteht das Problem weiter, die Systemverwaltung informieren."
+msgstr "The identity service's response could not be processed. Please try again; if the problem persists, inform system administration."
+
+#: Sicherheit/Anmeldeverfahren.cs:51
+#, maschinell
+msgid "Die Anmeldung über den Identitätsdienst ist fehlgeschlagen oder wurde abgebrochen."
+msgstr "Sign-in via the identity service failed or was cancelled."
+
+#: Sicherheit/Anmeldeverfahren.cs:52
+#, maschinell
+msgid "Der Identitätsdienst hat keine dauerhafte Kennung übermittelt. Bitte beim Rechenzentrum melden."
+msgstr "The identity service did not transmit a persistent ID. Please contact the computing centre."
+
+#: Sicherheit/Anmeldeverfahren.cs:53
+#, maschinell
+msgid "Die Anmeldung ist Beschäftigten vorbehalten. Studierende brauchen für ihre Anträge keine Anmeldung."
+msgstr "Sign-in is reserved for staff. Students do not need to sign in for their applications."
+
+#: Sicherheit/Anmeldeverfahren.cs:54
+#, maschinell
+msgid "Mit diesem Konto ist noch kein ProfOMat-Konto verknüpft. Neu hier? Die Systemverwaltung schickt Ihnen einen Einladungslink. Schon ein Konto? Dann mit Passwort oder Passkey anmelden und unter Profil → Anmeldung und Sicherheit verknüpfen."
+msgstr "No ProfOMat account is linked to this account yet. New here? System administration will send you an invitation link. Already have an account? Then sign in with password or passkey and link it under Profile → Sign-in and security."
+
+#: Sicherheit/Anmeldeverfahren.cs:55
+#, maschinell
+msgid "Dieses Konto ist gesperrt oder nach zu vielen Fehlversuchen vorübergehend gesperrt."
+msgstr "This account is locked or temporarily locked after too many failed attempts."
+
+#: Sicherheit/Anmeldeverfahren.cs:56
+#, maschinell
+msgid "Der Einladungslink ist ungültig, abgelaufen oder schon verwendet – oder dieses Konto des Identitätsdienstes ist schon verknüpft."
+msgstr "The invitation link is invalid, expired or already used – or this identity service account is already linked."
+
+#: Sicherheit/Anmeldeverfahren.cs:57
+#, maschinell
+msgid "Dieses Anmeldeverfahren ist hier nicht freigeschaltet."
+msgstr "This sign-in method is not enabled here."
+
+#: Sicherheit/Anmeldeverfahren.cs:58
+#, maschinell
+msgid "Die Verknüpfung war nicht möglich – vermutlich ist dieses Konto des Identitätsdienstes schon mit einem anderen ProfOMat-Konto verknüpft."
+msgstr "Linking was not possible – this identity service account is probably already linked to another ProfOMat account."
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:39
+#, maschinell
+msgid "Prüfende"
+msgstr "Examiners"
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:40
+#, maschinell
+msgid "Studiendekanat"
+msgstr "Dean of studies office"
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:41
+#, maschinell
+msgid "Studierendensekretariat"
+msgstr "Student registry"

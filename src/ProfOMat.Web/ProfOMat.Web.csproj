@@ -23,6 +23,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Sprachpakete der Oberfläche (webkern, WK-701 ff.): Sprachen/<sprache>.po, gepflegt mit dem Werkzeug „texte“ -->
+    <EmbeddedResource Include="Sprachen\*.po" LogicalName="Sprachen.%(Filename).po" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ProfOMat.Application\ProfOMat.Application.csproj" />
     <ProjectReference Include="..\ProfOMat.Infrastructure\ProfOMat.Infrastructure.csproj" />
     <ProjectReference Include="..\ProfOMat.Adapters.Mocks\ProfOMat.Adapters.Mocks.csproj" />

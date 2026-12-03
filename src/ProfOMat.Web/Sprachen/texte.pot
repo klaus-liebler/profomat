@@ -1,0 +1,735 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/AllesSuchfeld.razor:18
+msgid "Ansichten, Befehle und Teile im Lager suchen"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:26
+msgid "Suche …"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:30
+msgid "Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager."
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:48
+msgid "wählen"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:48
+msgid "öffnet"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:48
+msgid "schließt"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:48
+msgid "alle Kürzel"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:67
+msgid "Ansicht, Befehl oder Teil suchen … (Strg+K)"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:82
+msgid "Weitersuchen"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:120
+msgid "Befehle"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:121
+msgid "Im Lager"
+msgstr ""
+
+#. {0} = f.Lager
+#. {1} = f.Kennung
+#: Components/Layout/AllesSuchfeld.razor:121
+#, csharp-format
+msgid "{0} · Fach {1}"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:143
+msgid "In allen Lagern suchen, auch unscharf mit KI …"
+msgstr ""
+
+#: Components/Layout/AllesSuchfeld.razor:143
+#: Components/Layout/Hauptmenue.cs:31
+msgid "Lager"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:23
+msgid "Übersicht"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:23
+msgid "Start"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:23
+msgctxt "Stichwörter"
+msgid "startseite übersicht aufgaben"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+msgid "Drittprüfungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:24
+msgid "Anträge"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:24
+msgctxt "Stichwörter"
+msgid "drittprüfung drittprüfer antrag unterschrift"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:25
+msgid "Einladung erstellen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:25
+msgctxt "Stichwörter"
+msgid "drittprüfung neu einladen link"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:27
+msgid "Klausuren"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:26
+msgctxt "Stichwörter"
+msgid "prüfung klausur sitzplan aufsicht"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:27
+msgid "Räume"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:27
+msgctxt "Stichwörter"
+msgid "raum hörsaal sitzplätze grundriss"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:28
+msgid "Mündliche Prüfungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:28
+msgid "Live-Protokoll"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:28
+msgctxt "Stichwörter"
+msgid "mündlich prüfung protokoll fragen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:29
+msgid "Hausarbeiten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:29
+msgctxt "Stichwörter"
+msgid "hausarbeit abgabe termine"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+msgid "Labor"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:30
+msgid "Finanzen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:30
+msgctxt "Stichwörter"
+msgid "budget topf auslagen buchungen hilfskräfte geld"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:31
+msgctxt "Stichwörter"
+msgid "lager regal fach box schublade suchen finden pick by light led"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:32
+msgid "Studium"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:32
+msgid "Studiengänge und Prüfungen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:32
+msgctxt "Stichwörter"
+msgid "katalog studiengang modul prüfungsordnung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+msgid "Weitere Formulare"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:33
+msgid "Abschlussarbeiten"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+msgid "später"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:34
+msgid "Anrechnungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+msgid "Nerd Tools"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:35
+msgid "Verteiler beschriften"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:35
+msgctxt "Stichwörter"
+msgid "beschriftung etiketten verteiler drucken"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:36
+msgid "Gefache lasern"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:36
+msgctxt "Stichwörter"
+msgid "gefach laser fächer"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: ProfOMatBefehle.cs:30
+msgid "Persönlich"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:37
+msgid "Mails zum Versenden"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:37
+msgctxt "Stichwörter"
+msgid "mail entwurf entwürfe versenden"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:38
+msgid "Profil und Schlüssel"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:38
+msgctxt "Stichwörter"
+msgid "profil schlüssel zertifikat signatur mailsignatur"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+msgid "Verwaltung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:39
+msgid "Konten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:39
+msgctxt "Stichwörter"
+msgid "benutzer konto zugang rollen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:40
+msgid "Postausgang"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:40
+msgctxt "Stichwörter"
+msgid "mails ausgang versand"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:41
+msgid "Protokoll"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:41
+msgctxt "Stichwörter"
+msgid "log ereignisse änderungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:42
+#: ../ProfOMat.Domain/Konten/Konto.cs:43
+msgid "Revision"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:42
+msgctxt "Stichwörter"
+msgid "prüfung revision nachweis"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:13
+msgid "Hochschule Osnabrück"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:15
+msgid "Hauptnavigation"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:32
+msgid "Iteration 2 · Klausuren"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:32
+msgid "Entwicklungsstand"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:41
+msgid "Angemeldet als"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:43
+msgid "Profil"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:46
+msgid "Abmelden"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:52
+msgid "Anmelden (Beschäftigte)"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:57
+msgid "Mails werden nur simuliert (Postausgang), das Hochschulsystem ist ein Mock."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:57
+msgid "Entwicklung · Mock-Anbindungen"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:65
+msgid "Da ist etwas schiefgelaufen"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:66
+msgid "Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; gespeicherte Daten sind nicht betroffen."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:67
+msgid "Seite neu laden"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:76
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:77
+msgid "Neu laden"
+msgstr ""
+
+#. {0} = T[p.Titel]
+#. {1} = T[stufe]
+#: Components/Layout/MainLayout.razor:98
+#, csharp-format
+msgid "{0} folgt in Iteration {1} (siehe docs/spezifikation/fahrplan.md)."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:18
+#: Components/Pages/Anmelden.razor:21
+msgid "Ersteinrichtung"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:18
+#: Components/Pages/Anmelden.razor:21
+#: Components/Pages/Anmelden.razor:103
+#: Components/Pages/Anmelden.razor:125
+#: Components/Pages/AnmeldenZweiterFaktor.razor:71
+msgid "Anmelden"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:22
+msgid "Für Lehrende, Studiendekanat und Verwaltung. Studierende brauchen keine Anmeldung: Für den Antrag auf mündliche Drittprüfung schickt ihnen die Erstprüferin bzw. der Erstprüfer einen persönlichen Link."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:32
+#, csharp-format
+msgid "Es gibt noch kein Konto. Legen Sie jetzt das erste Konto der {0} an – danach ist die Ersteinrichtung gesperrt."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:32
+#: ../ProfOMat.Domain/Konten/Konto.cs:42
+msgid "Systemverwaltung"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:33
+#, csharp-format
+msgid "Weitere Kolleginnen und Kollegen laden Sie unter {0} per Einladungslink ein. Gleich im Anschluss richten Sie den zweiten Faktor (Authenticator-App) ein; für die Systemverwaltung ist er Pflicht."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:33
+msgid "Verwaltung → Konten"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:37
+#: Components/Pages/Anmelden.razor:96
+msgid "Kennung"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:38
+msgid "z. B. mustermann"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:39
+msgid "Titel"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:41
+msgid "Vorname"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:43
+msgid "Nachname"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:45
+msgid "Mail"
+msgstr ""
+
+#. {0} = KontoDienst.MinPasswortLaenge
+#: Components/Pages/Anmelden.razor:47
+#, csharp-format
+msgid "Passwort (mind. {0} Zeichen)"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:49
+msgid "Passwort wiederholen"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:52
+msgid "Ich prüfe auch selbst (Rolle Prüfende)"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:54
+msgid "Konto anlegen und weiter"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:64
+msgid "Single Sign-on über den Anmeldedienst der Hochschule (SAML, Shibboleth). Passwort und zweiten Faktor prüft der Anmeldedienst."
+msgstr ""
+
+#. {0} = Angebot.SamlName
+#. {0} = Angebot.OidcName
+#: Components/Pages/Anmelden.razor:65
+#: Components/Pages/Anmelden.razor:73
+#, csharp-format
+msgid "Mit {0} anmelden"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:72
+msgid "Single Sign-on über den Identitätsdienst Ihrer Einrichtung (OpenID Connect)."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:80
+#, csharp-format
+msgid "Ohne Passwort und sicher gegen Phishing: Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Einen Passkey legen Sie nach der ersten Anmeldung unter {0} an."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:80
+msgid "Profil → Anmeldung und Sicherheit"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:85
+msgid "Mit Passkey anmelden"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:92
+msgid "Kennung und Passwort"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:100
+msgid "Passwort"
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:105
+msgid "Systemverwaltung und Studiendekanat geben danach einen Code aus der Authenticator-App ein. Neu hier oder Passwort vergessen? Die Systemverwaltung schickt Ihnen einen Einladungs- bzw. Passwort-Link."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:111
+msgid "Für diese Instanz ist kein Anmeldeverfahren freigeschaltet (Konfiguration „Anmeldung:Verfahren“)."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:117
+msgid "Testanmeldung (nur Entwicklung)"
+msgstr ""
+
+#. {0} = Math.Ceiling(warten.TotalSeconds)
+#: Components/Pages/Anmelden.razor:209
+#, csharp-format
+msgid "Zu viele Fehlversuche. Bitte in {0:0} s erneut versuchen."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:220
+msgid "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt. Bitte später erneut versuchen."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:221
+msgid "Kennung oder Passwort stimmen nicht."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:233
+msgid "Passkey-Anmeldung nicht möglich."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:243
+msgid "Dieser Passkey wurde nicht erkannt. Bitte erneut versuchen oder ein anderes Verfahren wählen."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:255
+msgid "Die beiden Passwörter stimmen nicht überein."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:264
+msgid "Das Konto ist gesperrt."
+msgstr ""
+
+#: Components/Pages/Anmelden.razor:278
+msgid "Testanmeldung nicht möglich."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:20
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+msgid "Zweiter Faktor"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#: Components/Pages/AnmeldenZweiterFaktor.razor:33
+msgid "Wiederherstellungscodes"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+msgid "Zweiten Faktor einrichten"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:32
+msgid "Der zweite Faktor ist eingerichtet und Sie sind angemeldet."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:33
+#, csharp-format
+msgid "Bewahren Sie diese {0} sicher auf (ausdrucken oder im Passwortsafe). Jeder Code gilt einmal, falls das Telefon verloren geht. Sie werden nur jetzt angezeigt."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:40
+msgid "Weiter zu ProfOMat"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:44
+msgid "Die Anmeldung ist abgelaufen (nach fünf Minuten)."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:44
+msgid "Erneut anmelden"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:48
+msgid "Für Ihre Rolle ist ein zweiter Faktor Pflicht. Scannen Sie den QR-Code mit einer Authenticator-App (z. B. Microsoft Authenticator, FreeOTP, Aegis, 2FAS) und geben Sie den angezeigten sechsstelligen Code ein."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:50
+msgid "QR-Code für die Authenticator-App"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:52
+msgid "QR-Code lässt sich nicht scannen? Schlüssel von Hand eingeben:"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:54
+msgid "Art: zeitbasiert (TOTP), 6 Stellen, 30 Sekunden."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:59
+msgid "Code aus der App"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:61
+msgid "Einrichten und anmelden"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:66
+msgid "Geben Sie den sechsstelligen Code aus Ihrer Authenticator-App ein."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:69
+msgid "Code"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:74
+msgid "Telefon verloren? Mit Wiederherstellungscode anmelden"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:77
+msgid "Wiederherstellungscode"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:79
+msgid "Mit Wiederherstellungscode anmelden"
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:81
+msgid "Keine Codes mehr? Die Systemverwaltung kann den zweiten Faktor zurücksetzen."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:174
+msgid "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:174
+msgid "Der Code stimmt nicht. Bitte erneut versuchen."
+msgstr ""
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:187
+msgid "Der Code stimmt nicht. Bitte die Uhrzeit des Telefons prüfen und den aktuellen Code eingeben."
+msgstr ""
+
+#: Components/Pages/Error.razor:7
+msgid "Fehler"
+msgstr ""
+
+#: Components/Pages/Error.razor:10
+msgid "Es ist ein Fehler aufgetreten"
+msgstr ""
+
+#: Components/Pages/Error.razor:11
+msgid "Bitte noch einmal versuchen. Bleibt der Fehler, diese Kennung an die Systemverwaltung geben:"
+msgstr ""
+
+#: Components/Pages/Error.razor:13
+#: Components/Pages/NotFound.razor:8
+msgid "Zur Startseite"
+msgstr ""
+
+#: Components/Pages/NotFound.razor:4
+msgid "Nicht gefunden"
+msgstr ""
+
+#: Components/Pages/NotFound.razor:6
+msgid "Seite nicht gefunden"
+msgstr ""
+
+#: Components/Pages/NotFound.razor:7
+msgid "Diese Adresse gibt es nicht (mehr)."
+msgstr ""
+
+#: ProfOMatBefehle.cs:30
+msgid "Anmeldung und Sicherheit"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ProfOMatBefehle.cs:30
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey sitzungen"
+msgstr ""
+
+#: ProfOMatBefehle.cs:31
+msgid "Tastenkürzel anzeigen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ProfOMatBefehle.cs:31
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr ""
+
+#: ProfOMatBefehle.cs:31
+msgid "Hilfe"
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:49
+msgid "Der Identitätsdienst ist gerade nicht erreichbar. Bitte später erneut versuchen."
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:50
+msgid "Die Antwort des Identitätsdienstes konnte nicht verarbeitet werden. Bitte erneut versuchen; besteht das Problem weiter, die Systemverwaltung informieren."
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:51
+msgid "Die Anmeldung über den Identitätsdienst ist fehlgeschlagen oder wurde abgebrochen."
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:52
+msgid "Der Identitätsdienst hat keine dauerhafte Kennung übermittelt. Bitte beim Rechenzentrum melden."
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:53
+msgid "Die Anmeldung ist Beschäftigten vorbehalten. Studierende brauchen für ihre Anträge keine Anmeldung."
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:54
+msgid "Mit diesem Konto ist noch kein ProfOMat-Konto verknüpft. Neu hier? Die Systemverwaltung schickt Ihnen einen Einladungslink. Schon ein Konto? Dann mit Passwort oder Passkey anmelden und unter Profil → Anmeldung und Sicherheit verknüpfen."
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:55
+msgid "Dieses Konto ist gesperrt oder nach zu vielen Fehlversuchen vorübergehend gesperrt."
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:56
+msgid "Der Einladungslink ist ungültig, abgelaufen oder schon verwendet – oder dieses Konto des Identitätsdienstes ist schon verknüpft."
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:57
+msgid "Dieses Anmeldeverfahren ist hier nicht freigeschaltet."
+msgstr ""
+
+#: Sicherheit/Anmeldeverfahren.cs:58
+msgid "Die Verknüpfung war nicht möglich – vermutlich ist dieses Konto des Identitätsdienstes schon mit einem anderen ProfOMat-Konto verknüpft."
+msgstr ""
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:39
+msgid "Prüfende"
+msgstr ""
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:40
+msgid "Studiendekanat"
+msgstr ""
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:41
+msgid "Studierendensekretariat"
+msgstr ""

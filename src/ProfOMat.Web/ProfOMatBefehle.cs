@@ -4,6 +4,7 @@ using ProfOMat.Web.Components.Layout;
 using ProfOMat.Web.Sicherheit;
 
 using Webkern.Oberflaeche.Befehle;
+using Webkern.Sprache;
 
 namespace ProfOMat.Web;
 
@@ -26,8 +27,8 @@ public static class ProfOMatBefehle
                 nummer: p.Nummer);
         }
 
-        b.Ansicht("Anmeldung und Sicherheit", "profil/sicherheit", "passwort zweiter faktor passkey sitzungen", "Persönlich", nummer: 23);
-        b.Aktion("Tastenkürzel anzeigen", "webkern:kuerzel", "hilfe tastatur kürzel tastenkürzel", "Hilfe");
+        b.Ansicht(Texte.N("Anmeldung und Sicherheit"), "profil/sicherheit", Texte.N("Stichwörter", "passwort zweiter faktor passkey sitzungen"), Texte.N("Persönlich"), nummer: 23);
+        b.Aktion(Texte.N("Tastenkürzel anzeigen"), "webkern:kuerzel", Texte.N("Stichwörter", "hilfe tastatur kürzel tastenkürzel"), Texte.N("Hilfe"));
 
         b.Ausnehmen("/anmelden", "Anmeldeseite, erreichbar ohne Anmeldung über die Kopfzeile")
             .Ausnehmen("/anmelden/zweiter-faktor", "Schritt innerhalb der Anmeldung")

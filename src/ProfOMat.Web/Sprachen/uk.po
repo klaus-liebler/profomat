@@ -1,0 +1,888 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/AllesSuchfeld.razor:18
+#, maschinell
+msgid "Ansichten, Befehle und Teile im Lager suchen"
+msgstr "Шукати подання, команди та деталі на складі"
+
+#: Components/Layout/AllesSuchfeld.razor:26
+#, maschinell
+msgid "Suche …"
+msgstr "Пошук …"
+
+#: Components/Layout/AllesSuchfeld.razor:30
+#, maschinell
+msgid "Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager."
+msgstr "Нічого не знайдено – ні подання, ні запису на складі."
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "wählen"
+msgstr "вибрати"
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "öffnet"
+msgstr "відкриває"
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "schließt"
+msgstr "закриває"
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "alle Kürzel"
+msgstr "усі скорочення"
+
+#: Components/Layout/AllesSuchfeld.razor:67
+#, maschinell
+msgid "Ansicht, Befehl oder Teil suchen … (Strg+K)"
+msgstr "Шукати подання, команду чи деталь … (Ctrl+K)"
+
+#: Components/Layout/AllesSuchfeld.razor:82
+#, maschinell
+msgid "Weitersuchen"
+msgstr "Шукати далі"
+
+#: Components/Layout/AllesSuchfeld.razor:120
+#, maschinell
+msgid "Befehle"
+msgstr "Команди"
+
+#: Components/Layout/AllesSuchfeld.razor:121
+#, maschinell
+msgid "Im Lager"
+msgstr "На складі"
+
+#. {0} = f.Lager
+#. {1} = f.Kennung
+#: Components/Layout/AllesSuchfeld.razor:121
+#, csharp-format, maschinell
+msgid "{0} · Fach {1}"
+msgstr "{0} · комірка {1}"
+
+#: Components/Layout/AllesSuchfeld.razor:143
+#, maschinell
+msgid "In allen Lagern suchen, auch unscharf mit KI …"
+msgstr "Шукати на всіх складах, також нечітко за допомогою ШІ …"
+
+#: Components/Layout/AllesSuchfeld.razor:143
+#: Components/Layout/Hauptmenue.cs:31
+#, maschinell
+msgid "Lager"
+msgstr "Склад"
+
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgid "Übersicht"
+msgstr "Огляд"
+
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgid "Start"
+msgstr "Головна"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgctxt "Stichwörter"
+msgid "startseite übersicht aufgaben"
+msgstr "головна огляд завдання"
+
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+#, maschinell
+msgid "Drittprüfungen"
+msgstr "Треті іспити"
+
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgid "Anträge"
+msgstr "Пропозиції"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgctxt "Stichwörter"
+msgid "drittprüfung drittprüfer antrag unterschrift"
+msgstr "третій іспит третій екзаменатор заява підпис"
+
+#: Components/Layout/Hauptmenue.cs:25
+#, maschinell
+msgid "Einladung erstellen"
+msgstr "Створити запрошення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:25
+#, maschinell
+msgctxt "Stichwörter"
+msgid "drittprüfung neu einladen link"
+msgstr "третій іспит новий запросити посилання"
+
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:27
+#, maschinell
+msgid "Klausuren"
+msgstr "Письмові іспити"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:26
+#, maschinell
+msgctxt "Stichwörter"
+msgid "prüfung klausur sitzplan aufsicht"
+msgstr "іспит екзамен план розсадки нагляд"
+
+#: Components/Layout/Hauptmenue.cs:27
+#, maschinell
+msgid "Räume"
+msgstr "Приміщення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum hörsaal sitzplätze grundriss"
+msgstr "приміщення аудиторія місця план"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Mündliche Prüfungen"
+msgstr "Усні іспити"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Live-Protokoll"
+msgstr "Протокол наживо"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mündlich prüfung protokoll fragen"
+msgstr "усний іспит протокол питання"
+
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:29
+#, maschinell
+msgid "Hausarbeiten"
+msgstr "Курсові роботи"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hausarbeit abgabe termine"
+msgstr "курсова здача терміни"
+
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#, maschinell
+msgid "Labor"
+msgstr "Лабораторія"
+
+#: Components/Layout/Hauptmenue.cs:30
+#, maschinell
+msgid "Finanzen"
+msgstr "Фінанси"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "budget topf auslagen buchungen hilfskräfte geld"
+msgstr "бюджет фонд витрати проводки помічники гроші"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "lager regal fach box schublade suchen finden pick by light led"
+msgstr "склад полиця комірка коробка шухляда шукати знайти pick by light led"
+
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Studium"
+msgstr "Навчання"
+
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Studiengänge und Prüfungen"
+msgstr "Освітні програми та іспити"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "katalog studiengang modul prüfungsordnung"
+msgstr "каталог освітня програма модуль положення про іспити"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Weitere Formulare"
+msgstr "Інші форми"
+
+#: Components/Layout/Hauptmenue.cs:33
+#, maschinell
+msgid "Abschlussarbeiten"
+msgstr "Кваліфікаційні роботи"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "später"
+msgstr "пізніше"
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Anrechnungen"
+msgstr "Зарахування"
+
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Nerd Tools"
+msgstr "Інструменти для гіків"
+
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgid "Verteiler beschriften"
+msgstr "Підписати розподільники"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "beschriftung etiketten verteiler drucken"
+msgstr "маркування етикетки розподільник друк"
+
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Gefache lasern"
+msgstr "Вирізати комірки лазером"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "gefach laser fächer"
+msgstr "комірка лазер комірки"
+
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: ProfOMatBefehle.cs:30
+#, maschinell
+msgid "Persönlich"
+msgstr "Особисте"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Mails zum Versenden"
+msgstr "Листи до надсилання"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mail entwurf entwürfe versenden"
+msgstr "лист чернетка чернетки надіслати"
+
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "Profil und Schlüssel"
+msgstr "Профіль і ключі"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "profil schlüssel zertifikat signatur mailsignatur"
+msgstr "профіль ключ сертифікат підпис підпис листа"
+
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgid "Verwaltung"
+msgstr "Адміністрування"
+
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgid "Konten"
+msgstr "Облікові записи"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "benutzer konto zugang rollen"
+msgstr "користувач обліковий запис доступ ролі"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Postausgang"
+msgstr "Вихідні"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mails ausgang versand"
+msgstr "листи вихідні надсилання"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "Protokoll"
+msgstr "Журнал"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "log ereignisse änderungen"
+msgstr "журнал події зміни"
+
+#: Components/Layout/Hauptmenue.cs:42
+#: ../ProfOMat.Domain/Konten/Konto.cs:43
+#, maschinell
+msgid "Revision"
+msgstr "Ревізія"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "prüfung revision nachweis"
+msgstr "перевірка ревізія підтвердження"
+
+#: Components/Layout/MainLayout.razor:13
+#, maschinell
+msgid "Hochschule Osnabrück"
+msgstr "Оснабрюкський університет прикладних наук"
+
+#: Components/Layout/MainLayout.razor:15
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "Головна навігація"
+
+#: Components/Layout/MainLayout.razor:32
+#, maschinell
+msgid "Iteration 2 · Klausuren"
+msgstr "Ітерація 2 · письмові іспити"
+
+#: Components/Layout/MainLayout.razor:32
+#, maschinell
+msgid "Entwicklungsstand"
+msgstr "Версія в розробці"
+
+#: Components/Layout/MainLayout.razor:41
+#, maschinell
+msgid "Angemeldet als"
+msgstr "Ви ввійшли як"
+
+#: Components/Layout/MainLayout.razor:43
+#, maschinell
+msgid "Profil"
+msgstr "Профіль"
+
+#: Components/Layout/MainLayout.razor:46
+#, maschinell
+msgid "Abmelden"
+msgstr "Вийти"
+
+#: Components/Layout/MainLayout.razor:52
+#, maschinell
+msgid "Anmelden (Beschäftigte)"
+msgstr "Увійти (працівники)"
+
+#: Components/Layout/MainLayout.razor:57
+#, maschinell
+msgid "Mails werden nur simuliert (Postausgang), das Hochschulsystem ist ein Mock."
+msgstr "Листи лише імітуються (вихідні); система університету — імітація."
+
+#: Components/Layout/MainLayout.razor:57
+#, maschinell
+msgid "Entwicklung · Mock-Anbindungen"
+msgstr "Розробка · імітовані підключення"
+
+#: Components/Layout/MainLayout.razor:65
+#, maschinell
+msgid "Da ist etwas schiefgelaufen"
+msgstr "Щось пішло не так"
+
+#: Components/Layout/MainLayout.razor:66
+#, maschinell
+msgid "Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; gespeicherte Daten sind nicht betroffen."
+msgstr "Ця сторінка не змогла обробити введення. Перезавантажте сторінку; збережених даних це не зачіпає."
+
+#: Components/Layout/MainLayout.razor:67
+#, maschinell
+msgid "Seite neu laden"
+msgstr "Перезавантажити сторінку"
+
+#: Components/Layout/MainLayout.razor:76
+#, maschinell
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr "Сталася неочікувана помилка."
+
+#: Components/Layout/MainLayout.razor:77
+#, maschinell
+msgid "Neu laden"
+msgstr "Перезавантажити"
+
+#. {0} = T[p.Titel]
+#. {1} = T[stufe]
+#: Components/Layout/MainLayout.razor:98
+#, csharp-format, maschinell
+msgid "{0} folgt in Iteration {1} (siehe docs/spezifikation/fahrplan.md)."
+msgstr "{0} з’явиться в ітерації {1} (див. docs/spezifikation/fahrplan.md)."
+
+#: Components/Pages/Anmelden.razor:18
+#: Components/Pages/Anmelden.razor:21
+#, maschinell
+msgid "Ersteinrichtung"
+msgstr "Початкове налаштування"
+
+#: Components/Pages/Anmelden.razor:18
+#: Components/Pages/Anmelden.razor:21
+#: Components/Pages/Anmelden.razor:103
+#: Components/Pages/Anmelden.razor:125
+#: Components/Pages/AnmeldenZweiterFaktor.razor:71
+#, maschinell
+msgid "Anmelden"
+msgstr "Увійти"
+
+#: Components/Pages/Anmelden.razor:22
+#, maschinell
+msgid "Für Lehrende, Studiendekanat und Verwaltung. Studierende brauchen keine Anmeldung: Für den Antrag auf mündliche Drittprüfung schickt ihnen die Erstprüferin bzw. der Erstprüfer einen persönlichen Link."
+msgstr "Для викладачів, деканату та адміністрації. Студентам не потрібно входити: для заяви на усний третій іспит перший екзаменатор надсилає їм персональне посилання."
+
+#: Components/Pages/Anmelden.razor:32
+#, csharp-format, maschinell
+msgid "Es gibt noch kein Konto. Legen Sie jetzt das erste Konto der {0} an – danach ist die Ersteinrichtung gesperrt."
+msgstr "Облікових записів ще немає. Створіть зараз перший обліковий запис для {0} – після цього початкове налаштування заблоковано."
+
+#: Components/Pages/Anmelden.razor:32
+#: ../ProfOMat.Domain/Konten/Konto.cs:42
+#, maschinell
+msgid "Systemverwaltung"
+msgstr "Системне адміністрування"
+
+#: Components/Pages/Anmelden.razor:33
+#, csharp-format, maschinell
+msgid "Weitere Kolleginnen und Kollegen laden Sie unter {0} per Einladungslink ein. Gleich im Anschluss richten Sie den zweiten Faktor (Authenticator-App) ein; für die Systemverwaltung ist er Pflicht."
+msgstr "Інших колег запрошуйте в розділі {0} за посиланням-запрошенням. Одразу після цього налаштуйте другий фактор (застосунок автентифікації); для системного адміністрування він обов’язковий."
+
+#: Components/Pages/Anmelden.razor:33
+#, maschinell
+msgid "Verwaltung → Konten"
+msgstr "Адміністрування → Облікові записи"
+
+#: Components/Pages/Anmelden.razor:37
+#: Components/Pages/Anmelden.razor:96
+#, maschinell
+msgid "Kennung"
+msgstr "Ідентифікатор"
+
+#: Components/Pages/Anmelden.razor:38
+#, maschinell
+msgid "z. B. mustermann"
+msgstr "напр. mustermann"
+
+#: Components/Pages/Anmelden.razor:39
+#, maschinell
+msgid "Titel"
+msgstr "Звання"
+
+#: Components/Pages/Anmelden.razor:41
+#, maschinell
+msgid "Vorname"
+msgstr "Ім’я"
+
+#: Components/Pages/Anmelden.razor:43
+#, maschinell
+msgid "Nachname"
+msgstr "Прізвище"
+
+#: Components/Pages/Anmelden.razor:45
+#, maschinell
+msgid "Mail"
+msgstr "Пошта"
+
+#. {0} = KontoDienst.MinPasswortLaenge
+#: Components/Pages/Anmelden.razor:47
+#, csharp-format, maschinell
+msgid "Passwort (mind. {0} Zeichen)"
+msgstr "Пароль (щонайменше {0} символів)"
+
+#: Components/Pages/Anmelden.razor:49
+#, maschinell
+msgid "Passwort wiederholen"
+msgstr "Повторіть пароль"
+
+#: Components/Pages/Anmelden.razor:52
+#, maschinell
+msgid "Ich prüfe auch selbst (Rolle Prüfende)"
+msgstr "Я також екзаменую (роль екзаменатора)"
+
+#: Components/Pages/Anmelden.razor:54
+#, maschinell
+msgid "Konto anlegen und weiter"
+msgstr "Створити обліковий запис і продовжити"
+
+#: Components/Pages/Anmelden.razor:64
+#, maschinell
+msgid "Single Sign-on über den Anmeldedienst der Hochschule (SAML, Shibboleth). Passwort und zweiten Faktor prüft der Anmeldedienst."
+msgstr "Єдиний вхід через службу входу університету (SAML, Shibboleth). Пароль і другий фактор перевіряє служба входу."
+
+#. {0} = Angebot.SamlName
+#. {0} = Angebot.OidcName
+#: Components/Pages/Anmelden.razor:65
+#: Components/Pages/Anmelden.razor:73
+#, csharp-format, maschinell
+msgid "Mit {0} anmelden"
+msgstr "Увійти через {0}"
+
+#: Components/Pages/Anmelden.razor:72
+#, maschinell
+msgid "Single Sign-on über den Identitätsdienst Ihrer Einrichtung (OpenID Connect)."
+msgstr "Єдиний вхід через службу ідентифікації вашої установи (OpenID Connect)."
+
+#: Components/Pages/Anmelden.razor:80
+#, csharp-format, maschinell
+msgid "Ohne Passwort und sicher gegen Phishing: Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Einen Passkey legen Sie nach der ersten Anmeldung unter {0} an."
+msgstr "Без пароля й захищено від фішингу: відбиток пальця, розпізнавання обличчя або PIN пристрою. Ключ доступу створіть після першого входу в розділі {0}."
+
+#: Components/Pages/Anmelden.razor:80
+#, maschinell
+msgid "Profil → Anmeldung und Sicherheit"
+msgstr "Профіль → Вхід і безпека"
+
+#: Components/Pages/Anmelden.razor:85
+#, maschinell
+msgid "Mit Passkey anmelden"
+msgstr "Увійти з ключем доступу"
+
+#: Components/Pages/Anmelden.razor:92
+#, maschinell
+msgid "Kennung und Passwort"
+msgstr "Ідентифікатор і пароль"
+
+#: Components/Pages/Anmelden.razor:100
+#, maschinell
+msgid "Passwort"
+msgstr "Пароль"
+
+#: Components/Pages/Anmelden.razor:105
+#, maschinell
+msgid "Systemverwaltung und Studiendekanat geben danach einen Code aus der Authenticator-App ein. Neu hier oder Passwort vergessen? Die Systemverwaltung schickt Ihnen einen Einladungs- bzw. Passwort-Link."
+msgstr "Системне адміністрування та деканат потім вводять код із застосунку автентифікації. Ви тут уперше або забули пароль? Системне адміністрування надішле вам посилання-запрошення чи посилання для пароля."
+
+#: Components/Pages/Anmelden.razor:111
+#, maschinell
+msgid "Für diese Instanz ist kein Anmeldeverfahren freigeschaltet (Konfiguration „Anmeldung:Verfahren“)."
+msgstr "Для цього екземпляра не ввімкнено жодного способу входу (налаштування «Anmeldung:Verfahren»)."
+
+#: Components/Pages/Anmelden.razor:117
+#, maschinell
+msgid "Testanmeldung (nur Entwicklung)"
+msgstr "Тестовий вхід (лише розробка)"
+
+#. {0} = Math.Ceiling(warten.TotalSeconds)
+#: Components/Pages/Anmelden.razor:209
+#, csharp-format, maschinell
+msgid "Zu viele Fehlversuche. Bitte in {0:0} s erneut versuchen."
+msgstr "Забагато невдалих спроб. Спробуйте ще раз через {0:0} с."
+
+#: Components/Pages/Anmelden.razor:220
+#, maschinell
+msgid "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt. Bitte später erneut versuchen."
+msgstr "Забагато невдалих спроб – вхід тимчасово заблоковано. Спробуйте пізніше."
+
+#: Components/Pages/Anmelden.razor:221
+#, maschinell
+msgid "Kennung oder Passwort stimmen nicht."
+msgstr "Неправильний ідентифікатор або пароль."
+
+#: Components/Pages/Anmelden.razor:233
+#, maschinell
+msgid "Passkey-Anmeldung nicht möglich."
+msgstr "Вхід із ключем доступу неможливий."
+
+#: Components/Pages/Anmelden.razor:243
+#, maschinell
+msgid "Dieser Passkey wurde nicht erkannt. Bitte erneut versuchen oder ein anderes Verfahren wählen."
+msgstr "Цей ключ доступу не розпізнано. Спробуйте ще раз або виберіть інший спосіб."
+
+#: Components/Pages/Anmelden.razor:255
+#, maschinell
+msgid "Die beiden Passwörter stimmen nicht überein."
+msgstr "Паролі не збігаються."
+
+#: Components/Pages/Anmelden.razor:264
+#, maschinell
+msgid "Das Konto ist gesperrt."
+msgstr "Обліковий запис заблоковано."
+
+#: Components/Pages/Anmelden.razor:278
+#, maschinell
+msgid "Testanmeldung nicht möglich."
+msgstr "Тестовий вхід неможливий."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:20
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#, maschinell
+msgid "Zweiter Faktor"
+msgstr "Другий фактор"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#: Components/Pages/AnmeldenZweiterFaktor.razor:33
+#, maschinell
+msgid "Wiederherstellungscodes"
+msgstr "Коди відновлення"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#, maschinell
+msgid "Zweiten Faktor einrichten"
+msgstr "Налаштувати другий фактор"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:32
+#, maschinell
+msgid "Der zweite Faktor ist eingerichtet und Sie sind angemeldet."
+msgstr "Другий фактор налаштовано, ви ввійшли."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:33
+#, csharp-format, maschinell
+msgid "Bewahren Sie diese {0} sicher auf (ausdrucken oder im Passwortsafe). Jeder Code gilt einmal, falls das Telefon verloren geht. Sie werden nur jetzt angezeigt."
+msgstr "Зберігайте ці {0} надійно (роздрукуйте або збережіть у менеджері паролів). Кожен код діє один раз, якщо телефон загубиться. Вони показуються лише зараз."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:40
+#, maschinell
+msgid "Weiter zu ProfOMat"
+msgstr "Перейти до ProfOMat"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:44
+#, maschinell
+msgid "Die Anmeldung ist abgelaufen (nach fünf Minuten)."
+msgstr "Час входу минув (через п’ять хвилин)."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:44
+#, maschinell
+msgid "Erneut anmelden"
+msgstr "Увійти знову"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:48
+#, maschinell
+msgid "Für Ihre Rolle ist ein zweiter Faktor Pflicht. Scannen Sie den QR-Code mit einer Authenticator-App (z. B. Microsoft Authenticator, FreeOTP, Aegis, 2FAS) und geben Sie den angezeigten sechsstelligen Code ein."
+msgstr "Для вашої ролі другий фактор обов’язковий. Відскануйте QR-код застосунком автентифікації (напр. Microsoft Authenticator, FreeOTP, Aegis, 2FAS) і введіть показаний шестизначний код."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:50
+#, maschinell
+msgid "QR-Code für die Authenticator-App"
+msgstr "QR-код для застосунку автентифікації"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:52
+#, maschinell
+msgid "QR-Code lässt sich nicht scannen? Schlüssel von Hand eingeben:"
+msgstr "Не вдається відсканувати QR-код? Введіть ключ вручну:"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:54
+#, maschinell
+msgid "Art: zeitbasiert (TOTP), 6 Stellen, 30 Sekunden."
+msgstr "Тип: на основі часу (TOTP), 6 цифр, 30 секунд."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:59
+#, maschinell
+msgid "Code aus der App"
+msgstr "Код із застосунку"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:61
+#, maschinell
+msgid "Einrichten und anmelden"
+msgstr "Налаштувати та ввійти"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:66
+#, maschinell
+msgid "Geben Sie den sechsstelligen Code aus Ihrer Authenticator-App ein."
+msgstr "Введіть шестизначний код із застосунку автентифікації."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:69
+#, maschinell
+msgid "Code"
+msgstr "Код"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:74
+#, maschinell
+msgid "Telefon verloren? Mit Wiederherstellungscode anmelden"
+msgstr "Загубили телефон? Увійдіть із кодом відновлення"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:77
+#, maschinell
+msgid "Wiederherstellungscode"
+msgstr "Код відновлення"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:79
+#, maschinell
+msgid "Mit Wiederherstellungscode anmelden"
+msgstr "Увійти з кодом відновлення"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:81
+#, maschinell
+msgid "Keine Codes mehr? Die Systemverwaltung kann den zweiten Faktor zurücksetzen."
+msgstr "Кодів не залишилося? Системне адміністрування може скинути другий фактор."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:174
+#, maschinell
+msgid "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt."
+msgstr "Забагато невдалих спроб – вхід тимчасово заблоковано."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:174
+#, maschinell
+msgid "Der Code stimmt nicht. Bitte erneut versuchen."
+msgstr "Код неправильний. Спробуйте ще раз."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:187
+#, maschinell
+msgid "Der Code stimmt nicht. Bitte die Uhrzeit des Telefons prüfen und den aktuellen Code eingeben."
+msgstr "Код неправильний. Перевірте час на телефоні та введіть поточний код."
+
+#: Components/Pages/Error.razor:7
+#, maschinell
+msgid "Fehler"
+msgstr "Помилка"
+
+#: Components/Pages/Error.razor:10
+#, maschinell
+msgid "Es ist ein Fehler aufgetreten"
+msgstr "Сталася помилка"
+
+#: Components/Pages/Error.razor:11
+#, maschinell
+msgid "Bitte noch einmal versuchen. Bleibt der Fehler, diese Kennung an die Systemverwaltung geben:"
+msgstr "Спробуйте ще раз. Якщо помилка повторюється, передайте цей ідентифікатор системному адмініструванню:"
+
+#: Components/Pages/Error.razor:13
+#: Components/Pages/NotFound.razor:8
+#, maschinell
+msgid "Zur Startseite"
+msgstr "На головну"
+
+#: Components/Pages/NotFound.razor:4
+#, maschinell
+msgid "Nicht gefunden"
+msgstr "Не знайдено"
+
+#: Components/Pages/NotFound.razor:6
+#, maschinell
+msgid "Seite nicht gefunden"
+msgstr "Сторінку не знайдено"
+
+#: Components/Pages/NotFound.razor:7
+#, maschinell
+msgid "Diese Adresse gibt es nicht (mehr)."
+msgstr "Такої адреси немає (більше)."
+
+#: ProfOMatBefehle.cs:30
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "Вхід і безпека"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ProfOMatBefehle.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey sitzungen"
+msgstr "пароль другий фактор ключ доступу сеанси"
+
+#: ProfOMatBefehle.cs:31
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "Показати сполучення клавіш"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ProfOMatBefehle.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "довідка клавіатура скорочення"
+
+#: ProfOMatBefehle.cs:31
+#, maschinell
+msgid "Hilfe"
+msgstr "Довідка"
+
+#: Sicherheit/Anmeldeverfahren.cs:49
+#, maschinell
+msgid "Der Identitätsdienst ist gerade nicht erreichbar. Bitte später erneut versuchen."
+msgstr "Служба ідентифікації зараз недоступна. Спробуйте пізніше."
+
+#: Sicherheit/Anmeldeverfahren.cs:50
+#, maschinell
+msgid "Die Antwort des Identitätsdienstes konnte nicht verarbeitet werden. Bitte erneut versuchen; besteht das Problem weiter, die Systemverwaltung informieren."
+msgstr "Не вдалося обробити відповідь служби ідентифікації. Спробуйте ще раз; якщо проблема залишиться, повідомте системне адміністрування."
+
+#: Sicherheit/Anmeldeverfahren.cs:51
+#, maschinell
+msgid "Die Anmeldung über den Identitätsdienst ist fehlgeschlagen oder wurde abgebrochen."
+msgstr "Вхід через службу ідентифікації не вдався або його скасовано."
+
+#: Sicherheit/Anmeldeverfahren.cs:52
+#, maschinell
+msgid "Der Identitätsdienst hat keine dauerhafte Kennung übermittelt. Bitte beim Rechenzentrum melden."
+msgstr "Служба ідентифікації не передала постійного ідентифікатора. Зверніться до обчислювального центру."
+
+#: Sicherheit/Anmeldeverfahren.cs:53
+#, maschinell
+msgid "Die Anmeldung ist Beschäftigten vorbehalten. Studierende brauchen für ihre Anträge keine Anmeldung."
+msgstr "Вхід призначено лише для працівників. Студентам для заяв вхід не потрібен."
+
+#: Sicherheit/Anmeldeverfahren.cs:54
+#, maschinell
+msgid "Mit diesem Konto ist noch kein ProfOMat-Konto verknüpft. Neu hier? Die Systemverwaltung schickt Ihnen einen Einladungslink. Schon ein Konto? Dann mit Passwort oder Passkey anmelden und unter Profil → Anmeldung und Sicherheit verknüpfen."
+msgstr "З цим обліковим записом ще не пов’язано облікового запису ProfOMat. Ви тут уперше? Системне адміністрування надішле вам посилання-запрошення. Уже маєте обліковий запис? Тоді ввійдіть з паролем або ключем доступу й пов’яжіть його в розділі Профіль → Вхід і безпека."
+
+#: Sicherheit/Anmeldeverfahren.cs:55
+#, maschinell
+msgid "Dieses Konto ist gesperrt oder nach zu vielen Fehlversuchen vorübergehend gesperrt."
+msgstr "Цей обліковий запис заблоковано або тимчасово заблоковано після забагатьох невдалих спроб."
+
+#: Sicherheit/Anmeldeverfahren.cs:56
+#, maschinell
+msgid "Der Einladungslink ist ungültig, abgelaufen oder schon verwendet – oder dieses Konto des Identitätsdienstes ist schon verknüpft."
+msgstr "Посилання-запрошення недійсне, прострочене або вже використане – або цей обліковий запис служби ідентифікації вже пов’язано."
+
+#: Sicherheit/Anmeldeverfahren.cs:57
+#, maschinell
+msgid "Dieses Anmeldeverfahren ist hier nicht freigeschaltet."
+msgstr "Цей спосіб входу тут не ввімкнено."
+
+#: Sicherheit/Anmeldeverfahren.cs:58
+#, maschinell
+msgid "Die Verknüpfung war nicht möglich – vermutlich ist dieses Konto des Identitätsdienstes schon mit einem anderen ProfOMat-Konto verknüpft."
+msgstr "Пов’язати не вдалося – імовірно, цей обліковий запис служби ідентифікації вже пов’язано з іншим обліковим записом ProfOMat."
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:39
+#, maschinell
+msgid "Prüfende"
+msgstr "Екзаменатори"
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:40
+#, maschinell
+msgid "Studiendekanat"
+msgstr "Деканат"
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:41
+#, maschinell
+msgid "Studierendensekretariat"
+msgstr "Студентський секретаріат"

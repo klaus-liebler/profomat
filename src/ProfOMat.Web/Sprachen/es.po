@@ -1,0 +1,888 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/AllesSuchfeld.razor:18
+#, maschinell
+msgid "Ansichten, Befehle und Teile im Lager suchen"
+msgstr "Buscar vistas, comandos y piezas en el almacén"
+
+#: Components/Layout/AllesSuchfeld.razor:26
+#, maschinell
+msgid "Suche …"
+msgstr "Buscando …"
+
+#: Components/Layout/AllesSuchfeld.razor:30
+#, maschinell
+msgid "Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager."
+msgstr "No se ha encontrado nada: ni una vista ni una entrada en el almacén."
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "wählen"
+msgstr "elegir"
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "öffnet"
+msgstr "abre"
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "schließt"
+msgstr "cierra"
+
+#: Components/Layout/AllesSuchfeld.razor:48
+#, maschinell
+msgid "alle Kürzel"
+msgstr "todos los atajos"
+
+#: Components/Layout/AllesSuchfeld.razor:67
+#, maschinell
+msgid "Ansicht, Befehl oder Teil suchen … (Strg+K)"
+msgstr "Buscar vista, comando o pieza … (Ctrl+K)"
+
+#: Components/Layout/AllesSuchfeld.razor:82
+#, maschinell
+msgid "Weitersuchen"
+msgstr "Seguir buscando"
+
+#: Components/Layout/AllesSuchfeld.razor:120
+#, maschinell
+msgid "Befehle"
+msgstr "Comandos"
+
+#: Components/Layout/AllesSuchfeld.razor:121
+#, maschinell
+msgid "Im Lager"
+msgstr "En el almacén"
+
+#. {0} = f.Lager
+#. {1} = f.Kennung
+#: Components/Layout/AllesSuchfeld.razor:121
+#, csharp-format, maschinell
+msgid "{0} · Fach {1}"
+msgstr "{0} · compartimento {1}"
+
+#: Components/Layout/AllesSuchfeld.razor:143
+#, maschinell
+msgid "In allen Lagern suchen, auch unscharf mit KI …"
+msgstr "Buscar en todos los almacenes, también de forma aproximada con IA …"
+
+#: Components/Layout/AllesSuchfeld.razor:143
+#: Components/Layout/Hauptmenue.cs:31
+#, maschinell
+msgid "Lager"
+msgstr "Almacén"
+
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgid "Übersicht"
+msgstr "Resumen"
+
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgid "Start"
+msgstr "Inicio"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgctxt "Stichwörter"
+msgid "startseite übersicht aufgaben"
+msgstr "inicio resumen tareas"
+
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+#, maschinell
+msgid "Drittprüfungen"
+msgstr "Terceros exámenes"
+
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgid "Anträge"
+msgstr "Mociones"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgctxt "Stichwörter"
+msgid "drittprüfung drittprüfer antrag unterschrift"
+msgstr "tercer examen tercer examinador solicitud firma"
+
+#: Components/Layout/Hauptmenue.cs:25
+#, maschinell
+msgid "Einladung erstellen"
+msgstr "Crear invitación"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:25
+#, maschinell
+msgctxt "Stichwörter"
+msgid "drittprüfung neu einladen link"
+msgstr "tercer examen nuevo invitar enlace"
+
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:27
+#, maschinell
+msgid "Klausuren"
+msgstr "Exámenes escritos"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:26
+#, maschinell
+msgctxt "Stichwörter"
+msgid "prüfung klausur sitzplan aufsicht"
+msgstr "examen prueba plano de asientos vigilancia"
+
+#: Components/Layout/Hauptmenue.cs:27
+#, maschinell
+msgid "Räume"
+msgstr "Salas"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum hörsaal sitzplätze grundriss"
+msgstr "sala aula asientos plano"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Mündliche Prüfungen"
+msgstr "Exámenes orales"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Live-Protokoll"
+msgstr "Acta en directo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mündlich prüfung protokoll fragen"
+msgstr "oral examen acta preguntas"
+
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:29
+#, maschinell
+msgid "Hausarbeiten"
+msgstr "Trabajos escritos"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hausarbeit abgabe termine"
+msgstr "trabajo entrega plazos"
+
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#, maschinell
+msgid "Labor"
+msgstr "Laboratorio"
+
+#: Components/Layout/Hauptmenue.cs:30
+#, maschinell
+msgid "Finanzen"
+msgstr "Finanzas"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "budget topf auslagen buchungen hilfskräfte geld"
+msgstr "presupuesto fondo gastos asientos ayudantes dinero"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "lager regal fach box schublade suchen finden pick by light led"
+msgstr "almacén estante compartimento caja cajón buscar encontrar pick by light led"
+
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Studium"
+msgstr "Estudios"
+
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Studiengänge und Prüfungen"
+msgstr "Titulaciones y exámenes"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "katalog studiengang modul prüfungsordnung"
+msgstr "catálogo titulación módulo reglamento de exámenes"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Weitere Formulare"
+msgstr "Otros formularios"
+
+#: Components/Layout/Hauptmenue.cs:33
+#, maschinell
+msgid "Abschlussarbeiten"
+msgstr "Trabajos de fin de estudios"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "später"
+msgstr "más adelante"
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Anrechnungen"
+msgstr "Convalidaciones"
+
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Nerd Tools"
+msgstr "Herramientas nerd"
+
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgid "Verteiler beschriften"
+msgstr "Rotular cuadros de distribución"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "beschriftung etiketten verteiler drucken"
+msgstr "rotulación etiquetas cuadro imprimir"
+
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Gefache lasern"
+msgstr "Cortar compartimentos con láser"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "gefach laser fächer"
+msgstr "compartimento láser compartimentos"
+
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: ProfOMatBefehle.cs:30
+#, maschinell
+msgid "Persönlich"
+msgstr "Personal"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Mails zum Versenden"
+msgstr "Correos por enviar"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mail entwurf entwürfe versenden"
+msgstr "correo borrador borradores enviar"
+
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "Profil und Schlüssel"
+msgstr "Perfil y claves"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "profil schlüssel zertifikat signatur mailsignatur"
+msgstr "perfil clave certificado firma firma de correo"
+
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgid "Verwaltung"
+msgstr "Administración"
+
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgid "Konten"
+msgstr "Cuentas"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "benutzer konto zugang rollen"
+msgstr "usuario cuenta acceso roles"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Postausgang"
+msgstr "Bandeja de salida"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mails ausgang versand"
+msgstr "correos salida envío"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "Protokoll"
+msgstr "Registro"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "log ereignisse änderungen"
+msgstr "registro eventos cambios"
+
+#: Components/Layout/Hauptmenue.cs:42
+#: ../ProfOMat.Domain/Konten/Konto.cs:43
+#, maschinell
+msgid "Revision"
+msgstr "Auditoría"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "prüfung revision nachweis"
+msgstr "auditoría revisión comprobante"
+
+#: Components/Layout/MainLayout.razor:13
+#, maschinell
+msgid "Hochschule Osnabrück"
+msgstr "Universidad de Ciencias Aplicadas de Osnabrück"
+
+#: Components/Layout/MainLayout.razor:15
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "Navegación principal"
+
+#: Components/Layout/MainLayout.razor:32
+#, maschinell
+msgid "Iteration 2 · Klausuren"
+msgstr "Iteración 2 · exámenes escritos"
+
+#: Components/Layout/MainLayout.razor:32
+#, maschinell
+msgid "Entwicklungsstand"
+msgstr "Versión en desarrollo"
+
+#: Components/Layout/MainLayout.razor:41
+#, maschinell
+msgid "Angemeldet als"
+msgstr "Sesión iniciada como"
+
+#: Components/Layout/MainLayout.razor:43
+#, maschinell
+msgid "Profil"
+msgstr "Perfil"
+
+#: Components/Layout/MainLayout.razor:46
+#, maschinell
+msgid "Abmelden"
+msgstr "Cerrar sesión"
+
+#: Components/Layout/MainLayout.razor:52
+#, maschinell
+msgid "Anmelden (Beschäftigte)"
+msgstr "Iniciar sesión (personal)"
+
+#: Components/Layout/MainLayout.razor:57
+#, maschinell
+msgid "Mails werden nur simuliert (Postausgang), das Hochschulsystem ist ein Mock."
+msgstr "Los correos solo se simulan (bandeja de salida); el sistema de la universidad es simulado."
+
+#: Components/Layout/MainLayout.razor:57
+#, maschinell
+msgid "Entwicklung · Mock-Anbindungen"
+msgstr "Desarrollo · conexiones simuladas"
+
+#: Components/Layout/MainLayout.razor:65
+#, maschinell
+msgid "Da ist etwas schiefgelaufen"
+msgstr "Algo ha salido mal"
+
+#: Components/Layout/MainLayout.razor:66
+#, maschinell
+msgid "Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; gespeicherte Daten sind nicht betroffen."
+msgstr "Esta página no ha podido procesar la entrada. Recargue la página; los datos guardados no se ven afectados."
+
+#: Components/Layout/MainLayout.razor:67
+#, maschinell
+msgid "Seite neu laden"
+msgstr "Recargar página"
+
+#: Components/Layout/MainLayout.razor:76
+#, maschinell
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr "Se ha producido un error inesperado."
+
+#: Components/Layout/MainLayout.razor:77
+#, maschinell
+msgid "Neu laden"
+msgstr "Recargar"
+
+#. {0} = T[p.Titel]
+#. {1} = T[stufe]
+#: Components/Layout/MainLayout.razor:98
+#, csharp-format, maschinell
+msgid "{0} folgt in Iteration {1} (siehe docs/spezifikation/fahrplan.md)."
+msgstr "{0} llegará en la iteración {1} (véase docs/spezifikation/fahrplan.md)."
+
+#: Components/Pages/Anmelden.razor:18
+#: Components/Pages/Anmelden.razor:21
+#, maschinell
+msgid "Ersteinrichtung"
+msgstr "Configuración inicial"
+
+#: Components/Pages/Anmelden.razor:18
+#: Components/Pages/Anmelden.razor:21
+#: Components/Pages/Anmelden.razor:103
+#: Components/Pages/Anmelden.razor:125
+#: Components/Pages/AnmeldenZweiterFaktor.razor:71
+#, maschinell
+msgid "Anmelden"
+msgstr "Iniciar sesión"
+
+#: Components/Pages/Anmelden.razor:22
+#, maschinell
+msgid "Für Lehrende, Studiendekanat und Verwaltung. Studierende brauchen keine Anmeldung: Für den Antrag auf mündliche Drittprüfung schickt ihnen die Erstprüferin bzw. der Erstprüfer einen persönlichen Link."
+msgstr "Para docentes, decanato de estudios y administración. Los estudiantes no necesitan iniciar sesión: para la solicitud de un tercer examen oral, el primer examinador les envía un enlace personal."
+
+#: Components/Pages/Anmelden.razor:32
+#, csharp-format, maschinell
+msgid "Es gibt noch kein Konto. Legen Sie jetzt das erste Konto der {0} an – danach ist die Ersteinrichtung gesperrt."
+msgstr "Todavía no hay ninguna cuenta. Cree ahora la primera cuenta de {0}; después, la configuración inicial queda bloqueada."
+
+#: Components/Pages/Anmelden.razor:32
+#: ../ProfOMat.Domain/Konten/Konto.cs:42
+#, maschinell
+msgid "Systemverwaltung"
+msgstr "Administración del sistema"
+
+#: Components/Pages/Anmelden.razor:33
+#, csharp-format, maschinell
+msgid "Weitere Kolleginnen und Kollegen laden Sie unter {0} per Einladungslink ein. Gleich im Anschluss richten Sie den zweiten Faktor (Authenticator-App) ein; für die Systemverwaltung ist er Pflicht."
+msgstr "Invite a otros colegas en {0} mediante un enlace de invitación. Justo después configure el segundo factor (aplicación de autenticación); es obligatorio para la administración del sistema."
+
+#: Components/Pages/Anmelden.razor:33
+#, maschinell
+msgid "Verwaltung → Konten"
+msgstr "Administración → Cuentas"
+
+#: Components/Pages/Anmelden.razor:37
+#: Components/Pages/Anmelden.razor:96
+#, maschinell
+msgid "Kennung"
+msgstr "Identificador"
+
+#: Components/Pages/Anmelden.razor:38
+#, maschinell
+msgid "z. B. mustermann"
+msgstr "p. ej. mustermann"
+
+#: Components/Pages/Anmelden.razor:39
+#, maschinell
+msgid "Titel"
+msgstr "Título"
+
+#: Components/Pages/Anmelden.razor:41
+#, maschinell
+msgid "Vorname"
+msgstr "Nombre"
+
+#: Components/Pages/Anmelden.razor:43
+#, maschinell
+msgid "Nachname"
+msgstr "Apellido"
+
+#: Components/Pages/Anmelden.razor:45
+#, maschinell
+msgid "Mail"
+msgstr "Correo"
+
+#. {0} = KontoDienst.MinPasswortLaenge
+#: Components/Pages/Anmelden.razor:47
+#, csharp-format, maschinell
+msgid "Passwort (mind. {0} Zeichen)"
+msgstr "Contraseña (mín. {0} caracteres)"
+
+#: Components/Pages/Anmelden.razor:49
+#, maschinell
+msgid "Passwort wiederholen"
+msgstr "Repetir contraseña"
+
+#: Components/Pages/Anmelden.razor:52
+#, maschinell
+msgid "Ich prüfe auch selbst (Rolle Prüfende)"
+msgstr "También examino yo (rol examinador)"
+
+#: Components/Pages/Anmelden.razor:54
+#, maschinell
+msgid "Konto anlegen und weiter"
+msgstr "Crear cuenta y continuar"
+
+#: Components/Pages/Anmelden.razor:64
+#, maschinell
+msgid "Single Sign-on über den Anmeldedienst der Hochschule (SAML, Shibboleth). Passwort und zweiten Faktor prüft der Anmeldedienst."
+msgstr "Inicio de sesión único mediante el servicio de la universidad (SAML, Shibboleth). El servicio comprueba la contraseña y el segundo factor."
+
+#. {0} = Angebot.SamlName
+#. {0} = Angebot.OidcName
+#: Components/Pages/Anmelden.razor:65
+#: Components/Pages/Anmelden.razor:73
+#, csharp-format, maschinell
+msgid "Mit {0} anmelden"
+msgstr "Iniciar sesión con {0}"
+
+#: Components/Pages/Anmelden.razor:72
+#, maschinell
+msgid "Single Sign-on über den Identitätsdienst Ihrer Einrichtung (OpenID Connect)."
+msgstr "Inicio de sesión único mediante el servicio de identidad de su institución (OpenID Connect)."
+
+#: Components/Pages/Anmelden.razor:80
+#, csharp-format, maschinell
+msgid "Ohne Passwort und sicher gegen Phishing: Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Einen Passkey legen Sie nach der ersten Anmeldung unter {0} an."
+msgstr "Sin contraseña y seguro frente al phishing: huella, reconocimiento facial o PIN del dispositivo. Cree una clave de acceso tras el primer inicio de sesión en {0}."
+
+#: Components/Pages/Anmelden.razor:80
+#, maschinell
+msgid "Profil → Anmeldung und Sicherheit"
+msgstr "Perfil → Inicio de sesión y seguridad"
+
+#: Components/Pages/Anmelden.razor:85
+#, maschinell
+msgid "Mit Passkey anmelden"
+msgstr "Iniciar sesión con clave de acceso"
+
+#: Components/Pages/Anmelden.razor:92
+#, maschinell
+msgid "Kennung und Passwort"
+msgstr "Identificador y contraseña"
+
+#: Components/Pages/Anmelden.razor:100
+#, maschinell
+msgid "Passwort"
+msgstr "Contraseña"
+
+#: Components/Pages/Anmelden.razor:105
+#, maschinell
+msgid "Systemverwaltung und Studiendekanat geben danach einen Code aus der Authenticator-App ein. Neu hier oder Passwort vergessen? Die Systemverwaltung schickt Ihnen einen Einladungs- bzw. Passwort-Link."
+msgstr "La administración del sistema y el decanato introducen después un código de la aplicación de autenticación. ¿Nuevo aquí u olvidó la contraseña? La administración del sistema le envía un enlace de invitación o de contraseña."
+
+#: Components/Pages/Anmelden.razor:111
+#, maschinell
+msgid "Für diese Instanz ist kein Anmeldeverfahren freigeschaltet (Konfiguration „Anmeldung:Verfahren“)."
+msgstr "No hay ningún método de inicio de sesión habilitado para esta instancia (configuración «Anmeldung:Verfahren»)."
+
+#: Components/Pages/Anmelden.razor:117
+#, maschinell
+msgid "Testanmeldung (nur Entwicklung)"
+msgstr "Inicio de sesión de prueba (solo desarrollo)"
+
+#. {0} = Math.Ceiling(warten.TotalSeconds)
+#: Components/Pages/Anmelden.razor:209
+#, csharp-format, maschinell
+msgid "Zu viele Fehlversuche. Bitte in {0:0} s erneut versuchen."
+msgstr "Demasiados intentos fallidos. Vuelva a intentarlo en {0:0} s."
+
+#: Components/Pages/Anmelden.razor:220
+#, maschinell
+msgid "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt. Bitte später erneut versuchen."
+msgstr "Demasiados intentos fallidos: el inicio de sesión está bloqueado temporalmente. Vuelva a intentarlo más tarde."
+
+#: Components/Pages/Anmelden.razor:221
+#, maschinell
+msgid "Kennung oder Passwort stimmen nicht."
+msgstr "El identificador o la contraseña no son correctos."
+
+#: Components/Pages/Anmelden.razor:233
+#, maschinell
+msgid "Passkey-Anmeldung nicht möglich."
+msgstr "No es posible iniciar sesión con clave de acceso."
+
+#: Components/Pages/Anmelden.razor:243
+#, maschinell
+msgid "Dieser Passkey wurde nicht erkannt. Bitte erneut versuchen oder ein anderes Verfahren wählen."
+msgstr "No se ha reconocido esta clave de acceso. Vuelva a intentarlo o elija otro método."
+
+#: Components/Pages/Anmelden.razor:255
+#, maschinell
+msgid "Die beiden Passwörter stimmen nicht überein."
+msgstr "Las dos contraseñas no coinciden."
+
+#: Components/Pages/Anmelden.razor:264
+#, maschinell
+msgid "Das Konto ist gesperrt."
+msgstr "La cuenta está bloqueada."
+
+#: Components/Pages/Anmelden.razor:278
+#, maschinell
+msgid "Testanmeldung nicht möglich."
+msgstr "No es posible el inicio de sesión de prueba."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:20
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#, maschinell
+msgid "Zweiter Faktor"
+msgstr "Segundo factor"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#: Components/Pages/AnmeldenZweiterFaktor.razor:33
+#, maschinell
+msgid "Wiederherstellungscodes"
+msgstr "Códigos de recuperación"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:23
+#, maschinell
+msgid "Zweiten Faktor einrichten"
+msgstr "Configurar segundo factor"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:32
+#, maschinell
+msgid "Der zweite Faktor ist eingerichtet und Sie sind angemeldet."
+msgstr "El segundo factor está configurado y ha iniciado sesión."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:33
+#, csharp-format, maschinell
+msgid "Bewahren Sie diese {0} sicher auf (ausdrucken oder im Passwortsafe). Jeder Code gilt einmal, falls das Telefon verloren geht. Sie werden nur jetzt angezeigt."
+msgstr "Guarde estos {0} en un lugar seguro (imprímalos o guárdelos en un gestor de contraseñas). Cada código sirve una vez si pierde el teléfono. Solo se muestran ahora."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:40
+#, maschinell
+msgid "Weiter zu ProfOMat"
+msgstr "Continuar a ProfOMat"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:44
+#, maschinell
+msgid "Die Anmeldung ist abgelaufen (nach fünf Minuten)."
+msgstr "El inicio de sesión ha caducado (tras cinco minutos)."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:44
+#, maschinell
+msgid "Erneut anmelden"
+msgstr "Volver a iniciar sesión"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:48
+#, maschinell
+msgid "Für Ihre Rolle ist ein zweiter Faktor Pflicht. Scannen Sie den QR-Code mit einer Authenticator-App (z. B. Microsoft Authenticator, FreeOTP, Aegis, 2FAS) und geben Sie den angezeigten sechsstelligen Code ein."
+msgstr "Para su rol es obligatorio un segundo factor. Escanee el código QR con una aplicación de autenticación (p. ej. Microsoft Authenticator, FreeOTP, Aegis, 2FAS) e introduzca el código de seis cifras que aparece."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:50
+#, maschinell
+msgid "QR-Code für die Authenticator-App"
+msgstr "Código QR para la aplicación de autenticación"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:52
+#, maschinell
+msgid "QR-Code lässt sich nicht scannen? Schlüssel von Hand eingeben:"
+msgstr "¿No se puede escanear el código QR? Introduzca la clave a mano:"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:54
+#, maschinell
+msgid "Art: zeitbasiert (TOTP), 6 Stellen, 30 Sekunden."
+msgstr "Tipo: basado en tiempo (TOTP), 6 cifras, 30 segundos."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:59
+#, maschinell
+msgid "Code aus der App"
+msgstr "Código de la aplicación"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:61
+#, maschinell
+msgid "Einrichten und anmelden"
+msgstr "Configurar e iniciar sesión"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:66
+#, maschinell
+msgid "Geben Sie den sechsstelligen Code aus Ihrer Authenticator-App ein."
+msgstr "Introduzca el código de seis cifras de su aplicación de autenticación."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:69
+#, maschinell
+msgid "Code"
+msgstr "Código"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:74
+#, maschinell
+msgid "Telefon verloren? Mit Wiederherstellungscode anmelden"
+msgstr "¿Ha perdido el teléfono? Inicie sesión con un código de recuperación"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:77
+#, maschinell
+msgid "Wiederherstellungscode"
+msgstr "Código de recuperación"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:79
+#, maschinell
+msgid "Mit Wiederherstellungscode anmelden"
+msgstr "Iniciar sesión con código de recuperación"
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:81
+#, maschinell
+msgid "Keine Codes mehr? Die Systemverwaltung kann den zweiten Faktor zurücksetzen."
+msgstr "¿No le quedan códigos? La administración del sistema puede restablecer el segundo factor."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:174
+#, maschinell
+msgid "Zu viele Fehlversuche – die Anmeldung ist vorübergehend gesperrt."
+msgstr "Demasiados intentos fallidos: el inicio de sesión está bloqueado temporalmente."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:174
+#, maschinell
+msgid "Der Code stimmt nicht. Bitte erneut versuchen."
+msgstr "El código no es correcto. Vuelva a intentarlo."
+
+#: Components/Pages/AnmeldenZweiterFaktor.razor:187
+#, maschinell
+msgid "Der Code stimmt nicht. Bitte die Uhrzeit des Telefons prüfen und den aktuellen Code eingeben."
+msgstr "El código no es correcto. Compruebe la hora del teléfono e introduzca el código actual."
+
+#: Components/Pages/Error.razor:7
+#, maschinell
+msgid "Fehler"
+msgstr "Error"
+
+#: Components/Pages/Error.razor:10
+#, maschinell
+msgid "Es ist ein Fehler aufgetreten"
+msgstr "Se ha producido un error"
+
+#: Components/Pages/Error.razor:11
+#, maschinell
+msgid "Bitte noch einmal versuchen. Bleibt der Fehler, diese Kennung an die Systemverwaltung geben:"
+msgstr "Vuelva a intentarlo. Si el error persiste, comunique este identificador a la administración del sistema:"
+
+#: Components/Pages/Error.razor:13
+#: Components/Pages/NotFound.razor:8
+#, maschinell
+msgid "Zur Startseite"
+msgstr "A la página de inicio"
+
+#: Components/Pages/NotFound.razor:4
+#, maschinell
+msgid "Nicht gefunden"
+msgstr "No encontrado"
+
+#: Components/Pages/NotFound.razor:6
+#, maschinell
+msgid "Seite nicht gefunden"
+msgstr "Página no encontrada"
+
+#: Components/Pages/NotFound.razor:7
+#, maschinell
+msgid "Diese Adresse gibt es nicht (mehr)."
+msgstr "Esta dirección no existe (ya)."
+
+#: ProfOMatBefehle.cs:30
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "Inicio de sesión y seguridad"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ProfOMatBefehle.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey sitzungen"
+msgstr "contraseña segundo factor clave de acceso sesiones"
+
+#: ProfOMatBefehle.cs:31
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "Mostrar atajos de teclado"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ProfOMatBefehle.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "ayuda teclado atajos"
+
+#: ProfOMatBefehle.cs:31
+#, maschinell
+msgid "Hilfe"
+msgstr "Ayuda"
+
+#: Sicherheit/Anmeldeverfahren.cs:49
+#, maschinell
+msgid "Der Identitätsdienst ist gerade nicht erreichbar. Bitte später erneut versuchen."
+msgstr "El servicio de identidad no está disponible en este momento. Vuelva a intentarlo más tarde."
+
+#: Sicherheit/Anmeldeverfahren.cs:50
+#, maschinell
+msgid "Die Antwort des Identitätsdienstes konnte nicht verarbeitet werden. Bitte erneut versuchen; besteht das Problem weiter, die Systemverwaltung informieren."
+msgstr "No se ha podido procesar la respuesta del servicio de identidad. Vuelva a intentarlo; si el problema persiste, informe a la administración del sistema."
+
+#: Sicherheit/Anmeldeverfahren.cs:51
+#, maschinell
+msgid "Die Anmeldung über den Identitätsdienst ist fehlgeschlagen oder wurde abgebrochen."
+msgstr "El inicio de sesión mediante el servicio de identidad ha fallado o se ha cancelado."
+
+#: Sicherheit/Anmeldeverfahren.cs:52
+#, maschinell
+msgid "Der Identitätsdienst hat keine dauerhafte Kennung übermittelt. Bitte beim Rechenzentrum melden."
+msgstr "El servicio de identidad no ha transmitido un identificador permanente. Póngase en contacto con el centro de cálculo."
+
+#: Sicherheit/Anmeldeverfahren.cs:53
+#, maschinell
+msgid "Die Anmeldung ist Beschäftigten vorbehalten. Studierende brauchen für ihre Anträge keine Anmeldung."
+msgstr "El inicio de sesión está reservado al personal. Los estudiantes no necesitan iniciar sesión para sus solicitudes."
+
+#: Sicherheit/Anmeldeverfahren.cs:54
+#, maschinell
+msgid "Mit diesem Konto ist noch kein ProfOMat-Konto verknüpft. Neu hier? Die Systemverwaltung schickt Ihnen einen Einladungslink. Schon ein Konto? Dann mit Passwort oder Passkey anmelden und unter Profil → Anmeldung und Sicherheit verknüpfen."
+msgstr "Todavía no hay ninguna cuenta de ProfOMat vinculada a esta cuenta. ¿Nuevo aquí? La administración del sistema le envía un enlace de invitación. ¿Ya tiene cuenta? Inicie sesión con contraseña o clave de acceso y vincúlela en Perfil → Inicio de sesión y seguridad."
+
+#: Sicherheit/Anmeldeverfahren.cs:55
+#, maschinell
+msgid "Dieses Konto ist gesperrt oder nach zu vielen Fehlversuchen vorübergehend gesperrt."
+msgstr "Esta cuenta está bloqueada o bloqueada temporalmente tras demasiados intentos fallidos."
+
+#: Sicherheit/Anmeldeverfahren.cs:56
+#, maschinell
+msgid "Der Einladungslink ist ungültig, abgelaufen oder schon verwendet – oder dieses Konto des Identitätsdienstes ist schon verknüpft."
+msgstr "El enlace de invitación no es válido, ha caducado o ya se ha usado, o esta cuenta del servicio de identidad ya está vinculada."
+
+#: Sicherheit/Anmeldeverfahren.cs:57
+#, maschinell
+msgid "Dieses Anmeldeverfahren ist hier nicht freigeschaltet."
+msgstr "Este método de inicio de sesión no está habilitado aquí."
+
+#: Sicherheit/Anmeldeverfahren.cs:58
+#, maschinell
+msgid "Die Verknüpfung war nicht möglich – vermutlich ist dieses Konto des Identitätsdienstes schon mit einem anderen ProfOMat-Konto verknüpft."
+msgstr "No ha sido posible la vinculación; probablemente esta cuenta del servicio de identidad ya está vinculada a otra cuenta de ProfOMat."
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:39
+#, maschinell
+msgid "Prüfende"
+msgstr "Examinadores"
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:40
+#, maschinell
+msgid "Studiendekanat"
+msgstr "Decanato de estudios"
+
+#: ../ProfOMat.Domain/Konten/Konto.cs:41
+#, maschinell
+msgid "Studierendensekretariat"
+msgstr "Secretaría de estudiantes"

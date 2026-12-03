@@ -36,11 +36,11 @@ public static class RollenText
 {
     public static string Anzeigename(this Rolle rolle) => rolle switch
     {
-        Rolle.Pruefende => "Prüfende",
-        Rolle.Studiendekanat => "Studiendekanat",
-        Rolle.Studierendensekretariat => "Studierendensekretariat",
-        Rolle.Systemverwaltung => "Systemverwaltung",
-        Rolle.Revision => "Revision",
+        Rolle.Pruefende => "Prüfende",   // T["Prüfende"]
+        Rolle.Studiendekanat => "Studiendekanat",   // T["Studiendekanat"]
+        Rolle.Studierendensekretariat => "Studierendensekretariat",   // T["Studierendensekretariat"]
+        Rolle.Systemverwaltung => "Systemverwaltung",   // T["Systemverwaltung"]
+        Rolle.Revision => "Revision",   // T["Revision"]
         _ => rolle.ToString(),
     };
 }

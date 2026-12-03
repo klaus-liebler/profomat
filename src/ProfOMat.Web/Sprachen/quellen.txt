@@ -1,0 +1,2 @@
+# Weitere Quellordner für die Extraktion (relativ zu diesem Webprojekt)
+../ProfOMat.Domain

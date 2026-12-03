@@ -31,6 +31,8 @@ internal sealed class Anmeldeangebot(IReadOnlySet<Anmeldeverfahren> verfahren, s
 /// <summary>Feste Fehlermeldungen der Anmeldung (per Code in der Adresse, damit niemand fremden Text auf die Anmeldeseite bringt).</summary>
 internal static class Anmeldefehler
 {
+    private static Webkern.Sprache.Texte T => Webkern.Sprache.Texte.Aktuell;
+
     public const string NichtErreichbar = "nicht-erreichbar";
     public const string Antwort = "antwort";
     public const string Abgebrochen = "abgebrochen";
@@ -44,17 +46,16 @@ internal static class Anmeldefehler
 
     public static string? Text(string? code) => code switch
     {
-        NichtErreichbar => "Der Identitätsdienst ist gerade nicht erreichbar. Bitte später erneut versuchen.",
-        Antwort => "Die Antwort des Identitätsdienstes konnte nicht verarbeitet werden. Bitte erneut versuchen; besteht das Problem weiter, die Systemverwaltung informieren.",
-        Abgebrochen => "Die Anmeldung über den Identitätsdienst ist fehlgeschlagen oder wurde abgebrochen.",
-        KeineKennung => "Der Identitätsdienst hat keine dauerhafte Kennung übermittelt. Bitte beim Rechenzentrum melden.",
-        Zugehoerigkeit => "Die Anmeldung ist Beschäftigten vorbehalten. Studierende brauchen für ihre Anträge keine Anmeldung.",
-        Unbekannt => "Mit diesem Konto ist noch kein ProfOMat-Konto verknüpft. Neu hier? Die Systemverwaltung schickt Ihnen einen Einladungslink. "
-                     + "Schon ein Konto? Dann mit Passwort oder Passkey anmelden und unter Profil → Anmeldung und Sicherheit verknüpfen.",
-        Gesperrt => "Dieses Konto ist gesperrt oder nach zu vielen Fehlversuchen vorübergehend gesperrt.",
-        Einladung => "Der Einladungslink ist ungültig, abgelaufen oder schon verwendet – oder dieses Konto des Identitätsdienstes ist schon verknüpft.",
-        Verfahren => "Dieses Anmeldeverfahren ist hier nicht freigeschaltet.",
-        Verknuepfung => "Die Verknüpfung war nicht möglich – vermutlich ist dieses Konto des Identitätsdienstes schon mit einem anderen ProfOMat-Konto verknüpft.",
+        NichtErreichbar => T["Der Identitätsdienst ist gerade nicht erreichbar. Bitte später erneut versuchen."],
+        Antwort => T["Die Antwort des Identitätsdienstes konnte nicht verarbeitet werden. Bitte erneut versuchen; besteht das Problem weiter, die Systemverwaltung informieren."],
+        Abgebrochen => T["Die Anmeldung über den Identitätsdienst ist fehlgeschlagen oder wurde abgebrochen."],
+        KeineKennung => T["Der Identitätsdienst hat keine dauerhafte Kennung übermittelt. Bitte beim Rechenzentrum melden."],
+        Zugehoerigkeit => T["Die Anmeldung ist Beschäftigten vorbehalten. Studierende brauchen für ihre Anträge keine Anmeldung."],
+        Unbekannt => T["Mit diesem Konto ist noch kein ProfOMat-Konto verknüpft. Neu hier? Die Systemverwaltung schickt Ihnen einen Einladungslink. Schon ein Konto? Dann mit Passwort oder Passkey anmelden und unter Profil → Anmeldung und Sicherheit verknüpfen."],
+        Gesperrt => T["Dieses Konto ist gesperrt oder nach zu vielen Fehlversuchen vorübergehend gesperrt."],
+        Einladung => T["Der Einladungslink ist ungültig, abgelaufen oder schon verwendet – oder dieses Konto des Identitätsdienstes ist schon verknüpft."],
+        Verfahren => T["Dieses Anmeldeverfahren ist hier nicht freigeschaltet."],
+        Verknuepfung => T["Die Verknüpfung war nicht möglich – vermutlich ist dieses Konto des Identitätsdienstes schon mit einem anderen ProfOMat-Konto verknüpft."],
         _ => null,
     };
 }
