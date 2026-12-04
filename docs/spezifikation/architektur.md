@@ -371,4 +371,11 @@ Budgetzeilen (930300) keine Ausgaben sind.
   gibt es nicht (die Rückmeldung heißt „an den Broker übergeben“). WLED spricht MQTT nur ohne TLS: Der Broker braucht dafür einen Listener ohne
   TLS, der nur aus dem internen Netz erreichbar ist (so auf liebler, Klaus 02.12.2026: der Controller erreicht den Broker intern), und einen
   eigenen Benutzer, der nur die Regal-Topics lesen darf; wäre der Broker nur über das Internet erreichbar, bräuchte es einen Bridge-Broker im Labor. Die Wege „Server“ und „Browser“ bleiben als Alternative.
+- **Etiketten (FA-813):** Ergänzung (Klaus, 04.12.2026). Formate als feste Liste im Code (`Domain/Lagerverwaltung/Etikettenbogen.cs`:
+  Seitengröße, Etikettengröße, Raster, Abstände, Schnittmarken); am Lager steht nur der Schlüssel (`Lager.Etikettenformat`, unbekannte Schlüssel
+  fallen auf den Standard zurück), neue Formate brauchen also keine Migration. `EtikettenPdf` (PDFsharp) zeichnet den QR-Code als Vektor
+  (QRCoder-Matrix, Fehlerkorrektur M), Hochformat-Etiketten mit QR-Code unten, sonst rechts; Schnittmarken liegen auf den inneren Schnittlinien.
+  Der Link kommt aus `Lager:EtikettenAdresse` (leer = `ProfOMat:OeffentlicheAdresse`): Gedruckte Etiketten behalten ihre Adresse, deshalb
+  eine dauerhafte Adresse eintragen, bevor sich die öffentliche ändert (z. B. Umzug von Port 443 auf 8443). Abruf
+  `GET /lager/{id}/etiketten.pdf?u=<Umfang>&k=<Kennungen>&ab=<Platz>` (Rechte im `LagerDienst`).
 

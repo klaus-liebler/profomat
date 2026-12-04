@@ -34,6 +34,7 @@ public static class Registrierung
         dienste.AddSingleton<ProfOMat.Application.Muendlich.IMuendlichProtokollPdf, MuendlichProtokollPdf>();
         dienste.AddSingleton<ProfOMat.Application.Beschriftung.ITextmass, Textmass>();
         dienste.AddSingleton<ProfOMat.Application.Beschriftung.IStreifenPdf, StreifenPdf>();
+        dienste.AddSingleton<ProfOMat.Application.Lagerverwaltung.IEtikettenPdf, EtikettenPdf>();
         dienste.AddSingleton<ProfOMat.Application.Klausuren.IKlausurDokumente, KlausurDokumente>();
         dienste.AddSingleton<ProfOMat.Application.Finanzen.IFinanzDokumente, FinanzDokumente>();
         dienste.AddSingleton<ProfOMat.Application.Finanzen.ISqmListenLeser, SqmListenLeser>();
