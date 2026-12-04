@@ -81,9 +81,9 @@ public sealed class HausarbeitGespraechTests
         h.TerminSetzen(team.Id, Um(Mo, 9, 15));
         Should.Throw<FachlicherFehler>(() => h.TerminvorlageSetzen("Termin {Datum}", "Hallo {Vorname}, {Raum}")).Message.ShouldContain("{Raum}");
         h.TerminvorlageSetzen("Gespräch am {Wochentag}, {Datum}", "Hallo {Vorname} {Nachname}: {Uhrzeit}–{Ende} ({Dauer} min) in {Ort}, Thema {Thema}, {Absender}");
-        var (betreff, text) = HausarbeitDienst.Terminmail(h, team, team.Mitglieder[0], "Prof. Dr. Liebler");
+        var (betreff, text) = HausarbeitDienst.Terminmail(h, team, team.Mitglieder[0], "Prof. Dr. Lindenthal");
         betreff.ShouldBe("Gespräch am Montag, 01.03.2027");
-        text.ShouldBe("Hallo Vorname1 Nachname1: 09:15–09:45 (30 min) in SI 0110, Thema 1. Zahnrad-Generator, Prof. Dr. Liebler");
+        text.ShouldBe("Hallo Vorname1 Nachname1: 09:15–09:45 (30 min) in SI 0110, Thema 1. Zahnrad-Generator, Prof. Dr. Lindenthal");
 
         // Zurück auf den Standard: gespeichert wird nichts
         h.TerminvorlageSetzen(Hausarbeit.StandardTerminBetreff, Hausarbeit.StandardTerminVorlage);
@@ -102,7 +102,7 @@ public sealed class HausarbeitGespraechTests
         var team = h.TeamsSortiert.Single();
         var m = team.Mitglieder[0];
 
-        var (betreff, text) = h.Bestaetigungsmail(team, m, "https://x.test/hausarbeit/bestaetigen/1/abc", "05.12.2026", "Prof. Dr. Liebler");
+        var (betreff, text) = h.Bestaetigungsmail(team, m, "https://x.test/hausarbeit/bestaetigen/1/abc", "05.12.2026", "Prof. Dr. Lindenthal");
         betreff.ShouldBe("Hausarbeit Informatik für Maschinenbau: Ihr Thema – bitte bis zum 05.12.2026 bestätigen");
         text.ShouldContain("habe ich Ihrem Team (mit Vorname2 Nachname2) das folgende Thema zugeteilt:");
         text.ShouldContain("1. Zahnrad-Generator (Software)\n\nAus Modul und Zähnezahl entsteht ein Zahnradpaar.");

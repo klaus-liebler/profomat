@@ -11,7 +11,7 @@ mkdirSync(bilder, { recursive: true });
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 const pruefe = (bedingung, text) => { if (!bedingung) { throw new Error(text); } console.log('  ✓', text); };
 
-async function anmelden(seite, name = 'Klaus Liebler') {
+async function anmelden(seite, name = 'Konrad Lindenthal') {
     await seite.oeffnen(basis + 'anmelden');
     await seite.eval(`[...document.querySelectorAll('.pm-list > div')].find(d => d.textContent.includes(${JSON.stringify(name)})).querySelector('button').click()`);
     await seite.warteAuf(`!location.pathname.endsWith('/anmelden')`);
@@ -112,7 +112,7 @@ try {
         await anmelden(andere, 'Erika Mustermann');
         await andere.oeffnen(basis + 'gefache');
         pruefe(await andere.eval(`[...document.querySelectorAll('#oeffentlich td')].some(td => td.textContent === ${JSON.stringify(name)})
-            && document.querySelector('#oeffentlich').textContent.includes('Klaus Liebler')`), 'Erika Mustermann sieht es unter „Öffentliche Gefache anderer“');
+            && document.querySelector('#oeffentlich').textContent.includes('Konrad Lindenthal')`), 'Erika Mustermann sieht es unter „Öffentliche Gefache anderer“');
         await andere.oeffnen(adresse);
         await andere.warteAuf(`!!document.querySelector('.pm-gf-fremd')`);
         await warte(800);
@@ -141,7 +141,7 @@ try {
     }
     await seite.oeffnen(adresse);
     await warte(800);
-    pruefe(await seite.eval(`document.querySelector('#gf-h').value === '150'`), 'Original bei Klaus Liebler unverändert');
+    pruefe(await seite.eval(`document.querySelector('#gf-h').value === '150'`), 'Original bei Konrad Lindenthal unverändert');
 
     console.log('• 390 px');
     const { seite: schmal, beenden: beenden2 } = await browserStarten({ port: 9352, breite: 390, hoehe: 844 });

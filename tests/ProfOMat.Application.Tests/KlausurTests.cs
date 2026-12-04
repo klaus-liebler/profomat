@@ -18,7 +18,7 @@ public sealed class PruefungslisteTests
         var i = 1;
         foreach (var (m, n, v) in personen)
         {
-            sb.Append($"Prof. Dr. Ing. Klaus Liebler,Prüfungsleistung,Software Engineering für Elektrotechnik (Vorlesung),11B0399-1-VL-EuI,{i++},{m},{n},{v},{v.ToLowerInvariant()}.{n.ToLowerInvariant()}@hs-osnabrueck.de\n");
+            sb.Append($"Prof. Dr. Ing. Konrad Lindenthal,Prüfungsleistung,Software Engineering für Elektrotechnik (Vorlesung),11B0399-1-VL-EuI,{i++},{m},{n},{v},{v.ToLowerInvariant()}.{n.ToLowerInvariant()}@hs-osnabrueck.de\n");
         }
 
         return Encoding.UTF8.GetBytes(sb.ToString());
@@ -30,7 +30,7 @@ public sealed class PruefungslisteTests
         var l = PruefungslisteLeser.Lesen(Liste(("1103876", "Schäfer", "Martin"), ("1044678", "Backmann", "Jonas")));
         l.Pruefungsnummer.ShouldBe("11B0399-1-VL-EuI");
         l.Pruefungsname.ShouldBe("Software Engineering für Elektrotechnik (Vorlesung)");
-        l.Pruefer.ShouldBe("Prof. Dr. Ing. Klaus Liebler");
+        l.Pruefer.ShouldBe("Prof. Dr. Ing. Konrad Lindenthal");
         l.Zeilen[0].ShouldBe(new Listenzeile(1, "1103876", "Schäfer", "Martin", "martin.schäfer@hs-osnabrueck.de"));
     }
 

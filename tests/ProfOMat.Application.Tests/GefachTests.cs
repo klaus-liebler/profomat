@@ -290,7 +290,7 @@ public sealed class GefachTests
     public async Task Ablauf_anlegen_einstellen_herunterladen_kopieren_loeschen()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var g = await Mit(u, d => d.AnlegenAsync("Schrauben-Kiste"));
         g.Angaben.ShouldBe(new Gefachangaben());
         g = await Mit(u, d => d.EinstellenAsync(g.Id, g.Angaben with { HoeheMm = 100, Laenge = new Teilung(Teilungsart.Masse, 3, "100 * *"), Breite = Teilung.Gleich(3) }));
@@ -324,7 +324,7 @@ public sealed class GefachTests
     public async Task Ungueltige_Angaben_werden_nicht_gespeichert_und_Dateien_nur_mit_gueltigem_Plan()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var g = await Mit(u, d => d.AnlegenAsync("Test"));
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.EinstellenAsync(g.Id, g.Angaben with { HoeheMm = 300 })));
         (await Mit(u, d => d.LadenAsync(g.Id))).HoeheMm.ShouldBe(204);
@@ -340,7 +340,7 @@ public sealed class GefachTests
         await u.AlsAsync("sekretariat");   // jede angemeldete Person darf eigene Gefache anlegen
         var g = await Mit(u, d => d.AnlegenAsync("Privat"));
 
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.LadenAsync(g.Id)));
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.EinstellenAsync(g.Id, new Gefachangaben())));
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.UmbenennenAsync(g.Id, "Meins")));
@@ -375,7 +375,7 @@ public sealed class GefachTests
 
         await SqliteAltbestand.InitialisierenAsync(u.Dienste, TestContext.Current.CancellationToken);
 
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         await Mit(u, d => d.AnlegenAsync("Nach der Aufwertung"));
         (await Mit(u, d => d.ListeAsync())).Count.ShouldBe(1);
         (await u.InBereichAsync(d => d.GetRequiredService<ProfOMatDbContext>().Set<ProfOMat.Domain.Konten.Konto>().CountAsync())).ShouldBe(konten);
@@ -386,7 +386,7 @@ public sealed class GefachTests
     public async Task Datenbank_von_Version_11_bekommt_die_Spalte_Oeffentlich_ohne_Datenverlust()
     {
         await using var u = await TestUmgebung.StartenAsync(sqlite: true);
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var g = await Mit(u, d => d.AnlegenAsync("Vorher angelegt", Euro with { HoeheMm = 150 }));
         await u.InBereichAsync(async d =>
         {
@@ -409,7 +409,7 @@ public sealed class GefachTests
     public async Task Oeffentliche_Gefache_sehen_alle_aendern_nur_wer_sie_angelegt_hat()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var g = await Mit(u, d => d.AnlegenAsync("Euro-Box Werkstatt", Euro with { Breite = Teilung.Gleich(4) }));
         var privat = await Mit(u, d => d.AnlegenAsync("Privat"));
         g.Oeffentlich.ShouldBeFalse();
@@ -419,7 +419,7 @@ public sealed class GefachTests
 
         await u.AlsAsync("sekretariat");
         var liste = await Mit(u, d => d.OeffentlicheAsync());
-        liste.Select(a => (a.Gefach.Bezeichnung, a.Von, a.Eigenes)).ShouldBe([("Euro-Box Werkstatt", "Prof. Dr. Klaus Liebler", false)]);
+        liste.Select(a => (a.Gefach.Bezeichnung, a.Von, a.Eigenes)).ShouldBe([("Euro-Box Werkstatt", "Prof. Dr. Konrad Lindenthal", false)]);
         var sicht = await Mit(u, d => d.AnsehenAsync(g.Id));
         (sicht.Eigenes, sicht.Gefach.BreiteAnzahl).ShouldBe((false, 4));
         (await Mit(u, d => d.DateiAsync(g.Id, "schnittvorlagen.zip"))).Inhalt.Length.ShouldBeGreaterThan(0);
@@ -439,7 +439,7 @@ public sealed class GefachTests
         (await Mit(u, d => d.ListeAsync())).Select(x => x.Id).ShouldBe([vorlage.Id]);
         await Mit(u, d => d.EinstellenAsync(vorlage.Id, vorlage.Angaben with { HoeheMm = 80 }));   // die eigene Kopie ist änderbar
 
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         (await Mit(u, d => d.LadenAsync(g.Id))).HoeheMm.ShouldBe(204);   // Original unverändert
         await Mit(u, d => d.SichtbarkeitSetzenAsync(g.Id, false));
 
