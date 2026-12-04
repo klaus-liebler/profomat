@@ -43,7 +43,7 @@ public sealed class LagerTests
     public async Task Ablauf_anlegen_unterteilen_eintragen_umlagern_loeschen()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
         l = (await Mit(u, d => d.AnsehenAsync(l.Id))).Lager;   // frisch aus der Datenbank
         l.Element(1, 1)!.Inhalte.Select(i => i.Bezeichnung).Order().ShouldBe(["Akkus", "Batterien", "Ladegeräte"]);
@@ -71,25 +71,25 @@ public sealed class LagerTests
     public async Task Fremde_sehen_nichts_Teammitglieder_pflegen_aber_loeschen_nicht()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
 
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         (await Mit(u, d => d.ListeAsync())).ShouldBeEmpty();
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.AnsehenAsync(l.Id)));
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.SuchenAsync(l.Id, "Akku", false)));
         var fremdesTeam = await u.InBereichAsync(d => d.GetRequiredService<FinanzDienst>().TeamAnlegenAsync("Fremdes Labor"));
 
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var team = await u.InBereichAsync(d => d.GetRequiredService<FinanzDienst>().TeamAnlegenAsync("Labor Automatisierungstechnik"));
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.TeamSetzenAsync(l.Id, fremdesTeam.Id)));   // nicht Mitglied
         await Mit(u, d => d.TeamSetzenAsync(l.Id, team.Id));
-        var niemeyer = (await u.KontoAsync("niemeyer")).Id;
-        await u.InBereichAsync(d => Ok(d.GetRequiredService<FinanzDienst>().AufnehmenAsync(team.Id, niemeyer)));
+        var nordhaus = (await u.KontoAsync("nordhaus")).Id;
+        await u.InBereichAsync(d => Ok(d.GetRequiredService<FinanzDienst>().AufnehmenAsync(team.Id, nordhaus)));
 
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         var ansicht = (await Mit(u, d => d.ListeAsync())).Single();
-        (ansicht.Eigenes, ansicht.Team, ansicht.Von).ShouldBe((false, "Labor Automatisierungstechnik", "Prof. Dr. Klaus Liebler"));
+        (ansicht.Eigenes, ansicht.Team, ansicht.Von).ShouldBe((false, "Labor Automatisierungstechnik", "Prof. Dr. Konrad Lindenthal"));
         await Mit(u, d => d.InhaltHinzufuegenAsync(l.Id, l.Element(1, 3)!.Id, Inhaltsart.Teiletyp, "Kabelbinder", null, null, null));
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => Ok(d.LoeschenAsync(l.Id))))).Message.ShouldContain("angelegt");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.TeamSetzenAsync(l.Id, null)));
@@ -103,16 +103,16 @@ public sealed class LagerTests
     public async Task Unterteilung_aus_einem_Gefach_uebernehmen()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var g = await u.InBereichAsync(d => d.GetRequiredService<GefachDienst>().AnlegenAsync("Euro-Box 3 × 2"));   // vorbelegt 3 × 2
         var l = await Mit(u, d => d.AnlegenAsync("Regal", 2, 2));
         l = await Mit(u, d => d.UnterteilenNachGefachAsync(l.Id, l.Element(1, 1)!.Id, g.Id));
         var a1 = l.Element(1, 1)!;
         (a1.UnterZeilen, a1.UnterSpalten, a1.Bezeichnung).ShouldBe((3, 2, "Euro-Box 3 × 2"));
 
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         var privat = await u.InBereichAsync(d => d.GetRequiredService<GefachDienst>().AnlegenAsync("Privat"));
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.UnterteilenNachGefachAsync(l.Id, l.Element(2, 2)!.Id, privat.Id)));
     }
 
@@ -122,7 +122,7 @@ public sealed class LagerTests
     public async Task Textsuche_ohne_KI_findet_Woerter_unabhaengig_von_Umlautschreibweise_und_Gross_klein()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
         var e = await Mit(u, d => d.SuchenAsync(l.Id, "ladegeraete Schraube", true));   // ohne Schlüssel: nur Text
         e.MitKi.ShouldBeFalse();
@@ -141,7 +141,7 @@ public sealed class LagerTests
     public async Task KI_verallgemeinert_den_Begriff_und_bewertet_die_gefundenen_Faecher()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         await u.InBereichAsync(d => Ok(d.GetRequiredService<KontoDienst>().KiSchluesselSetzenAsync(Schluessel)));
         var l = await BeispielAsync(u);
         var ki = u.Dienste.GetRequiredService<TestKiLeser>();
@@ -170,7 +170,7 @@ public sealed class LagerTests
     public async Task KI_bewertet_alle_belegten_Faecher_wenn_die_Textsuche_nichts_findet()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         await u.InBereichAsync(d => Ok(d.GetRequiredService<KontoDienst>().KiSchluesselSetzenAsync(Schluessel)));
         var l = await BeispielAsync(u);
         var ki = u.Dienste.GetRequiredService<TestKiLeser>();
@@ -198,7 +198,7 @@ public sealed class LagerTests
     public async Task Heatmap_und_Fach_zeigen_gehen_an_die_Controller()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
         var leds = u.Dienste.GetRequiredService<TestLeds>();
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.FachZeigenAsync(l.Id, l.Element(1, 1)!.Id)));   // nicht eingeschaltet
@@ -235,7 +235,7 @@ public sealed class LagerTests
     public async Task Weg_Browser_liefert_Auftraege_statt_selbst_zu_senden()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
         var leds = u.Dienste.GetRequiredService<TestLeds>();
         await Mit(u, d => d.LedEinstellenAsync(l.Id, true, "192.168.10.40", 90, Ledweg.Browser));
@@ -249,7 +249,7 @@ public sealed class LagerTests
             "{\"on\":true,\"bri\":90,\"transition\":0,\"seg\":{\"id\":0,\"i\":[0,30,\"000000\",20,30,\"FF0000\"]}}")]);
 
         // Rechte gelten auch hier: Fremde bekommen keine Aufträge.
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.LedsAusAsync(l.Id)));
     }
 
@@ -257,7 +257,7 @@ public sealed class LagerTests
     public async Task Weg_Mqtt_veroeffentlicht_an_Topic_api()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
         var leds = u.Dienste.GetRequiredService<TestLeds>();
         var mqtt = u.Dienste.GetRequiredService<TestMqtt>();
@@ -287,11 +287,11 @@ public sealed class LagerTests
     public async Task Alles_Suche_findet_wortgenau_nur_in_sichtbaren_Lagern()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         var fremd = await Mit(u, d => d.AnlegenAsync("Fremdes Regal", 2, 2));
         await Mit(u, d => d.InhaltHinzufuegenAsync(fremd.Id, fremd.Element(1, 1)!.Id, Inhaltsart.Teiletyp, "Zylinderkopfschraube M8 × 20", null, 10, null));
 
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
         var funde = await Mit(u, d => d.DirektSuchenAsync("schraube m8"));
         funde.Count.ShouldBe(1);   // nur im eigenen Lager, nicht im fremden
@@ -309,7 +309,7 @@ public sealed class LagerTests
     public async Task Suche_ueber_alle_Lager_klassisch_und_mit_KI()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l1 = await BeispielAsync(u);
         var l2 = await Mit(u, d => d.AnlegenAsync("Regal Flur", 2, 2));
         l2 = await Mit(u, d => d.InhaltHinzufuegenAsync(l2.Id, l2.Element(2, 1)!.Id, Inhaltsart.Teiletyp, "Akku AA NiMH", null, 8, null));
@@ -334,7 +334,7 @@ public sealed class LagerTests
         eintrag.Text.ShouldContain("über 2 Lager");
         eintrag.Text.ShouldNotContain("Mignon");                              // Suchbegriff nicht im Protokoll
 
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         (await Mit(u, d => d.UeberallSuchenAsync("Akku", false))).Treffer.ShouldBeEmpty();   // fremde Lager bleiben unsichtbar
     }
 }

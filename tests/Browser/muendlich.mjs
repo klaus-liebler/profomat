@@ -20,7 +20,7 @@ const fokus = () => seite.eval(`(() => { const a = document.activeElement; const
 
 try {
     await seite.oeffnen(basis + 'anmelden');
-    await seite.eval(`[...document.querySelectorAll('.pm-list > div')].find(d => d.textContent.includes('Klaus Liebler')).querySelector('button').click()`);
+    await seite.eval(`[...document.querySelectorAll('.pm-list > div')].find(d => d.textContent.includes('Konrad Lindenthal')).querySelector('button').click()`);
     await seite.warteAuf(`!location.pathname.endsWith('/anmelden')`);
 
     console.log('• Protokoll per Tastatur anlegen');
@@ -90,8 +90,8 @@ try {
     const hilfe = (id) => seite.eval(`document.getElementById('${id}').parentElement.querySelector('.pm-hilfe').textContent`);
     pruefe(await seite.eval(`!!(document.getElementById('angaben').compareDocumentPosition(document.querySelector('.pm-live-tabelle')) & Node.DOCUMENT_POSITION_FOLLOWING)`),
         'Angaben stehen über den Fragen');
-    pruefe((await seite.eval(`document.getElementById('erst').value`)).includes('Liebler'), 'Erstprüfer vorbelegt: Liebler');
-    pruefe(await seite.eval(`[...document.querySelectorAll('#pm-pruefende option')].some(o => o.value.includes('Niemeyer'))`), 'Niemeyer (Konto) in der Vorschlagsliste');
+    pruefe((await seite.eval(`document.getElementById('erst').value`)).includes('Lindenthal'), 'Erstprüfer vorbelegt: Lindenthal');
+    pruefe(await seite.eval(`[...document.querySelectorAll('#pm-pruefende option')].some(o => o.value.includes('Nordhaus'))`), 'Nordhaus (Konto) in der Vorschlagsliste');
     await seite.eingeben('#pruefling', 'Mia Muster');
     await seite.eingeben('#matrikel', '1234567');
     pruefe(await seite.eval(`document.querySelectorAll('#pm-studiengaenge option').length`) > 0, 'Studiengänge aus dem Katalog zur Auswahl');
@@ -103,9 +103,9 @@ try {
     await warte(600);
     pruefe(await seite.eval(`document.getElementById('pruefling').value === 'Mia Muster' && document.getElementById('zweit').value === 'Dr. Erika Extern'`),
         'Angaben nach dem Neuladen noch da (sofort gespeichert)');
-    await seite.eingeben('#zweit', 'Prof. Dr. Philip Niemeyer');
+    await seite.eingeben('#zweit', 'Prof. Dr. Peter Nordhaus');
     await warte(300);
-    pruefe((await hilfe('zweit')).includes('mit Konto'), 'Niemeyer mit Konto verknüpft');
+    pruefe((await hilfe('zweit')).includes('mit Konto'), 'Nordhaus mit Konto verknüpft');
     await seite.bild(join(bilder, 'm0-angaben.png'));
 
     console.log('• Protokoll: Note anpassen, PDF');
@@ -149,7 +149,7 @@ try {
     const { seite: schmal, beenden: beenden2 } = await browserStarten({ port: 9338, breite: 390, hoehe: 844 });
     try {
         await schmal.oeffnen(basis + 'anmelden');
-        await schmal.eval(`[...document.querySelectorAll('.pm-list > div')].find(d => d.textContent.includes('Klaus Liebler')).querySelector('button').click()`);
+        await schmal.eval(`[...document.querySelectorAll('.pm-list > div')].find(d => d.textContent.includes('Konrad Lindenthal')).querySelector('button').click()`);
         await schmal.warteAuf(`!location.pathname.endsWith('/anmelden')`);
         await schmal.oeffnen(basis + 'muendlich');
         await schmal.tippen('390 px Test⏎');

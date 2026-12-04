@@ -36,7 +36,7 @@ public static partial class InvestitionsantraegeJson
               "antragsnummer": "AUT-07-26",
               "innenauftrag": "71211637",
               "laborbereich": "Automatisierungstechnik",
-              "antragsteller": "Liebler",
+              "antragsteller": "Lindenthal",
               "investition": "Erstellung von Lehraufbauten für das Fach Embedded Systems: …",
               "sachkosten": 3200.00,
               "art": "Neu",
@@ -50,7 +50,7 @@ public static partial class InvestitionsantraegeJson
         - Je Antrag (Lfd. Nr. wie im PDF, z. B. AUT-07-26) ein Eintrag{{(string.IsNullOrWhiteSpace(laborbereich) ? "" : $"; nur der Laborbereich „{laborbereich}“")}}.
         - Lfd. Nr. und Innenauftrag stehen in derselben Tabellenzeile (z. B. „AUT-07-26 71211637“); die Texte der übrigen Spalten sind oft über mehrere
           Zeilen umbrochen – Zeilen derselben Zelle zusammenfügen, Silbentrennungen am Zeilenende auflösen.
-        - "antragsteller": alle Namen wie im PDF, mehrere mit „ / “ getrennt (z. B. „Liebler / Niemeyer / Rehm“).
+        - "antragsteller": alle Namen wie im PDF, mehrere mit „ / “ getrennt (z. B. „Lindenthal / Nordhaus / Sommer“).
         - "laborbereich": aus der Zwischenüberschrift bzw. dem Kürzel der Lfd. Nr. (AUT = Automatisierungstechnik, AI = Allgemeine Informatik usw.).
         - "investition": die Kurzbeschreibung vollständig; "begruendung": die Spalte „Begründung und Was passiert, wenn die Investition nicht getätigt
           werden kann?“ vollständig.

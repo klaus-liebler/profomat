@@ -50,7 +50,7 @@ public sealed class FinanzTests
         new("15.04.2026", "634000", 800m, "0001234567 Hilfskraft, Erika", "908665", "Vergüt. stud.Hilfskr"),
     ];
 
-    private static async Task<Guid> TeamAsync(TestUmgebung u, string als = "liebler")
+    private static async Task<Guid> TeamAsync(TestUmgebung u, string als = "lindenthal")
     {
         await u.AlsAsync(als);
         return (await Mit(u, d => d.TeamAnlegenAsync("Labor Automatisierungstechnik"))).Id;
@@ -125,20 +125,20 @@ public sealed class FinanzTests
     {
         await using var u = await TestUmgebung.StartenAsync();
         var team = await TeamAsync(u);
-        var liebler = (await u.KontoAsync("liebler")).Id;
-        var niemeyer = (await u.KontoAsync("niemeyer")).Id;
-        (await Mit(u, d => d.KandidatenAsync(team))).ShouldContain(k => k.KontoId == niemeyer);
-        await Mit(u, d => d.AufnehmenAsync(team, niemeyer));
-        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.AufnehmenAsync(team, niemeyer)));
+        var lindenthal = (await u.KontoAsync("lindenthal")).Id;
+        var nordhaus = (await u.KontoAsync("nordhaus")).Id;
+        (await Mit(u, d => d.KandidatenAsync(team))).ShouldContain(k => k.KontoId == nordhaus);
+        await Mit(u, d => d.AufnehmenAsync(team, nordhaus));
+        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.AufnehmenAsync(team, nordhaus)));
 
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         (await Mit(u, d => d.TeamsAsync())).Single().Id.ShouldBe(team);
         await Mit(u, d => d.KostenstelleAnlegenAsync(team, Kst));
-        await Mit(u, d => d.EntfernenAsync(team, liebler));
-        (await Mit(u, d => d.TeamAsync(team))).Mitglieder.Single().KontoId.ShouldBe(niemeyer);
-        (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.EntfernenAsync(team, niemeyer)))).Message.ShouldContain("letzte Mitglied");
+        await Mit(u, d => d.EntfernenAsync(team, lindenthal));
+        (await Mit(u, d => d.TeamAsync(team))).Mitglieder.Single().KontoId.ShouldBe(nordhaus);
+        (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.EntfernenAsync(team, nordhaus)))).Message.ShouldContain("letzte Mitglied");
 
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.CockpitAsync(team)));
     }
 

@@ -49,7 +49,7 @@ public sealed class FinanzPlanungTests
     /// <summary>Team mit Kostenstelle (Auszug 2026), SQM-2026-15 (5.000 € Personal, Stand 3.586 €) und AUT-07-26 (3.200 €).</summary>
     private static async Task<Aufbau> AufbauAsync(TestUmgebung u)
     {
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var team = (await Mit(u, d => d.TeamAnlegenAsync("Labor"))).Id;
         await Mit(u, d => d.ImportUebernehmenAsync(team, "20260513 12103012 Tabelle.xls", Auszug2026()));
         var sqm = await Mit(u, d => d.SqmAnlegenAsync(team, "SQM-2026-15", "Hiwis für Aufbauten", 5000m, 0m));
@@ -123,7 +123,7 @@ public sealed class FinanzPlanungTests
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.PositionHinzufuegenAsync(a.Team, ab.Id, D(2026, 11, 1), "x", "y", 0m, a.Kst.Id)));
 
         var ansicht = await Mit(u, d => d.AuslageAsync(a.Team, ab.Id));
-        ansicht.Person.ShouldBe("Prof. Dr. Klaus Liebler");
+        ansicht.Person.ShouldBe("Prof. Dr. Konrad Lindenthal");
         ansicht.Abrechnung.Summe.ShouldBe(147m);
         ansicht.Hinweise.ShouldHaveSingleItem().Text.ShouldContain("außerhalb der Laufzeit von SQM-2026-15");
         (await ZahlenAsync(u, a.Team, a.Kst.Id)).Gebunden.ShouldBe(89.90m);

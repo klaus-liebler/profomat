@@ -18,7 +18,7 @@ mkdirSync(bilder, { recursive: true });
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 const pruefe = (bedingung, text) => { if (!bedingung) { throw new Error(text); } console.log('  ✓', text); };
 
-async function anmelden(seite, name = 'Klaus Liebler') {
+async function anmelden(seite, name = 'Konrad Lindenthal') {
     await seite.oeffnen(basis + 'anmelden');
     await seite.eval(`[...document.querySelectorAll('.pm-list > div')].find(d => d.textContent.includes(${JSON.stringify(name)})).querySelector('button').click()`);
     await seite.warteAuf(`!location.pathname.endsWith('/anmelden')`);

@@ -39,8 +39,8 @@ public sealed class FinanzImportTests
         }
 
         Zeile(7, "SQM-2026-13", "Andere", "Demonstratoren", 8700, 0, "8700");
-        Zeile(8, "SQM-2026-14", "Niemeyer", "Aufbauten und Material", 0, 9300, "6909,18");
-        Zeile(9, "SQM-2026-15", "Liebler", "Hiwis für Aufbauten", 5000, 0, "3586");
+        Zeile(8, "SQM-2026-14", "Nordhaus", "Aufbauten und Material", 0, 9300, "6909,18");
+        Zeile(9, "SQM-2026-15", "Lindenthal", "Hiwis für Aufbauten", 5000, 0, "3586");
         Zeile(10, "SQM-2026-17a", "Dritte", "Grafikkarten", 0, 2500, "");
         using var ziel = new MemoryStream();
         mappe.SaveAs(ziel);
@@ -49,12 +49,12 @@ public sealed class FinanzImportTests
 
     private static async Task<Guid> TeamAsync(TestUmgebung u)
     {
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var team = (await Mit(u, d => d.TeamAnlegenAsync("Labor"))).Id;
-        var niemeyer = (await u.KontoAsync("niemeyer")).Id;
+        var nordhaus = (await u.KontoAsync("nordhaus")).Id;
         await Mit(u, async d =>
         {
-            await d.AufnehmenAsync(team, niemeyer);
+            await d.AufnehmenAsync(team, nordhaus);
             return true;
         });
         return team;
@@ -84,7 +84,7 @@ public sealed class FinanzImportTests
         (await Mit(u, d => d.SqmUebernehmenAsync(team, SqmListe(), new DateOnly(2026, 9, 22), ["SQM-2026-14"]))).ShouldBe(2);
         var toepfe = await Mit(u, d => d.ToepfeAsync(team));
         var t14 = toepfe.Single(t => t.Kennung == "SQM-2026-14");
-        (t14.BewilligtSach, t14.Verantwortlich, t14.LaufzeitBis).ShouldBe((9300m, "Niemeyer", (DateOnly?)new DateOnly(2027, 1, 31)));
+        (t14.BewilligtSach, t14.Verantwortlich, t14.LaufzeitBis).ShouldBe((9300m, "Nordhaus", (DateOnly?)new DateOnly(2027, 1, 31)));
         (await Mit(u, d => d.StaendeAsync(team, sqm15.Id))).Count.ShouldBe(1);
 
         // Stichtag in der Zukunft wird auf heute begrenzt
@@ -103,7 +103,7 @@ public sealed class FinanzImportTests
           "antraege": [
             { "antragsnummer": "AUT-01-26", "innenauftrag": "71211631", "laborbereich": "Automatisierungstechnik", "antragsteller": "Andere",
               "investition": "Laborausstattung Raum X", "sachkosten": 7500, "art": "Ersatz", "begruendung": "fremder Antrag" },
-            { "antragsnummer": "AUT-05-26", "innenauftrag": "71211635", "laborbereich": "Automatisierungstechnik", "antragsteller": "Liebler / Niemeyer / Rehm",
+            { "antragsnummer": "AUT-05-26", "innenauftrag": "71211635", "laborbereich": "Automatisierungstechnik", "antragsteller": "Lindenthal / Nordhaus / Sommer",
               "investition": "Laborausstattung Raum SB0311: Gestell für den gespendeten Pick & Place-Roboter", "sachkosten": 13000, "art": "Neu",
               "begruendung": "Neues Modul Automatisierungstechnik im Curriculum MB" },
             { "antragsnummer": "AUT-07-26", "innenauftrag": "71211637", "laborbereich": "Automatisierungstechnik", "antragsteller": "Kollege",
@@ -118,8 +118,8 @@ public sealed class FinanzImportTests
     public async Task Beschlussliste_der_Investitionsantraege_ordnet_zu_und_speichert_Zweck_und_Begruendung()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
-        var team = (await Mit(u, d => d.TeamAnlegenAsync("Nur Liebler"))).Id;   // Niemeyer ist hier nicht im Team
+        await u.AlsAsync("lindenthal");
+        var team = (await Mit(u, d => d.TeamAnlegenAsync("Nur Lindenthal"))).Id;   // Nordhaus ist hier nicht im Team
         var aut07 = await Mit(u, d => d.InvestitionAnlegenAsync(team, "AUT-07-26", "Investition Automatisierungstechnik", 3000m));   // z. B. vom Stand-Import
 
         InvestitionsantraegeJson.Prompt("Automatisierungstechnik").ShouldContain("„AUT-07-26 71211637“");
@@ -140,7 +140,7 @@ public sealed class FinanzImportTests
         t07.Begruendung.ShouldBe("Sonst nur Computersimulationen.");
         var t05 = toepfe.Single(t => t.Kennung == "AUT-05-26");
         (t05.Bezeichnung, t05.Innenauftrag, t05.Bewilligt, t05.Bestellschluss, t05.Verantwortlich)
-            .ShouldBe(("Laborausstattung Raum SB0311", "71211635", 13000m, (DateOnly?)new DateOnly(2027, 8, 31), "Liebler / Niemeyer / Rehm"));
+            .ShouldBe(("Laborausstattung Raum SB0311", "71211635", 13000m, (DateOnly?)new DateOnly(2027, 8, 31), "Lindenthal / Nordhaus / Sommer"));
         toepfe.ShouldNotContain(t => t.Kennung == "AUT-01-26");
 
         // Eigene Bezeichnung bleibt bei erneuter Übernahme
@@ -158,7 +158,7 @@ public sealed class FinanzImportTests
     public async Task Datenbank_von_Version_16_bekommt_die_Antragsfelder_ohne_Datenverlust()
     {
         await using var u = await TestUmgebung.StartenAsync(sqlite: true);
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var team = (await Mit(u, d => d.TeamAnlegenAsync("Labor"))).Id;
         var topf = await Mit(u, d => d.InvestitionAnlegenAsync(team, "AUT-07-26", "Vorher", 3200m));
         await u.InBereichAsync(async d =>
