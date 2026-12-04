@@ -36,6 +36,7 @@ else
             </p>
         </div>
         <div class="pm-row">
+            <a class="pm-btn" href="lager/@l.Id/etiketten">Etiketten drucken</a>
             <a class="pm-btn" href="lager/@l.Id/einstellungen">Einstellungen und LEDs</a>
         </div>
     </div>
@@ -150,6 +151,7 @@ else
                         <button type="button" class="pm-btn pm-btn-klein" @onclick="() => Waehlen(eltern)">↑ übergeordnetes Fach</button>
                     }
                     <BegruendeterButton Text="Am Regal zeigen" Click="FachZeigenAsync" Beschaeftigt="@sendet" Freigabe="@LagerDienst.LedFreigabe(l)" />
+                    <a class="pm-btn pm-btn-klein" href="lager/@l.Id/etiketten?k=@Uri.EscapeDataString(f.Kennung)">Etikett drucken</a>
                 </div>
                 @if (element.Id != f.Id)
                 {

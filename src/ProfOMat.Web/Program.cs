@@ -298,6 +298,26 @@ app.MapGet("/beschriftung/{id:guid}/streifen.pdf", async (Guid id, string? r, Pr
     }
 }).RequireAuthorization().Exportprotokoll();
 
+// Etiketten mit QR-Code für die Fächer eines Lagers (FA-813; Recht prüft der Dienst). u=elemente|alle|belegt|auswahl, k=A1,B3-a2,…, ab=<erster freier Platz>
+app.MapGet("/lager/{id:guid}/etiketten.pdf", async (Guid id, string? u, string? k, int? ab, ProfOMat.Application.Lagerverwaltung.LagerDienst dienst, HttpContext http) =>
+{
+    var umfang = Enum.TryParse<ProfOMat.Application.Lagerverwaltung.Etikettenumfang>(u, ignoreCase: true, out var w) && Enum.IsDefined(w)
+        ? w
+        : ProfOMat.Application.Lagerverwaltung.Etikettenumfang.Elemente;
+    var kennungen = (k ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    try
+    {
+        var (inhalt, name) = await dienst.EtikettenPdfAsync(id, umfang, kennungen, ab ?? 1);
+        http.Response.Headers.CacheControl = "no-store";
+        http.Response.Headers.ContentDisposition = new System.Net.Mime.ContentDisposition { Inline = true, FileName = name }.ToString();
+        return Results.Bytes(inhalt, "application/pdf");
+    }
+    catch (FachlicherFehler ex)
+    {
+        return Results.Text(ex.Message, "text/plain; charset=utf-8", statusCode: StatusCodes.Status409Conflict);
+    }
+}).RequireAuthorization().Exportprotokoll();
+
 // Schnittvorlagen der Gefache: platte-<n>.svg, platte-<n>.dxf, schnittvorlagen.zip (nur wer das Gefach angelegt hat; prüft der Dienst)
 app.MapGet("/gefache/{id:guid}/{datei}", async (Guid id, string datei, ProfOMat.Application.Gefache.GefachDienst dienst, HttpContext http) =>
 {
