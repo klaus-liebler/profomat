@@ -44,4 +44,10 @@ public sealed class LagerOptionen
     /// z. B. „http://192.168.10.40“, „http://*.local“ oder „http:“ (alle http-Ziele). Leer = der Browser darf keinen Controller ansprechen.
     /// </summary>
     public IList<string> BrowserZiele { get; init; } = [];
+
+    /// <summary>
+    /// Adresse für die QR-Codes auf Etiketten (FA-813), mit abschließendem „/“. Leer = „ProfOMat:OeffentlicheAdresse“. Gedruckte Etiketten
+    /// behalten ihre Adresse – hier eine dauerhafte Adresse eintragen, wenn sich die öffentliche Adresse ändern wird.
+    /// </summary>
+    public string? EtikettenAdresse { get; set; }
 }

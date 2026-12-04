@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using ProfOMat.Application.Betrieb;
 using ProfOMat.Application.Finanzen;
 using ProfOMat.Domain.Finanzen;
@@ -20,7 +21,8 @@ public sealed record Lageransicht(Lager Lager, bool Eigenes, string? Team, strin
 /// angelegt hat, und – wenn es einem Laborteam zugeordnet ist – jedes Mitglied; löschen und das Team ändern nur, wer es angelegt hat.
 /// </summary>
 public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protokoll protokoll, TimeProvider uhr, IKiDokumentleser kiLeser,
-    IKiSchluesselschutz kiSchutz, ILedsteuerung leds, IMqttVersand mqtt)
+    IKiSchluesselschutz kiSchutz, ILedsteuerung leds, IMqttVersand mqtt, IEtikettenPdf etikettenPdf, IOptions<ProfOMatOptionen> profomat,
+    IOptions<LagerOptionen> lagerOptionen)
 {
     // ------------------------------------------------------------------ Lager
 
@@ -393,6 +395,54 @@ public sealed class LagerDienst(IDaten daten, IAktuellerBenutzer aktuell, Protok
         }
 
         return new(ergebnis, []);
+    }
+
+    // ------------------------------------------------------------------ Etiketten (FA-813)
+
+    public Task<Lager> EtikettenformatSetzenAsync(Guid id, string schluessel, CancellationToken abbruch = default)
+        => AendernAsync(id, l => l.EtikettenformatSetzen(schluessel), abbruch);
+
+    /// <summary>Adresse, unter der die QR-Codes auf die Fachseiten zeigen (<c>Lager:EtikettenAdresse</c>, sonst die öffentliche Adresse).</summary>
+    public string EtikettenBasis => string.IsNullOrWhiteSpace(lagerOptionen.Value.EtikettenAdresse) ? profomat.Value.OeffentlicheAdresse : lagerOptionen.Value.EtikettenAdresse;
+
+    /// <summary>
+    /// Etiketten der gewählten Fächer im Format des Lagers als PDF; <paramref name="start"/> = erster freier Platz auf dem ersten Bogen
+    /// (1-basiert). Sehen darf es, wer das Lager sieht.
+    /// </summary>
+    public async Task<(byte[] Inhalt, string Name)> EtikettenPdfAsync(Guid id, Etikettenumfang umfang, IReadOnlyCollection<string>? kennungen, int start = 1,
+        CancellationToken abbruch = default)
+    {
+        var (wer, l, _) = await LadenMitRechtAsync(id, abbruch);
+        if (!Enum.IsDefined(umfang))
+        {
+            throw new FachlicherFehler("Unbekannter Umfang für Etiketten.");
+        }
+
+        var faecher = Etikettenauswahl.Faecher(l, umfang, kennungen);
+        Etikettenauswahl.Drucken(faecher.Count).Sicherstellen();
+        var bogen = l.Etikettenbogen;
+        if (start < 1 || start > bogen.JeBlatt)
+        {
+            throw new FachlicherFehler($"Der erste freie Platz liegt zwischen 1 und {bogen.JeBlatt} ({bogen.Spalten} × {bogen.Zeilen} je Blatt).");
+        }
+
+        var basis = EtikettenBasis;
+        var etiketten = faecher.Select(f => Etikettenauswahl.Etikett(basis, l, f)).ToList();
+        var pdf = etikettenPdf.Erzeugen($"Etiketten {l.Bezeichnung}", bogen, start, etiketten);
+        protokoll.Eintragen(wer, "Lager.Etiketten", FormattableString.Invariant($"{etiketten.Count} Etiketten ({bogen.Schluessel}) erzeugt"), l.Id);
+        await daten.SpeichernAsync(abbruch);
+        return (pdf, $"Etiketten-{Dateiname(l.Bezeichnung)}.pdf");
+    }
+
+    private static string Dateiname(string text)
+    {
+        var s = string.Concat(text.Select(c => char.IsAsciiLetterOrDigit(c) ? c : '-')).Trim('-');
+        while (s.Contains("--", StringComparison.Ordinal))
+        {
+            s = s.Replace("--", "-", StringComparison.Ordinal);
+        }
+
+        return s.Length == 0 ? "Lager" : s.Length > 60 ? s[..60] : s;
     }
 
     // ------------------------------------------------------------------ intern

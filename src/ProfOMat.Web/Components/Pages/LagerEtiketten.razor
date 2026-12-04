@@ -1,0 +1,223 @@
+@page "/lager/{Id:guid}/etiketten"
+@attribute [Authorize]
+@using ProfOMat.Application.Lagerverwaltung
+@using ProfOMat.Domain.Lagerverwaltung
+@inject Vorgang Vorgang
+
+<PageTitle>Etiketten · @(lager?.Bezeichnung ?? "Lager") · ProfOMat</PageTitle>
+
+<a class="pm-zurueck" href="lager/@Id">← Zum Lager</a>
+
+@if (ladefehler is not null)
+{
+    <section class="pm-card" role="alert"><h1>Lager nicht verfügbar</h1><p>@ladefehler</p></section>
+}
+else if (lager is null)
+{
+    <p class="pm-muted">Wird geladen …</p>
+}
+else
+{
+    var l = lager;
+    var bogen = l.Etikettenbogen;
+    var faecher = Etikettenauswahl.Faecher(l, umfang, auswahl);
+    var druck = Etikettenauswahl.Drucken(faecher.Count);
+    <div class="pm-head">
+        <div>
+            <h1>Etiketten: @l.Bezeichnung</h1>
+            <p>Jedes Etikett trägt die Kennung des Fachs, seine Beschriftung und Inhalte sowie einen QR-Code, der direkt auf die Seite des Fachs führt.
+                Das Format gilt für dieses Lager und bleibt gespeichert.</p>
+        </div>
+    </div>
+
+    @if (fehler is not null)
+    {
+        <div class="pm-alert pm-crit" role="alert">@fehler</div>
+    }
+    @if (gespeichert is not null)
+    {
+        <div class="pm-alert pm-info" role="status">@gespeichert</div>
+    }
+
+    <section class="pm-card">
+        <h2>Format</h2>
+        <div class="pm-fields">
+            <div class="pm-field pm-field-weit">
+                <label class="pm-lbl" for="format">Etikettenformat</label>
+                <select id="format" class="pm-select" @bind="format" @bind:after="FormatAsync" disabled="@beschaeftigt">
+                    @foreach (var b in Etikettenboegen.Alle)
+                    {
+                        <option value="@b.Schluessel">@b.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="pm-field">
+                <label class="pm-lbl" for="ab">Erster freier Platz</label>
+                <input id="ab" class="pm-input" type="number" min="1" max="@bogen.JeBlatt" @bind="start" @bind:after="StartBegrenzen" />
+            </div>
+        </div>
+        <p class="pm-hilfe">
+            @bogen.Spalten × @bogen.Zeilen Etiketten je Blatt (je @Mm(bogen.Breite) × @Mm(bogen.Hoehe) mm)@(bogen.Schnittmarken ? ", Schnittmarken auf den Schnittlinien" : "").
+            Bei einem angebrochenen Bogen den ersten freien Platz angeben (zeilenweise von links oben gezählt).
+        </p>
+    </section>
+
+    <section class="pm-card" id="druck">
+        <h2>Welche Fächer?</h2>
+        <div class="pm-row" role="radiogroup" aria-label="Umfang">
+            @foreach (var (wert, text) in Umfaenge)
+            {
+                var w = wert;
+                <label class="pm-check">
+                    <input type="radio" name="umfang" checked="@(umfang == w)" @onchange="() => umfang = w" />
+                    @text <span class="pm-muted">(@(w == Etikettenumfang.Auswahl ? auswahl.Count : Etikettenauswahl.Faecher(l, w).Count))</span>
+                </label>
+            }
+        </div>
+        @if (umfang == Etikettenumfang.Auswahl)
+        {
+            <div class="pm-row">
+                <button type="button" class="pm-btn pm-btn-klein" @onclick="() => AlleWaehlen(l, Etikettenumfang.Elemente)">Alle Boxen</button>
+                <button type="button" class="pm-btn pm-btn-klein" @onclick="() => AlleWaehlen(l, Etikettenumfang.Belegt)">Beschriftete und belegte</button>
+                <button type="button" class="pm-btn pm-btn-klein" @onclick="() => auswahl.Clear()">Keine</button>
+            </div>
+            <div class="pm-bs-auswahl">
+                @foreach (var f in l.FaecherGeordnet())
+                {
+                    var kennung = f.Kennung;
+                    <label class="pm-check">
+                        <input type="checkbox" checked="@auswahl.Contains(kennung)" @onchange="e => Umschalten(kennung, e.Value is true)" />
+                        @kennung
+                        @if (f.Bezeichnung is not null)
+                        {
+                            <span class="pm-muted">@($" {f.Bezeichnung}")</span>
+                        }
+                        else if (f.Inhalte.Count > 0)
+                        {
+                            <span class="pm-muted">@($" {f.Inhalte[0].Bezeichnung}{(f.Inhalte.Count > 1 ? " …" : "")}")</span>
+                        }
+                    </label>
+                }
+            </div>
+        }
+
+        <p class="pm-hilfe">
+            @if (faecher.Count > 0)
+            {
+                @($"{faecher.Count} {(faecher.Count == 1 ? "Etikett" : "Etiketten")} auf {bogen.Blaetter(faecher.Count, start)} {(bogen.Blaetter(faecher.Count, start) == 1 ? "Blatt" : "Blättern")}. ")
+            }
+            In Originalgröße drucken („Tatsächliche Größe“ bzw. 100 %, nicht „an Seite anpassen“).
+        </p>
+        <div class="pm-row">
+            @if (druck.Erlaubt)
+            {
+                <a class="pm-btn pm-btn-haupt" href="@PdfAdresse(faecher)" target="_blank" rel="noopener" data-enhance-nav="false">Etiketten als PDF</a>
+            }
+            else
+            {
+                <BegruendeterButton Text="Etiketten als PDF" Haupt="true" Freigabe="druck" />
+            }
+        </div>
+    </section>
+
+    <NaechsteSchritte Schritte="@([
+        new NaechsterSchritt("Etiketten als PDF", "#druck", "drucken und aufkleben", Hauptschritt: true),
+        new NaechsterSchritt("Zum Lager", $"lager/{Id}", "Fächer beschriften und befüllen"),
+    ])" />
+}
+
+@code {
+    private static readonly (Etikettenumfang Wert, string Text)[] Umfaenge =
+    [
+        (Etikettenumfang.Elemente, "Alle Boxen bzw. Schubfächer"),
+        (Etikettenumfang.Alle, "Alle Fächer mit Unterteilungen"),
+        (Etikettenumfang.Belegt, "Nur beschriftete oder belegte Fächer"),
+        (Etikettenumfang.Auswahl, "Auswahl"),
+    ];
+
+    [Parameter]
+    public Guid Id { get; set; }
+
+    /// <summary>Vorauswahl aus dem Link (z. B. „Etikett drucken“ am Fach): Kennungen, durch Komma getrennt.</summary>
+    [SupplyParameterFromQuery(Name = "k")]
+    public string? KennungenAusLink { get; set; }
+
+    private Lager? lager;
+    private string? ladefehler, fehler, gespeichert;
+    private bool beschaeftigt;
+    private string format = Etikettenboegen.Standard.Schluessel;
+    private int start = 1;
+    private Etikettenumfang umfang = Etikettenumfang.Elemente;
+    private HashSet<string> auswahl = new(StringComparer.OrdinalIgnoreCase);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            lager = (await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().AnsehenAsync(Id))).Lager;
+            format = lager.Etikettenbogen.Schluessel;
+            var vorauswahl = (KennungenAusLink ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(k => lager.Faecher.Any(f => string.Equals(f.Kennung, k, StringComparison.OrdinalIgnoreCase))).ToList();
+            if (vorauswahl.Count > 0)
+            {
+                auswahl = new(vorauswahl, StringComparer.OrdinalIgnoreCase);
+                umfang = Etikettenumfang.Auswahl;
+            }
+        }
+        catch (FachlicherFehler ex)
+        {
+            ladefehler = ex.Message;
+        }
+    }
+
+    private string PdfAdresse(IReadOnlyList<Fach> faecher)
+    {
+        var k = umfang == Etikettenumfang.Auswahl ? "&k=" + Uri.EscapeDataString(string.Join(',', faecher.Select(f => f.Kennung))) : "";
+        return $"lager/{Id}/etiketten.pdf?u={umfang}{k}&ab={start}";
+    }
+
+    private void Umschalten(string kennung, bool an)
+    {
+        if (an)
+        {
+            auswahl.Add(kennung);
+        }
+        else
+        {
+            auswahl.Remove(kennung);
+        }
+    }
+
+    private void AlleWaehlen(Lager l, Etikettenumfang u) => auswahl = new(Etikettenauswahl.Faecher(l, u).Select(f => f.Kennung), StringComparer.OrdinalIgnoreCase);
+
+    private void StartBegrenzen() => start = Math.Clamp(start, 1, lager?.Etikettenbogen.JeBlatt ?? 1);
+
+    private async Task FormatAsync()
+    {
+        if (beschaeftigt)
+        {
+            return;
+        }
+
+        fehler = gespeichert = null;
+        beschaeftigt = true;
+        try
+        {
+            var gewaehlt = format;
+            lager = await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<LagerDienst>().EtikettenformatSetzenAsync(Id, gewaehlt));
+            StartBegrenzen();
+            gespeichert = $"Format gespeichert: {lager.Etikettenbogen.Name}.";
+        }
+        catch (FachlicherFehler ex)
+        {
+            fehler = ex.Message;
+            format = lager!.Etikettenbogen.Schluessel;
+        }
+        finally
+        {
+            beschaeftigt = false;
+        }
+    }
+
+    private static string Mm(double wert) => wert.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+}
