@@ -121,7 +121,7 @@ else
     </section>
 
     <NaechsteSchritte Schritte="@([
-        new NaechsterSchritt("Etiketten als PDF", "#druck", "drucken und aufkleben", Hauptschritt: true),
+        new NaechsterSchritt("Etiketten als PDF", PdfAdresse(faecher), "drucken und aufkleben", druck, Hauptschritt: true),
         new NaechsterSchritt("Zum Lager", $"lager/{Id}", "Fächer beschriften und befüllen"),
     ])" />
 }
