@@ -64,6 +64,7 @@ public sealed class Lager
     public const int MaxUnterteilung = 20;
     public const int MaxTiefe = 4;
     public const int AdresseMaxLaenge = 260;
+    public const int EtikettenformatMaxLaenge = 40;
 
     private readonly List<Fach> faecher = [];
     private readonly List<Ledstrebe> streben = [];
@@ -114,6 +115,12 @@ public sealed class Lager
 
     /// <summary>Ob der Server oder der Browser die Controller ansteuert.</summary>
     public Ledweg LedWeg { get; private set; }
+
+    /// <summary>Schlüssel des Etikettenformats (FA-813), siehe <see cref="Etikettenboegen"/>.</summary>
+    public string Etikettenformat { get; private set; } = Etikettenboegen.Standard.Schluessel;
+
+    /// <summary>Das gewählte Etikettenformat (unbekannte Schlüssel: Standard).</summary>
+    public Etikettenbogen Etikettenbogen => Etikettenboegen.Finden(Etikettenformat);
 
     public IReadOnlyList<Fach> Faecher => faecher;
 
@@ -177,6 +184,32 @@ public sealed class Lager
     public void OrtSetzen(string? ort) => Ort = Lagertext.Kuerzen(ort, OrtMaxLaenge);
 
     public void TeamSetzen(Guid? teamId) => TeamId = teamId;
+
+    public void EtikettenformatSetzen(string? schluessel)
+        => Etikettenformat = Etikettenboegen.Bekannt(schluessel) ? schluessel! : throw new FachlicherFehler("Dieses Etikettenformat gibt es nicht – bitte eines aus der Liste wählen.");
+
+    /// <summary>
+    /// Fächer in Druckreihenfolge: Elemente zeilenweise (A1, A2, … B1 …), jedes gefolgt von seinen Unterteilungen (B3, B3-a1, B3-a1-a1, B3-a2 …).
+    /// </summary>
+    public IReadOnlyList<Fach> FaecherGeordnet()
+    {
+        var ergebnis = new List<Fach>();
+        void Hinzu(Fach f)
+        {
+            ergebnis.Add(f);
+            foreach (var k in Kinder(f))
+            {
+                Hinzu(k);
+            }
+        }
+
+        foreach (var e in faecher.Where(f => f.ElternId is null).OrderBy(f => f.Zeile).ThenBy(f => f.Spalte))
+        {
+            Hinzu(e);
+        }
+
+        return ergebnis;
+    }
 
     /// <summary>Zeilen und Spalten ändern; wegfallende Elemente müssen leer sein (keine Inhalte, auch nicht in Unterteilungen).</summary>
     public void RasterSetzen(int zeilen, int spalten)

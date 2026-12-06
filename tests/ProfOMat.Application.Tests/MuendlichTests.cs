@@ -79,11 +79,11 @@ public sealed class MuendlichTests
     public async Task Protokoll_mit_Pruefenden_Studiengang_Bemerkung_und_Note()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
-        var liebler = await u.KontoAsync("liebler");
-        var niemeyer = await u.KontoAsync("niemeyer");
-        liebler.Anzeigename.ShouldBe("Prof. Dr. Klaus Liebler");
-        niemeyer.Anzeigename.ShouldBe("Prof. Dr. Philip Niemeyer");
+        await u.AlsAsync("lindenthal");
+        var lindenthal = await u.KontoAsync("lindenthal");
+        var nordhaus = await u.KontoAsync("nordhaus");
+        lindenthal.Anzeigename.ShouldBe("Prof. Dr. Konrad Lindenthal");
+        nordhaus.Anzeigename.ShouldBe("Prof. Dr. Peter Nordhaus");
 
         var p = await Mit(u, d => d.AnlegenAsync("Regelungstechnik"));
         var (_, f1) = await Mit(u, d => d.FrageHinzufuegenAsync(p.Id, "4", 10m));
@@ -91,16 +91,16 @@ public sealed class MuendlichTests
         await Mit(u, d => d.FrageBemerkenAsync(p.Id, f1, "Bode-Diagramm sicher"));
 
         var pruefende = await Mit(u, d => d.PruefendeAsync());
-        pruefende.Select(k => k.KontoId).ShouldContain(niemeyer.Id);
+        pruefende.Select(k => k.KontoId).ShouldContain(nordhaus.Id);
         pruefende.ShouldNotContain(k => k.Name.Contains("Sekretariat"));
         (await Mit(u, d => d.StudiengaengeAsync())).ShouldNotBeEmpty();
 
         // PDF erst nach dem Festlegen
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ProtokollPdfAsync(p.Id)));
 
-        var angaben = new ProtokollAngaben("Mia Muster", "1234567", "Elektrotechnik (B.Sc., PO 2023)", niemeyer.Id, liebler.Id, 2.0m, "souverän");
+        var angaben = new ProtokollAngaben("Mia Muster", "1234567", "Elektrotechnik (B.Sc., PO 2023)", nordhaus.Id, lindenthal.Id, 2.0m, "souverän");
         var fest = await Mit(u, d => d.ProtokollErstellenAsync(p.Id, angaben));
-        (fest.Endnote, fest.Notenvorschlag, fest.WeichtAb, fest.ErstpruefendeId).ShouldBe((2.0m, 2.3m, true, niemeyer.Id));
+        (fest.Endnote, fest.Notenvorschlag, fest.WeichtAb, fest.ErstpruefendeId).ShouldBe((2.0m, 2.3m, true, nordhaus.Id));
 
         var (inhalt, name) = await Mit(u, d => d.ProtokollPdfAsync(p.Id));
         System.Text.Encoding.ASCII.GetString(inhalt, 0, 5).ShouldBe("%PDF-");
@@ -119,27 +119,27 @@ public sealed class MuendlichTests
     public async Task Protokoll_Rechte_und_nur_Pruefende_als_Pruefer()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
-        var liebler = await u.KontoAsync("liebler");
+        await u.AlsAsync("lindenthal");
+        var lindenthal = await u.KontoAsync("lindenthal");
         var sekretariat = await u.KontoAsync("sekretariat");
         var p = await Mit(u, d => d.AnlegenAsync("Prüfung C"));
 
         // ohne Fragen keine Note
-        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ProtokollErstellenAsync(p.Id, new ProtokollAngaben(null, null, null, liebler.Id, null, 1.0m, null))));
+        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ProtokollErstellenAsync(p.Id, new ProtokollAngaben(null, null, null, lindenthal.Id, null, 1.0m, null))));
         var (_, f) = await Mit(u, d => d.FrageHinzufuegenAsync(p.Id, "1", 5m));
         await Mit(u, d => d.FrageBewertenAsync(p.Id, f, 5m, false));
 
         // Sekretariat ist kein Prüfende-Konto
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ProtokollErstellenAsync(p.Id,
-            new ProtokollAngaben(null, null, null, liebler.Id, sekretariat.Id, 1.0m, null))))).Message.ShouldContain("Prüfende");
+            new ProtokollAngaben(null, null, null, lindenthal.Id, sekretariat.Id, 1.0m, null))))).Message.ShouldContain("Prüfende");
         (await Mit(u, d => d.LadenAsync(p.Id))).Endnote.ShouldBeNull();
 
-        await Mit(u, d => d.ProtokollErstellenAsync(p.Id, new ProtokollAngaben(null, null, null, liebler.Id, null, 1.0m, null)));
+        await Mit(u, d => d.ProtokollErstellenAsync(p.Id, new ProtokollAngaben(null, null, null, lindenthal.Id, null, 1.0m, null)));
 
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ProtokollPdfAsync(p.Id)));
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.FrageBemerkenAsync(p.Id, f, "x")));
-        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ProtokollErstellenAsync(p.Id, new ProtokollAngaben(null, null, null, liebler.Id, null, 5.0m, null))));
+        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ProtokollErstellenAsync(p.Id, new ProtokollAngaben(null, null, null, lindenthal.Id, null, 5.0m, null))));
 
         u.Benutzer.Aktuell = Benutzer.Niemand;
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.PruefendeAsync()));
@@ -149,28 +149,28 @@ public sealed class MuendlichTests
     public async Task Angaben_werden_waehrend_der_Pruefung_gespeichert()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
-        var liebler = await u.KontoAsync("liebler");
-        var niemeyer = await u.KontoAsync("niemeyer");
+        await u.AlsAsync("lindenthal");
+        var lindenthal = await u.KontoAsync("lindenthal");
+        var nordhaus = await u.KontoAsync("nordhaus");
         var sekretariat = await u.KontoAsync("sekretariat");
         var p = await Mit(u, d => d.AnlegenAsync("Prüfung D"));
 
         // unvollständig ist erlaubt (Erstprüfung noch offen, ohne Fragen)
-        var a = await Mit(u, d => d.AngabenSpeichernAsync(p.Id, new PruefungsAngaben("Mia Muster", "1234567", null, null, niemeyer.Id)));
-        (a.Pruefling, a.Matrikelnummer, a.ErstpruefendeId, a.ZweitpruefendeId).ShouldBe(("Mia Muster", "1234567", (Guid?)null, (Guid?)niemeyer.Id));
+        var a = await Mit(u, d => d.AngabenSpeichernAsync(p.Id, new PruefungsAngaben("Mia Muster", "1234567", null, null, nordhaus.Id)));
+        (a.Pruefling, a.Matrikelnummer, a.ErstpruefendeId, a.ZweitpruefendeId).ShouldBe(("Mia Muster", "1234567", (Guid?)null, (Guid?)nordhaus.Id));
 
         // nur Prüfende, nie zweimal dieselbe Person
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.AngabenSpeichernAsync(p.Id, new PruefungsAngaben(null, null, null, sekretariat.Id, null))));
-        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.AngabenSpeichernAsync(p.Id, new PruefungsAngaben(null, null, null, liebler.Id, liebler.Id))));
+        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.AngabenSpeichernAsync(p.Id, new PruefungsAngaben(null, null, null, lindenthal.Id, lindenthal.Id))));
         (await Mit(u, d => d.LadenAsync(p.Id))).Pruefling.ShouldBe("Mia Muster");
 
         // ohne Erstprüfung keine Note
         var (_, f) = await Mit(u, d => d.FrageHinzufuegenAsync(p.Id, "1", 5m));
         await Mit(u, d => d.FrageBewertenAsync(p.Id, f, 5m, false));
-        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ProtokollErstellenAsync(p.Id, new ProtokollAngaben("Mia Muster", null, null, null, niemeyer.Id, 1.0m, null))));
+        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ProtokollErstellenAsync(p.Id, new ProtokollAngaben("Mia Muster", null, null, null, nordhaus.Id, 1.0m, null))));
 
         // fremdes Protokoll: nicht änderbar; Personendaten nicht im Anwendungsprotokoll
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.AngabenSpeichernAsync(p.Id, new PruefungsAngaben("X", null, null, null, null))));
         var eintraege = await u.InBereichAsync(d => d.GetRequiredService<IDaten>().ListeAsync(d.GetRequiredService<IDaten>().Menge<Protokolleintrag>()));
         eintraege.ShouldNotContain(e => e.Text.Contains("Muster"));
@@ -191,16 +191,16 @@ public sealed class MuendlichTests
     public async Task Pruefer_ohne_Konto_stehen_mit_Namen_im_Protokoll()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
-        var liebler = await u.KontoAsync("liebler");
+        await u.AlsAsync("lindenthal");
+        var lindenthal = await u.KontoAsync("lindenthal");
         var p = await Mit(u, d => d.AnlegenAsync("Prüfung E"));
         var (_, f) = await Mit(u, d => d.FrageHinzufuegenAsync(p.Id, "1", 10m));
         await Mit(u, d => d.FrageBewertenAsync(p.Id, f, 9m, false));
 
-        await Mit(u, d => d.AngabenSpeichernAsync(p.Id, new PruefungsAngaben(null, null, null, null, liebler.Id, "Dr. Erika Extern", null)));
+        await Mit(u, d => d.AngabenSpeichernAsync(p.Id, new PruefungsAngaben(null, null, null, null, lindenthal.Id, "Dr. Erika Extern", null)));
         var fest = await Mit(u, d => d.ProtokollErstellenAsync(p.Id,
-            new ProtokollAngaben("Mia Muster", null, null, null, liebler.Id, 1.3m, null, "Dr. Erika Extern", null)));
-        (fest.ErstpruefendeId, fest.ErstpruefendeName, fest.ZweitpruefendeId).ShouldBe(((Guid?)null, "Dr. Erika Extern", (Guid?)liebler.Id));
+            new ProtokollAngaben("Mia Muster", null, null, null, lindenthal.Id, 1.3m, null, "Dr. Erika Extern", null)));
+        (fest.ErstpruefendeId, fest.ErstpruefendeName, fest.ZweitpruefendeId).ShouldBe(((Guid?)null, "Dr. Erika Extern", (Guid?)lindenthal.Id));
 
         var (inhalt, _) = await Mit(u, d => d.ProtokollPdfAsync(p.Id));
         System.Text.Encoding.ASCII.GetString(inhalt, 0, 5).ShouldBe("%PDF-");
@@ -210,7 +210,7 @@ public sealed class MuendlichTests
     public async Task Datenbank_von_Version_7_wird_ohne_Datenverlust_aufgewertet()
     {
         await using var u = await TestUmgebung.StartenAsync(sqlite: true);
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var p = await Mit(u, d => d.AnlegenAsync("vor der Aufwertung"));
 
         // Stand von Version 7 nachstellen: ohne die Namensspalten, Versionsnummer 7

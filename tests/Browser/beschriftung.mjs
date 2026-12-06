@@ -14,7 +14,7 @@ const pruefe = (bedingung, text) => { if (!bedingung) { throw new Error(text); }
 
 async function anmelden(seite) {
     await seite.oeffnen(basis + 'anmelden');
-    await seite.eval(`[...document.querySelectorAll('.pm-list > div')].find(d => d.textContent.includes('Klaus Liebler')).querySelector('button').click()`);
+    await seite.eval(`[...document.querySelectorAll('.pm-list > div')].find(d => d.textContent.includes('Konrad Lindenthal')).querySelector('button').click()`);
     await seite.warteAuf(`!location.pathname.endsWith('/anmelden')`);
 }
 

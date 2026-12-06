@@ -44,7 +44,7 @@ const dateien = [
 
 const { seite, beenden } = await browserStarten({ port: 9352, breite: 1400, hoehe: 1000 });
 try {
-    await anmelden(seite, 'Klaus Liebler');
+    await anmelden(seite, 'Konrad Lindenthal');
     console.log('• Laborteam anlegen');
     await seite.oeffnen(basis + 'finanzen');
     pruefe(await seite.eval(`[...document.querySelectorAll('nav a')].some(a => a.textContent.trim() === 'Finanzen')`), 'Menüpunkt „Finanzen“');
@@ -219,7 +219,7 @@ try {
     await seite.warteAuf(`document.body.innerText.includes('Anträge anderer Personen übergangen')`);
     text = await seite.text();
     pruefe(text.includes('3 Anträge anderer Personen übergangen') && !text.includes('SQM-2026-13') && !text.includes('SQM-2026-14'),
-        'nur Anträge des Teams sichtbar (Niemeyer ist noch nicht im Team; andere nur gezählt)');
+        'nur Anträge des Teams sichtbar (Nordhaus ist noch nicht im Team; andere nur gezählt)');
     pruefe(text.includes(`SQM-${jahr}-15`) && text.includes('aktualisieren') && text.includes('5.000,00 €'), `SQM-${jahr}-15 wird aktualisiert`);
     await seite.eval(`[...document.querySelectorAll('section')].find(s => s.innerText.includes('SQM-Liste der Fakultät')).querySelector('button.pm-btn-haupt').click()`);
     await seite.warteAuf(`document.body.innerText.includes('Maßnahme(n) übernommen')`);
@@ -240,7 +240,7 @@ try {
     pruefe(true, 'Investitionsmaßnahme aus dem JSON angelegt');
 
     const antraege = JSON.stringify({ format: 'profomat-investitionsantraege-v1', beschluss: `${jahr}-05-19`, antraege: [
-        { antragsnummer: `AUT-07-${String(jahr).slice(2)}`, innenauftrag: '71211637', laborbereich: 'Automatisierungstechnik', antragsteller: 'Liebler',
+        { antragsnummer: `AUT-07-${String(jahr).slice(2)}`, innenauftrag: '71211637', laborbereich: 'Automatisierungstechnik', antragsteller: 'Lindenthal',
             investition: 'Erstellung von Lehraufbauten für das Fach Embedded Systems: 4× STEMlab', sachkosten: 3200, art: 'Neu', begruendung: 'Sonst nur Simulationen.' },
         { antragsnummer: `AUT-01-${String(jahr).slice(2)}`, innenauftrag: '71211631', antragsteller: 'Andere', investition: 'Fremder Antrag', sachkosten: 7500 }] });
     await seite.eingeben('#an-json', antraege);
@@ -316,23 +316,23 @@ try {
     console.log('• Team');
     await seite.oeffnen(basis + teamUrl.replace(/^\//, '') + '?bereich=team');
     await seite.warteAuf(`!!document.querySelector('select[aria-label="Person auswählen"]')`);
-    await seite.eval(`(() => { const s = document.querySelector('select[aria-label="Person auswählen"]'); s.value = [...s.options].find(o => o.text.includes('Niemeyer')).value;
+    await seite.eval(`(() => { const s = document.querySelector('select[aria-label="Person auswählen"]'); s.value = [...s.options].find(o => o.text.includes('Nordhaus')).value;
         s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await seite.warteAuf(`[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Aufnehmen' && !b.disabled)`);
     await seite.klickText('button', 'Aufnehmen');
-    await seite.warteAuf(`document.body.innerText.includes('Philip Niemeyer')`);
-    pruefe(true, 'Niemeyer aufgenommen');
+    await seite.warteAuf(`document.body.innerText.includes('Peter Nordhaus')`);
+    pruefe(true, 'Nordhaus aufgenommen');
 
-    await anmelden(seite, 'Philip Niemeyer');
+    await anmelden(seite, 'Peter Nordhaus');
     await seite.oeffnen(basis + 'finanzen');
-    pruefe((await seite.text()).includes(teamname), 'Niemeyer sieht das Team');
+    pruefe((await seite.text()).includes(teamname), 'Nordhaus sieht das Team');
     await anmelden(seite, 'Erika Mustermann');
     await seite.oeffnen(basis + teamUrl.replace(/^\//, ''));
     await seite.warteAuf(`document.body.innerText.includes('nur, wer zum Laborteam gehört')`);
     pruefe(true, 'fremde Person wird abgewiesen');
 
     console.log('• 390 px');
-    await anmelden(seite, 'Klaus Liebler');
+    await anmelden(seite, 'Konrad Lindenthal');
     await seite.breite(390, 844);
     await seite.oeffnen(basis + teamUrl.replace(/^\//, ''));
     await seite.warteAuf(`!!document.querySelector('.pm-kachel')`);

@@ -49,12 +49,12 @@ public sealed class FinanzErgaenzungTests
 
     private static async Task<(Guid Team, Guid Kst)> TeamAsync(TestUmgebung u)
     {
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var team = (await Mit(u, d => d.TeamAnlegenAsync("Labor"))).Id;
         await Mit(u, d => d.ImportUebernehmenAsync(team, "20260622 12103012 Tabelle.xls", Auszug(Jahr2026)));
         var kst = (await Mit(u, d => d.ToepfeAsync(team))).Single().Id;
-        var niemeyer = (await u.KontoAsync("niemeyer")).Id;
-        await Mit(u, d => d.AufnehmenAsync(team, niemeyer));
+        var nordhaus = (await u.KontoAsync("nordhaus")).Id;
+        await Mit(u, d => d.AufnehmenAsync(team, nordhaus));
         return (team, kst);
     }
 
@@ -70,17 +70,17 @@ public sealed class FinanzErgaenzungTests
         var reise = buchungen.Single(b => b.Kostenart == "685100");
 
         await Mit(u, d => d.NotizSetzenAsync(team, kst, gutschrift.Id, "Zweite Gutschrift fehlt noch", Buchungsmarkierung.Nachverfolgen));
-        await Mit(u, d => d.NotizSetzenAsync(team, kst, reise.Id, "Gehört auf die Kostenstelle von Niemeyer", Buchungsmarkierung.NichtOk | Buchungsmarkierung.Rueckfrage));
+        await Mit(u, d => d.NotizSetzenAsync(team, kst, reise.Id, "Gehört auf die Kostenstelle von Nordhaus", Buchungsmarkierung.NichtOk | Buchungsmarkierung.Rueckfrage));
         (await Mit(u, d => d.CockpitAsync(team))).OffeneMarkierungen[kst].ShouldBe(2);
 
-        // Niemeyer sieht die Notizen mit Namen; neuer Import desselben Jahres: Notizen hängen am Fingerabdruck
-        await u.AlsAsync("niemeyer");
+        // Nordhaus sieht die Notizen mit Namen; neuer Import desselben Jahres: Notizen hängen am Fingerabdruck
+        await u.AlsAsync("nordhaus");
         await Mit(u, d => d.ImportUebernehmenAsync(team, "20260722 12103012 Tabelle.xls", Auszug([.. Jahr2026, ("30.06.2026", "602110", 50m, "Neu")])));
         var neu = await Mit(u, d => d.BuchungenAsync(team, kst, 2026));
         var notizen = await Mit(u, d => d.NotizenAsync(team, kst, 2026));
         notizen.JeBuchung.Count.ShouldBe(2);
         var n = notizen.JeBuchung[neu.Single(b => b.Betrag == -10.67m).Fingerabdruck];
-        (n.Notiz.Kommentar, n.Notiz.Markierung, n.Von).ShouldBe(("Zweite Gutschrift fehlt noch", Buchungsmarkierung.Nachverfolgen, "Prof. Dr. Klaus Liebler"));
+        (n.Notiz.Kommentar, n.Notiz.Markierung, n.Von).ShouldBe(("Zweite Gutschrift fehlt noch", Buchungsmarkierung.Nachverfolgen, "Prof. Dr. Konrad Lindenthal"));
 
         // Geklärt zählt nicht mehr als offen; beides leer entfernt die Notiz
         await Mit(u, d => d.NotizSetzenAsync(team, kst, neu.Single(b => b.Betrag == -10.67m).Id, "Gutschrift kam am 03.07.", Buchungsmarkierung.Nachverfolgen | Buchungsmarkierung.Geklaert));
@@ -202,7 +202,7 @@ public sealed class FinanzErgaenzungTests
         u.Benutzer.Aktuell = ProfOMat.Application.Benutzer.Niemand;
         (await Mit(u, d => d.ErinnerungenVersendenAsync())).ShouldBe(0);   // Vorlauf 30 Tage: Jahresende erst in 41 Tagen
 
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         await Mit(u, d => d.ErinnerungEinstellenAsync(team, 90));
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ErinnerungEinstellenAsync(team, 400)));
         u.Benutzer.Aktuell = ProfOMat.Application.Benutzer.Niemand;

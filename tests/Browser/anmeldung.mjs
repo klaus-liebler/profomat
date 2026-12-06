@@ -43,7 +43,7 @@ try {
     const [wk, wp, wp2] = [await breite(seite, 'e-kennung'), await breite(seite, 'e-pw'), await breite(seite, 'e-pw2')];
     pruefe(wp === wk && wp2 === wk, `Passwortfelder so breit wie die Kennung (${wk}/${wp}/${wp2} px)`);
     await seite.bild(join(bilder, 'a1-ersteinrichtung.png'));
-    await formular(seite, { 'e-kennung': 'Liebler', 'e-titel': 'Prof. Dr.', 'e-vorname': 'Klaus', 'e-nachname': 'Liebler', 'e-mail': 'kl@example.invalid',
+    await formular(seite, { 'e-kennung': 'Lindenthal', 'e-titel': 'Prof. Dr.', 'e-vorname': 'Konrad', 'e-nachname': 'Lindenthal', 'e-mail': 'kl@example.invalid',
         'e-pw': PW, 'e-pw2': PW }, 'Konto anlegen');
     await seite.warteAuf(`location.pathname.endsWith('/anmelden/zweiter-faktor')`);
     await warte(600);
@@ -61,7 +61,7 @@ try {
     await seite.klickText('a', 'Weiter zu ProfOMat');
     await seite.warteAuf(`!location.pathname.includes('/anmelden')`);
     await warte(800);
-    pruefe((await seite.text()).includes('Prof. Dr. Klaus Liebler'), 'angemeldet als Prof. Dr. Klaus Liebler');
+    pruefe((await seite.text()).includes('Prof. Dr. Konrad Lindenthal'), 'angemeldet als Prof. Dr. Konrad Lindenthal');
 
     console.log('• Passkey hinzufügen und damit anmelden (virtueller Authenticator)');
     await seite.cdp('WebAuthn.enable', { enableUI: false });
@@ -81,11 +81,11 @@ try {
     await seite.klick('[data-passkey="anmelden"]');
     await seite.warteAuf(`!location.pathname.includes('/anmelden')`);
     await warte(800);
-    pruefe((await seite.text()).includes('Prof. Dr. Klaus Liebler'), 'mit Passkey angemeldet – ohne Passwort und ohne weiteren Code');
+    pruefe((await seite.text()).includes('Prof. Dr. Konrad Lindenthal'), 'mit Passkey angemeldet – ohne Passwort und ohne weiteren Code');
 
     console.log('• Einladungslink erzeugen');
     await seite.oeffnen(basis + 'konten');
-    await seite.eingeben('#notiz', 'Prof. Dr. Niemeyer');
+    await seite.eingeben('#notiz', 'Prof. Dr. Nordhaus');
     await seite.klickText('button', 'Einladungslink erzeugen');
     await warte(700);
     const link = await seite.eval(`document.getElementById('pm-link').value`);
@@ -105,11 +105,11 @@ try {
         const quer = await neu.eval('document.documentElement.scrollWidth');
         pruefe(quer <= 392, `390 px ohne waagerechte Rollleiste (${quer})`);
         await neu.bild(join(bilder, 'a3-einladung-390px.png'));
-        await formular(neu, { 'i-kennung': 'niemeyer', 'i-titel': 'Prof. Dr.', 'i-vorname': 'Philip', 'i-nachname': 'Niemeyer', 'i-mail': 'pn@example.invalid',
+        await formular(neu, { 'i-kennung': 'nordhaus', 'i-titel': 'Prof. Dr.', 'i-vorname': 'Peter', 'i-nachname': 'Nordhaus', 'i-mail': 'pn@example.invalid',
             'i-pw': PW, 'i-pw2': PW }, 'Konto anlegen');
         await neu.warteAuf(`!location.pathname.endsWith('/einladung')`);
         await warte(800);
-        pruefe((await neu.text()).includes('Prof. Dr. Philip Niemeyer'), 'eingeladene Person ist direkt angemeldet');
+        pruefe((await neu.text()).includes('Prof. Dr. Peter Nordhaus'), 'eingeladene Person ist direkt angemeldet');
 
         console.log('• Link ein zweites Mal: ungültig');
         await neu.oeffnen(basis + 'anmelden');
@@ -126,11 +126,11 @@ try {
     try {
         for (let i = 1; i <= 5; i++) {
             await fremd.oeffnen(basis + 'anmelden');
-            await formular(fremd, { kennung: 'niemeyer', pw: 'falsch-falsch-' + i }, 'Anmelden');
+            await formular(fremd, { kennung: 'nordhaus', pw: 'falsch-falsch-' + i }, 'Anmelden');
             await warte(900);
         }
         await fremd.oeffnen(basis + 'anmelden');
-        await formular(fremd, { kennung: 'niemeyer', pw: PW }, 'Anmelden');
+        await formular(fremd, { kennung: 'nordhaus', pw: PW }, 'Anmelden');
         await warte(900);
         pruefe((await fremd.text()).includes('Zu viele Fehlversuche'), 'nach 5 Fehlversuchen gesperrt, auch mit richtigem Passwort');
         await fremd.breite(390, 844);

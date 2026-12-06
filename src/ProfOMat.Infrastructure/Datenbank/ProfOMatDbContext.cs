@@ -350,6 +350,8 @@ public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> option
             e.Property(l => l.Bezeichnung).HasMaxLength(Lager.BezeichnungMaxLaenge);
             e.Property(l => l.Ort).HasMaxLength(Lager.OrtMaxLaenge);
             e.Property(l => l.LedAdresse).HasMaxLength(Lager.AdresseMaxLaenge);
+            e.Ignore(l => l.Etikettenbogen);
+            e.Property(l => l.Etikettenformat).HasMaxLength(Lager.EtikettenformatMaxLaenge);
             e.HasOne<Konto>().WithMany().HasForeignKey(l => l.KontoId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Laborteam>().WithMany().HasForeignKey(l => l.TeamId).OnDelete(DeleteBehavior.SetNull);
             e.HasMany(l => l.Faecher).WithOne().HasForeignKey(f => f.LagerId).OnDelete(DeleteBehavior.Cascade);

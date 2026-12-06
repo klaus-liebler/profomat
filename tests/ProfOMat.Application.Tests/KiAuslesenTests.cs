@@ -22,7 +22,7 @@ public sealed class KiAuslesenTests
         Hier ist das Ergebnis:
         ```json
         { "format": "profomat-investitionsantraege-v1", "beschluss": "2026-05-19", "antraege": [
-          { "antragsnummer": "AUT-05-26", "innenauftrag": "71211635", "laborbereich": "Automatisierungstechnik", "antragsteller": "Liebler / Rehm",
+          { "antragsnummer": "AUT-05-26", "innenauftrag": "71211635", "laborbereich": "Automatisierungstechnik", "antragsteller": "Lindenthal / Sommer",
             "investition": "Gestell für den Pick & Place-Roboter", "sachkosten": 13000, "art": "Neu", "begruendung": "Neues Modul" },
           { "antragsnummer": "AUT-01-26", "innenauftrag": "71211631", "antragsteller": "Andere", "investition": "Fremd", "sachkosten": 100 } ] }
         ```
@@ -34,17 +34,17 @@ public sealed class KiAuslesenTests
     public async Task Schluessel_wird_geprueft_verschluesselt_gespeichert_und_nie_angezeigt()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var konten = (IServiceProvider d) => d.GetRequiredService<KontoDienst>();
 
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => Ok(konten(d).KiSchluesselSetzenAsync("geheim")))))
             .Message.ShouldContain("sk-ant-");
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => Ok(konten(d).KiSchluesselSetzenAsync("sk-ant-falsch-AbCdEfGhIjKlMnOpQrSt")))))
             .Message.ShouldContain("abgelehnt");
-        (await u.KontoAsync("liebler")).KiSchluessel.ShouldBeNull();
+        (await u.KontoAsync("lindenthal")).KiSchluessel.ShouldBeNull();
 
         await Mit(u, d => Ok(konten(d).KiSchluesselSetzenAsync("  " + GuterSchluessel + " ")));
-        var konto = await u.KontoAsync("liebler");
+        var konto = await u.KontoAsync("lindenthal");
         konto.KiSchluessel.ShouldNotBeNull();
         konto.KiSchluessel.ShouldNotContain("AbCdEfGh");                                      // nur verschlüsselt in der Datenbank
         konto.KiSchluesselHinweis.ShouldBe("sk-ant-…0123");
@@ -52,10 +52,10 @@ public sealed class KiAuslesenTests
         var protokoll = await Mit(u, d => d.GetRequiredService<IDaten>().ListeAsync(d.GetRequiredService<IDaten>().Menge<Protokolleintrag>()));
         protokoll.ShouldContain(p => p.Aktion == "Konto.KiSchluessel");
         protokoll.ShouldNotContain(p => p.Text.Contains("AbCdEfGh", StringComparison.Ordinal));
-        (await u.KontoAsync("niemeyer")).KiSchluessel.ShouldBeNull();                       // je Person
+        (await u.KontoAsync("nordhaus")).KiSchluessel.ShouldBeNull();                       // je Person
 
         await Mit(u, d => Ok(konten(d).KiSchluesselEntfernenAsync()));
-        konto = await u.KontoAsync("liebler");
+        konto = await u.KontoAsync("lindenthal");
         (konto.KiSchluessel, konto.KiSchluesselHinweis).ShouldBe((null, null));
 
         u.Benutzer.Aktuell = Benutzer.Niemand;
@@ -66,16 +66,16 @@ public sealed class KiAuslesenTests
     public async Task Beschlussliste_per_API_nutzt_den_eigenen_Schluessel_und_speichert_erst_nach_Sichtpruefung()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var team = (await Mit(u, d => d.GetRequiredService<FinanzDienst>().TeamAnlegenAsync("KI-Team"))).Id;
         var finanzen = (IServiceProvider d) => d.GetRequiredService<FinanzDienst>();
 
         // Ohne eigenen Schlüssel: erklärt, wo er einzutragen ist
-        FinanzDienst.KiFreigabe(await u.KontoAsync("liebler")).Erlaubt.ShouldBeFalse();
+        FinanzDienst.KiFreigabe(await u.KontoAsync("lindenthal")).Erlaubt.ShouldBeFalse();
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => finanzen(d).AntraegeAusPdfAsync(team, Pdf, null)))).Message.ShouldContain("Profil");
 
         await Mit(u, d => Ok(d.GetRequiredService<KontoDienst>().KiSchluesselSetzenAsync(GuterSchluessel)));
-        FinanzDienst.KiFreigabe(await u.KontoAsync("liebler")).Erlaubt.ShouldBeTrue();
+        FinanzDienst.KiFreigabe(await u.KontoAsync("lindenthal")).Erlaubt.ShouldBeTrue();
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => finanzen(d).AntraegeAusPdfAsync(team, "kein pdf"u8.ToArray(), null)))).Message.ShouldContain("kein PDF");
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => finanzen(d).AntraegeAusPdfAsync(team, [], null)))).Message.ShouldContain("leer");
 

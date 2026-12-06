@@ -28,18 +28,18 @@ public sealed class AnmeldungTests
     {
         await using var u = await LeerAsync();
         (await Mit(u, d => d.ErsteinrichtungNoetigAsync())).ShouldBeTrue();
-        Should.Throw<FachlicherFehler>(() => Mit(u, d => d.ErsteinrichtenAsync(new Kontoangaben("liebler", "Prof. Dr.", "Klaus", "Liebler", "kl@hs.test"), "kurz", true)))
+        Should.Throw<FachlicherFehler>(() => Mit(u, d => d.ErsteinrichtenAsync(new Kontoangaben("lindenthal", "Prof. Dr.", "Konrad", "Lindenthal", "kl@hs.test"), "kurz", true)))
             .Message.ShouldContain("12 Zeichen");
         Should.Throw<FachlicherFehler>(() => Mit(u, d => d.ErsteinrichtenAsync(new Kontoangaben("L iebler", null, "K", "L", "kl@hs.test"), Pw, true)))
             .Message.ShouldContain("Kennung");
 
-        var b = await Mit(u, d => d.ErsteinrichtenAsync(new Kontoangaben("Liebler", "Prof. Dr.", "Klaus", "Liebler", "kl@hs.test"), Pw, true));
-        b.Kennung.ShouldBe("liebler");
+        var b = await Mit(u, d => d.ErsteinrichtenAsync(new Kontoangaben("Lindenthal", "Prof. Dr.", "Konrad", "Lindenthal", "kl@hs.test"), Pw, true));
+        b.Kennung.ShouldBe("lindenthal");
         b.Rollen.ShouldBe([Rolle.Pruefende, Rolle.Systemverwaltung], ignoreOrder: true);
         (await Mit(u, d => d.ErsteinrichtungNoetigAsync())).ShouldBeFalse();
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.ErsteinrichtenAsync(new Kontoangaben("boese", null, "B", "Böse", "b@x.test"), Pw, false))))
             .Message.ShouldContain("bereits eingerichtet");
-        (await Mit(u, d => d.PasswortPruefenAsync("LIEBLER", Pw))).Konto!.Kennung.ShouldBe("liebler");
+        (await Mit(u, d => d.PasswortPruefenAsync("LINDENTHAL", Pw))).Konto!.Kennung.ShouldBe("lindenthal");
     }
 
     [Fact]
@@ -47,11 +47,11 @@ public sealed class AnmeldungTests
     {
         await using var u = await TestUmgebung.StartenAsync();
         await u.AlsAsync("verwaltung");
-        var link = await Mit(u, d => d.EinladungErzeugenAsync([Rolle.Pruefende], "Niemeyer", 7));
+        var link = await Mit(u, d => d.EinladungErzeugenAsync([Rolle.Pruefende], "Nordhaus", 7));
         link.Token.Length.ShouldBeGreaterThan(40);
         link.Einladung.TokenHash.ShouldBe(KontoDienst.TokenHash(link.Token));
         link.Einladung.TokenHash.ShouldNotContain(link.Token);   // nur der Hash liegt in der Datenbank
-        (await Mit(u, d => d.OffeneEinladungenAsync())).Single().Notiz.ShouldBe("Niemeyer");
+        (await Mit(u, d => d.OffeneEinladungenAsync())).Single().Notiz.ShouldBe("Nordhaus");
 
         u.Benutzer.Aktuell = Benutzer.Niemand;   // Einlösen ohne Anmeldung
         (await Mit(u, d => d.EinladungPruefenAsync("falsch"))).ShouldBeNull();
@@ -60,8 +60,8 @@ public sealed class AnmeldungTests
         info.Rollen.ShouldBe([Rolle.Pruefende]);
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.EinladungEinloesenAsync(link.Token,
             new Kontoangaben("mustermann", null, "X", "Y", "x@y.test"), Pw)))).Message.ShouldContain("schon vergeben");
-        var neu = await Mit(u, d => d.EinladungEinloesenAsync(link.Token, new Kontoangaben("pniemeyer", "Prof. Dr.", "Philip", "Niemeyer", "pn@hs.test"), Pw));
-        neu.Kennung.ShouldBe("pniemeyer");
+        var neu = await Mit(u, d => d.EinladungEinloesenAsync(link.Token, new Kontoangaben("pnordhaus", "Prof. Dr.", "Peter", "Nordhaus", "pn@hs.test"), Pw));
+        neu.Kennung.ShouldBe("pnordhaus");
         neu.Rollen.ShouldBe([Rolle.Pruefende]);
         (await Mit(u, d => d.EinladungPruefenAsync(link.Token))).ShouldBeNull();
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.EinladungEinloesenAsync(link.Token, new Kontoangaben("zweiter", null, "Z", "Z", "z@z.test"), Pw)));

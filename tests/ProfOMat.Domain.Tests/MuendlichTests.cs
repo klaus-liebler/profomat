@@ -225,8 +225,8 @@ public sealed class MuendlichProtokollTests
         var konto = Guid.NewGuid();
 
         // ohne Konto: Name zählt als Erstprüfung
-        p.AngabenSetzen(null, null, null, null, null, "  Prof. Dr. Philip Niemeyer ", null);
-        (p.ErstpruefendeId, p.ErstpruefendeName, p.HatErstpruefung).ShouldBe(((Guid?)null, "Prof. Dr. Philip Niemeyer", true));
+        p.AngabenSetzen(null, null, null, null, null, "  Prof. Dr. Peter Nordhaus ", null);
+        (p.ErstpruefendeId, p.ErstpruefendeName, p.HatErstpruefung).ShouldBe(((Guid?)null, "Prof. Dr. Peter Nordhaus", true));
         p.NoteFestlegen(4.0m, null, Jetzt);
 
         // Konto gewählt: Name entfällt

@@ -30,7 +30,7 @@ public sealed class HausarbeitFachTests
 
     private static Hausarbeit Mit(params (string Matrikel, string Nachname, string Vorname)[] personen)
     {
-        var h = new Hausarbeit(Guid.NewGuid(), "Informatik für Maschinenbau", "11B1800-1-VL-MB", "Prof. Liebler", DateTimeOffset.UnixEpoch);
+        var h = new Hausarbeit(Guid.NewGuid(), "Informatik für Maschinenbau", "11B1800-1-VL-MB", "Prof. Lindenthal", DateTimeOffset.UnixEpoch);
         h.Abgleichen(personen.Select((p, i) => new Listenzeile(i + 1, p.Matrikel, p.Nachname, p.Vorname, $"{p.Vorname.ToLowerInvariant()}@hs-osnabrueck.de")).ToList());
         return h;
     }
@@ -317,7 +317,7 @@ public sealed class HausarbeitTests
         await Mit(u, d => d.BestaetigungsmailsErstellenAsync(h.Id));
         var entwurf = (await u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().MeineAsync(false)))[0];
 
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         (await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.LadenAsync(h.Id)))).Message.ShouldContain("betreut");
         (await Mit(u, d => d.ListeAsync())).ShouldBeEmpty();
         await Should.ThrowAsync<FachlicherFehler>(() => u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().EmlAsync(entwurf.Id)));
