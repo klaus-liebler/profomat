@@ -82,6 +82,8 @@ public sealed class HausarbeitGespraechTests
         var p = h.PersonenSortiert.ToDictionary(x => x.Nachname, x => x.Id);
         var zwei = h.TeamSpeichern(null, [p["Lindenthal"], p["Nordhaus"]], p["Nordhaus"], [], null);
         var ohne = h.TeamSpeichern(null, [p["Ohnepost"]], p["Ohnepost"], [], null);
+        h.ThemaZuteilen(zwei.Id, h.ThemenSortiert.First().Id);
+        h.ThemaZuteilen(ohne.Id, h.ThemenSortiert.First().Id);
         h.GespraecheEinstellen(30, [Mo], new TimeOnly(9, 0), new TimeOnly(12, 0), "SI 0110");
         h.TerminSetzen(zwei.Id, Um(Mo, 9));
         h.TerminSetzen(ohne.Id, Um(Mo, 10));
