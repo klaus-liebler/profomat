@@ -4,7 +4,9 @@
     Get-Help .\extern\webkern\deploy\server\deploy.ps1 -Detailed bzw. extern/webkern/deploy/server/README.md.
     In diesem Ordner liegt nur, was die Anwendung ausmacht (konfiguration.env, umgebung.kit, umgebung.beispiel, nginx/locations.conf …).
 .EXAMPLE
-    .\deploy\server\deploy.ps1 -Server admin@host.example.org -NurPruefen
+    .\deploy\server\deploy.ps1 -NurPruefen     # Ziel: SERVER="admin@host" in deploy\server\konfiguration.lokal.env (nicht im Repository)
+.EXAMPLE
+    .\deploy\server\deploy.ps1 -Server admin@test.example.org -NurPruefen     # einmalig ein anderes Ziel
 #>
 $kit = Join-Path $PSScriptRoot "..\..\extern\webkern\deploy\server\deploy.ps1"
 if (-not (Test-Path $kit)) {

@@ -1,6 +1,7 @@
 # Bereitstellung auf dem Webserver
 
-> **Seit 01.12.2026: ein Aufruf für Erstinstallation und Update.** `deploy.ps1 -Server <ziel>` ist Pflicht; der Lauf lädt das Kit
+> **Seit 01.12.2026: ein Aufruf für Erstinstallation und Update.** Aufruf `.\deploy\server\deploy.ps1` – das Ziel steht als `SERVER="…"` in
+> `deploy/server/konfiguration.lokal.env` (nicht im Repository), `-Server <ziel>` überschreibt es für einen Lauf; der Lauf lädt das Kit
 > einmal hoch, prüft auf dem Server umfassend vor (ändert nichts), zeigt den Plan und setzt ihn nach „ja“ um – Einrichten und
 > Datenbank-Container nur, wenn sie fehlen. Trockenlauf: `-NurPruefen`; Tests nur noch mit `-Tests`. Alle Optionen:
 > [`extern/webkern/deploy/server/README.md`](../extern/webkern/deploy/server/README.md) bzw. `Get-Help .\extern\webkern\deploy\server\deploy.ps1 -Detailed`.
@@ -72,9 +73,9 @@ Ablauf in `SqliteUebernahme.cs`: Kopie der Quelle per SQLite-Backup, Aufwertung 
 Voraussetzung: nginx mit TLS-Server-Block (`NGINX_SITE`), Docker, ASP.NET-Core-Runtime 11 (für `framework`).
 
 ```powershell
-.\deploy\server\deploy.ps1 -Server <ziel> -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx
-.\deploy\server\deploy.ps1 -Server <ziel> -Schritt postgresql    # Datenbank
-.\deploy\server\deploy.ps1 -Server <ziel>                        # testen, bauen, hochladen, einspielen
+.\deploy\server\deploy.ps1 -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx
+.\deploy\server\deploy.ps1 -Schritt postgresql    # Datenbank
+.\deploy\server\deploy.ps1                        # testen, bauen, hochladen, einspielen
 # sofort danach: https://liebler.iui.hs-osnabrueck.de/profomat/anmelden → Ersteinrichtung
 ```
 
@@ -85,11 +86,11 @@ persönliche Links der Studierenden sind ohne Anmeldung erreichbar. Auf dem Serv
 ## Update
 
 ```powershell
-.\deploy\server\deploy.ps1 -Server <ziel> -NurPruefen          # Trockenlauf: bauen, hochladen, auf dem Server alles prüfen – ändert nichts
-.\deploy\server\deploy.ps1 -Server <ziel>                   # Tests, Build, Upload, Einspielen mit Startbeobachtung
-.\deploy\server\deploy.ps1 -Server <ziel> -Modus docker     # dasselbe als Container (Wechsel jederzeit, Daten bleiben im Datenbank-Container)
-.\deploy\server\deploy.ps1 -Server <ziel> -Zurueck          # letzten Lauf zurücknehmen (Programm, Konfiguration, Datenbank)
-.\deploy\server\deploy.ps1 -Server <ziel> -Neustart         # nach Änderungen an /etc/profomat/profomat.env
+.\deploy\server\deploy.ps1 -NurPruefen          # Trockenlauf: bauen, hochladen, auf dem Server alles prüfen – ändert nichts
+.\deploy\server\deploy.ps1                   # Tests, Build, Upload, Einspielen mit Startbeobachtung
+.\deploy\server\deploy.ps1 -Modus docker     # dasselbe als Container (Wechsel jederzeit, Daten bleiben im Datenbank-Container)
+.\deploy\server\deploy.ps1 -Zurueck          # letzten Lauf zurücknehmen (Programm, Konfiguration, Datenbank)
+.\deploy\server\deploy.ps1 -Neustart         # nach Änderungen an /etc/profomat/profomat.env
 ```
 
 Ablauf, Prüfungen, Konfigurationsabgleich, Rückweg und Betriebsarten beschreibt [`extern/webkern/deploy/server/README.md`](../extern/webkern/deploy/server/README.md).
@@ -109,8 +110,8 @@ auf einem echten Server gelaufen.
 - Rücksicherung von Hand: Dienst anhalten, dann
   `sudo docker exec -i profomat-db pg_restore -U profomat -d profomat --clean --if-exists < /var/backups/profomat/<…>-profomat.dump`,
   bei Bedarf Schlüssel mit `sudo tar -xzf <…-schluessel.tar.gz> -C /var/lib/profomat`, Dienst starten.
-- Letzten Lauf zurück (Programm, Konfiguration, ggf. Datenbank): `.\deploy\server\deploy.ps1 -Server <ziel> -Zurueck`.
-- Alles aus (Daten bleiben): `.\deploy\server\deploy.ps1 -Server <ziel> -Schritt einrichten-zurueck`.
+- Letzten Lauf zurück (Programm, Konfiguration, ggf. Datenbank): `.\deploy\server\deploy.ps1 -Zurueck`.
+- Alles aus (Daten bleiben): `.\deploy\server\deploy.ps1 -Schritt einrichten-zurueck`.
 
 ## Betriebsdetails
 
