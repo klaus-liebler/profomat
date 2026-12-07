@@ -99,6 +99,10 @@ export async function browserStarten({ port = 9333, breite = 1280, hoehe = 900 }
             await maus('mouseReleased', x0 + r.w * 0.7, y0 - r.h * 0.1);
             await warte(400);
         },
+        /** Echtes Maus-Ereignis (mouseMoved/mousePressed/mouseReleased) an Fensterkoordinaten; gedrückt = linke Taste unten. */
+        async maus(type, x, y, gedrueckt = type === 'mousePressed') {
+            await s('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? (gedrueckt ? 'left' : 'none') : 'left', buttons: gedrueckt ? 1 : 0, clickCount: type === 'mouseMoved' ? 0 : 1 });
+        },
         async dateiSetzen(selektor, pfad) {
             const { root } = await s('DOM.getDocument', { depth: -1, pierce: true });
             const { nodeId } = await s('DOM.querySelector', { nodeId: root.nodeId, selector: selektor });
