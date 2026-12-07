@@ -70,7 +70,8 @@
                                     Freigabe="@(H.OhneTermin.Any() ? Freigabe.Ja : Freigabe.Nein("Alle Teams mit Thema haben einen Termin."))" />
             </div>
         </div>
-        <p class="pm-small pm-muted">Teams mit der Maus auf eine Uhrzeit ziehen – oder ein Team anklicken und dann die Uhrzeit. Ein Team zurück in die Liste ziehen entfernt den Termin.
+        <p class="pm-small pm-muted">Teams mit der Maus auf eine Uhrzeit ziehen (die Vorschau zeigt, wo das Gespräch landet; Esc bricht ab) – oder ein Team anklicken und dann die Uhrzeit.
+            Ein Team zurück in die Liste ziehen entfernt den Termin.
             ⚑ = Einschränkungen gemeldet (Details beim Anklicken).</p>
         @foreach (var (a, b) in konflikte)
         {
@@ -78,14 +79,15 @@
         }
 
         <div class="pm-kal-rahmen">
-            <div class="pm-kal-liste @(ziehen is not null ? "pm-kal-ablage" : null)" @ondragover:preventDefault @ondrop="ZurueckAsync" aria-label="Teams ohne Termin">
+            <div class="pm-kal-liste" aria-label="Teams ohne Termin">
                 <h3>Ohne Termin (@H.OhneTermin.Count())</h3>
                 @foreach (var t in H.OhneTermin)
                 {
                     var team = t;
-                    <div class="pm-kal-karte @(gewaehlt == team.Id ? "on" : null)" draggable="true" data-zieh="@team.Id" @ondragstart="() => ziehen = team.Id" @ondragend="() => ziehen = null"
+                    <div class="pm-kal-karte @(gewaehlt == team.Id ? "on" : null)" data-zieh="@team.Id" data-name="@($"Team {team.Nr}")" data-titel="@ThemaText(team)"
                          @onclick="() => Waehlen(team.Id)" role="button" tabindex="0" @onkeydown="e => TasteWaehlen(e, team.Id)">
                         <b>Team @team.Nr</b>@(Einschraenkungen(team).Count > 0 ? " ⚑" : "")
+                        <span class="pm-small pm-kal-thema">@ThemaText(team)</span>
                         <span class="pm-small">@Namen(team)</span>
                     </div>
                 }
@@ -95,7 +97,7 @@
                 }
             </div>
 
-            <div class="pm-kal @(ziehen is not null ? "pm-kal-ziehen" : null)" style="--slots: @slots">
+            <div class="pm-kal" style="--slots: @slots" data-slots="@slots" data-beginn="@H.TagBeginnMinuten" data-raster="@Hausarbeit.Raster" data-dauer="@(H.GespraechMinuten / Hausarbeit.Raster)">
                 <div class="pm-kal-zeiten" aria-hidden="true">
                     <div class="pm-kal-kopf"></div>
                     @for (var i = 0; i < slots; i++)
@@ -109,13 +111,13 @@
                     var tagLokal = tag;
                     <div class="pm-kal-tag">
                         <div class="pm-kal-kopf">@tagLokal.ToString("ddd dd.MM.", De)</div>
-                        <div class="pm-kal-spalte">
+                        <div class="pm-kal-spalte" data-tag="@tagLokal.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
                             @for (var i = 0; i < slots; i++)
                             {
                                 var min = H.TagBeginnMinuten + (i * Hausarbeit.Raster);
                                 var beginnSlot = tagLokal.ToDateTime(TimeOnly.MinValue).AddMinutes(min);
                                 <button type="button" class="pm-kal-slot @(min % 60 == 0 ? "pm-kal-stunde" : null)" aria-label="@($"{tagLokal:ddd dd.MM.} {Hausarbeit.Uhr(min)}")"
-                                        @onclick="() => SlotAsync(beginnSlot)" @ondragover:preventDefault @ondrop="() => AblegenAsync(beginnSlot)"></button>
+                                        @onclick="() => SlotAsync(beginnSlot)"></button>
                             }
                             @foreach (var t in H.MitTermin.Where(x => DateOnly.FromDateTime(x.Termin!.Value) == tagLokal))
                             {
@@ -123,10 +125,11 @@
                                 var oben = ((team.Termin!.Value.Hour * 60) + team.Termin.Value.Minute - H.TagBeginnMinuten) / Hausarbeit.Raster;
                                 <div class="pm-kal-block @(gewaehlt == team.Id ? "on" : null) @(konfliktTeams.Contains(team.Id) ? "pm-kal-konflikt" : null)"
                                      style="top: calc(var(--zeile) * @oben); height: calc(var(--zeile) * @(H.GespraechMinuten / Hausarbeit.Raster) - 2px)"
-                                     draggable="true" data-zieh="@team.Id" @ondragstart="() => ziehen = team.Id" @ondragend="() => ziehen = null"
+                                     data-zieh="@team.Id" data-name="@($"Team {team.Nr}")" data-titel="@ThemaText(team)" data-slot="@oben" data-slots="@(H.GespraechMinuten / Hausarbeit.Raster)"
                                      @onclick="() => Waehlen(team.Id)" role="button" tabindex="0" @onkeydown="e => TasteWaehlen(e, team.Id)"
-                                     title="@($"Team {team.Nr}: {Namen(team)}{string.Concat(Einschraenkungen(team).Select(x => $"\n{x.Name}: {x.Text}"))}")">
+                                     title="@($"Team {team.Nr}: {ThemaText(team)}\n{Namen(team)}{string.Concat(Einschraenkungen(team).Select(x => $"\n{x.Name}: {x.Text}"))}")">
                                     <b>@team.Termin.Value.ToString("HH:mm") Team @team.Nr@(Einschraenkungen(team).Count > 0 ? " ⚑" : "")</b>
+                                    <span class="pm-kal-thema">@ThemaText(team)</span>
                                     <span>@Namen(team)</span>
                                 </div>
                             }
@@ -247,10 +250,11 @@
     private string? ort, fehler, betreff, vorlage, aboLink, absender;
     private List<DateOnly> tage = [];
     private DateOnly? neuerTag;
-    private Guid? gewaehlt, ziehen;
+    private Guid? gewaehlt;
     private bool beschaeftigt, geladen;
     private int erstellt;
     private IJSObjectReference? modul;
+    private DotNetObjectReference<HausarbeitTermine>? selbst;
 
     private bool Geaendert0 => (betreff ?? "") != H.BetreffVorlage || (vorlage ?? "").ReplaceLineEndings("\n").Trim() != H.TextVorlage.ReplaceLineEndings("\n").Trim();
 
@@ -293,13 +297,16 @@
             try
             {
                 modul = await JS.InvokeAsync<IJSObjectReference>("import", Navigation.ToAbsoluteUri("termine.js").ToString());
-                await modul.InvokeVoidAsync("einrichten");
+                selbst = DotNetObjectReference.Create(this);
+                await modul.InvokeVoidAsync("einrichten", selbst);
             }
             catch (JSException)
             {
             }
         }
     }
+
+    private string ThemaText(Team t) => H.Thema(t.ThemaId)?.Anzeige ?? "ohne Thema";
 
     private string Namen(Team t) => string.Join(", ", t.Mitglieder.Select(m => H.Person(m.PersonId).Nachname));
 
@@ -377,31 +384,37 @@
         }
     }
 
-    private async Task AblegenAsync(DateTime beginnZeit)
+    /// <summary>Aus termine.js: Team per Maus auf <paramref name="tag"/> (yyyy-MM-dd) um <paramref name="minuten"/> nach Mitternacht gezogen.</summary>
+    [JSInvokable]
+    public async Task Ablegen(string teamId, string tag, int minuten)
     {
-        if (ziehen is { } id)
+        if (!Guid.TryParse(teamId, out var id) || !DateOnly.TryParseExact(tag, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var datum))
         {
-            ziehen = null;
-            if (H.TerminSetzbar(id, beginnZeit) is { Erlaubt: false } nein)
-            {
-                fehler = nein.Begruendung;
-                return;
-            }
+            return;
+        }
 
+        var beginnZeit = datum.ToDateTime(TimeOnly.MinValue).AddMinutes(minuten);
+        if (H.TerminSetzbar(id, beginnZeit) is { Erlaubt: false } nein)
+        {
+            fehler = nein.Begruendung;
+        }
+        else if (H.Teams.FirstOrDefault(t => t.Id == id)?.Termin != beginnZeit)
+        {
             gewaehlt = id;
             await TerminAsync(id, beginnZeit);
         }
+
+        StateHasChanged();
     }
 
-    private async Task ZurueckAsync()
+    /// <summary>Aus termine.js: Team zurück in die Liste gezogen – Termin entfernen.</summary>
+    [JSInvokable]
+    public async Task Zurueck(string teamId)
     {
-        if (ziehen is { } id)
+        if (Guid.TryParse(teamId, out var id) && H.Teams.FirstOrDefault(t => t.Id == id)?.Termin is not null)
         {
-            ziehen = null;
-            if (H.Teams.FirstOrDefault(t => t.Id == id)?.Termin is not null)
-            {
-                await TerminAsync(id, null);
-            }
+            await TerminAsync(id, null);
+            StateHasChanged();
         }
     }
 
@@ -455,11 +468,14 @@
         {
             try
             {
+                await modul.InvokeVoidAsync("abbauen");
                 await modul.DisposeAsync();
             }
             catch (JSDisconnectedException)
             {
             }
         }
+
+        selbst?.Dispose();
     }
 }

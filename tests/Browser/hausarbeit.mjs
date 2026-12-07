@@ -155,11 +155,30 @@ try {
     await seite.klickText('button', 'Einstellungen speichern');
     await seite.warteAuf(`!!document.querySelector('.pm-kal-slot')`);
     pruefen(await seite.eval(`document.querySelectorAll('.pm-kal-tag').length === 1 && document.querySelectorAll('.pm-kal-tag .pm-kal-slot').length === 40`), 'Kalender 08–18 Uhr im 15-Minuten-Raster fehlt');
-    pruefen(await seite.eval(`[...document.querySelectorAll('.pm-kal-karte')].every(k => k.getAttribute('draggable') === 'true')`), 'Teams nicht ziehbar');
+    pruefen(await seite.eval(`[...document.querySelectorAll('.pm-kal-karte')].every(k => k.dataset.zieh && !k.querySelector('.pm-kal-thema').textContent.includes('ohne Thema'))`), 'Teams nicht ziehbar oder ohne Thema');
     await seite.eval(`[...document.querySelectorAll('.pm-kal-karte')].find(k => k.textContent.includes('Becker')).click()`);
     await seite.warteAuf(`document.body.innerText.includes('Montags erst ab 10 Uhr')`);   // Einschränkungen in der Auswahl
     await seite.eval(`document.querySelectorAll('.pm-kal-tag .pm-kal-slot')[8].click()`);  // 10:00
     await seite.warteAuf(`document.querySelectorAll('.pm-kal-block').length === 1 && document.querySelector('.pm-kal-block').textContent.includes('10:00')`);
+    pruefen(await seite.eval(`/^\\d+\\. /.test(document.querySelector('.pm-kal-block .pm-kal-thema')?.textContent ?? '')`), 'Thema fehlt im Kalenderblock');
+    // Ziehen mit der Maus: unten anfassen, über den Spaltenkopf hinaus nach oben – rastet am Tagesanfang ein, Vorschau sofort sichtbar
+    const blockRechteck = () => seite.eval(`(() => { const b = document.querySelector('.pm-kal-block'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top, h: r.height }; })()`);
+    let b0 = await blockRechteck();
+    const kopf = await seite.eval(`document.querySelector('.pm-kal-tag .pm-kal-kopf').getBoundingClientRect().top`);
+    await seite.maus('mouseMoved', b0.x, b0.y + b0.h - 4, false);
+    await seite.maus('mousePressed', b0.x, b0.y + b0.h - 4);
+    for (const y of [b0.y + b0.h - 12, b0.y, kopf + 20, kopf - 10]) { await seite.maus('mouseMoved', b0.x, y, true); }
+    pruefen(await seite.eval(`(() => { const g = document.querySelector('.pm-kal-geist'); return !!g && g.style.display !== 'none' && g.textContent.includes('08:00–08:30'); })()`), 'Ziehen: keine Vorschau am Tagesanfang');
+    await seite.maus('mouseReleased', b0.x, kopf - 10);
+    await seite.warteAuf(`document.querySelector('.pm-kal-block')?.textContent.includes('08:00') && !document.querySelector('.pm-kal-geist')`);
+    // oben anfassen und auf 10:30 ziehen
+    b0 = await blockRechteck();
+    const ziel = await seite.eval(`(() => { const r = document.querySelectorAll('.pm-kal-tag .pm-kal-slot')[10].getBoundingClientRect(); return r.top + r.height / 2; })()`);
+    await seite.maus('mouseMoved', b0.x, b0.y + 4, false);
+    await seite.maus('mousePressed', b0.x, b0.y + 4);
+    for (const y of [b0.y + 12, (b0.y + ziel) / 2, ziel]) { await seite.maus('mouseMoved', b0.x, y, true); }
+    await seite.maus('mouseReleased', b0.x, ziel);
+    await seite.warteAuf(`document.querySelector('.pm-kal-block')?.textContent.includes('10:30')`);
     await seite.klickText('button', 'Ohne Termin automatisch einplanen (1)');
     await seite.warteAuf(`document.querySelectorAll('.pm-kal-block').length === 2`);
     pruefen(await seite.eval(`document.querySelectorAll('.pm-kal-konflikt').length === 0`), 'automatisch eingeplant, aber überschneidend');

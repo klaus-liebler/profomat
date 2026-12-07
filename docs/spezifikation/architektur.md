@@ -327,9 +327,11 @@ Budgetzeilen (930300) keine Ausgaben sind.
 - **Termin am Team, Einschränkungen am Teammitglied:** ein Gespräch je Team (`Team.Termin`, Ortszeit Europe/Berlin als `DateTime`); jede Person meldet
   über ihren eigenen Link, wann sie nicht kann (`Teammitglied.Einschraenkungen`). `Teammitglied.TerminMitgeteilt` merkt sich den zuletzt per Mail
   mitgeteilten Teamtermin – weicht er ab, braucht die Person eine neue Mail.
-- **Kalender ohne eigenes Skript für die Logik:** HTML5-Ziehen über Blazor-Ereignisse (`ondragstart`/`ondrop`); `termine.js` setzt nur
-  `dataTransfer` (Firefox startet sonst kein Ziehen). Gleichwertig per Klick und Tastatur. Während des Ziehens ignorieren Blöcke Mausereignisse, damit
-  die Zeitfelder darunter das Ablegen bekommen.
+- **Kalender: Ziehen im Browser, Entscheidung im Server:** `termine.js` zieht mit Zeiger-Ereignissen (Maus/Stift, ab 5 px Bewegung; sonst Klick).
+  Die Vorschau (Block in Gesprächslänge, eingerastet im Raster, Uhrzeit, rot bei Überschneidung) läuft ohne Server-Rundreise; der Griffpunkt im
+  Block bleibt erhalten, Zeiger über/unter der Spalte rastet am Tagesanfang/-ende ein, am Fensterrand rollt die Seite mit, Esc bricht ab. Erst beim
+  Loslassen ruft das Skript `Ablegen`/`Zurueck` (`[JSInvokable]`) auf; geprüft wird dort wie beim Klick (`TerminSetzbar`, Dienst). Kein HTML5-Ziehen
+  (verzögerte Blazor-Ereignisse, keine Vorschau). Touch und Tastatur: Team anklicken, dann Uhrzeit.
 - **Mailvorlagen** (Bestätigung FA-613, Termin FA-610) liegen je Hausarbeit; gespeichert wird nur eine Abweichung vom Standardtext (sonst null),
   damit spätere Verbesserungen des Standardtexts alle erreichen, die nichts geändert haben. Platzhalter `{Name}`; unbekannte werden abgelehnt.
 - **Terminmails** sind Entwürfe des persönlichen Postausgangs, je Team einer an alle Mitglieder (mehrere Empfänger in `Mailentwurf.An`/`AnName`,
