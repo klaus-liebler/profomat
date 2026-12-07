@@ -1535,6 +1535,10 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
                 b.Property<long?>("Bestaetigt")
                     .HasColumnType("bigint");
 
+                b.Property<string>("BestaetigungNotiz")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
                 b.Property<string>("Einschraenkungen")
                     .HasColumnType("text");
 

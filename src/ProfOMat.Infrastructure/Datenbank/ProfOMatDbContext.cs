@@ -26,7 +26,7 @@ public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> option
     /// Schemaversion der SQLite-Zeit (Tabelle Schemainfo). Die Übernahme wertet ältere Dateien vorher bis hierhin auf; kommt im Modell eine Spalte
     /// dazu (EF-Migration), braucht auch die Aufwertung in SqliteAltbestand einen Schritt, sonst fehlt sie beim Kopieren.
     /// </summary>
-    public const int Schemaversion = 22;
+    public const int Schemaversion = 23;
 
     /// <summary>Tabellen, die mit Version 10 dazugekommen sind (Aufwertung 9 → 10 legt nur diese an).</summary>
     internal static readonly string[] TabellenAbVersion10 = ["Hausarbeiten", "HausarbeitThemen", "HausarbeitPersonen", "HausarbeitTeams", "Teammitglieder", "Mailentwuerfe", "Mailsignaturen", "MailsignaturBilder"];
@@ -450,6 +450,8 @@ public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> option
             e.HasKey(x => x.Id);
             e.HasIndex(x => x.PersonId).IsUnique();
             e.Property(x => x.TokenHash).HasMaxLength(64);
+            e.Property(x => x.BestaetigungNotiz).HasMaxLength(Teammitglied.BestaetigungNotizMaxLaenge);
+            e.Ignore(x => x.VonHandBestaetigt);
             e.HasOne<Bearbeitende>().WithMany().HasForeignKey(x => x.PersonId).OnDelete(DeleteBehavior.Restrict);
         });
         m.Entity<Mailentwurf>(e =>

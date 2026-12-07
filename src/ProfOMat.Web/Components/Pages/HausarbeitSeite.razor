@@ -19,7 +19,7 @@ else if (h is not null)
     var jetzt = Uhr.GetUtcNow();
     var alle = h.TeamsSortiert.SelectMany(t => t.Mitglieder.Select(m => h.Stand(t, m, jetzt))).ToList();
     var zuBenachrichtigen = h.ZuBenachrichtigen().Count;
-    var ohneMail = h.TeamsSortiert.Where(t => t.ThemaId is not null).SelectMany(t => t.Mitglieder).Count(m => m.Benachrichtigt is null && h.Person(m.PersonId).Email is null);
+    var ohneMail = h.TeamsSortiert.Where(t => t.ThemaId is not null).SelectMany(t => t.Mitglieder).Count(m => m.Benachrichtigt is null && m.Bestaetigt is null && h.Person(m.PersonId).Email is null);
     <div class="pm-head">
         <div>
             <h1>@h.Titel</h1>
@@ -98,16 +98,42 @@ else if (h is not null)
                                             var stand = h.Stand(t, m, jetzt);
                                             <div class="pm-row-eng">
                                                 <span>@person.VollerName@(t.SprecherId == person.Id && t.Mitglieder.Count > 1 ? " (Sprecher/in)" : "")</span>
-                                                <StatusPille Stil="@Stil(stand)">@Text(stand)</StatusPille>
+                                                <StatusPille Stil="@Stil(stand)">@(m.VonHandBestaetigt ? "von Hand bestätigt" : Text(stand))</StatusPille>
                                                 @if (stand is Bestaetigungsstand.Wartet or Bestaetigungsstand.Ueberfaellig && person.Email is not null)
                                                 {
                                                     <button type="button" class="pm-linkbutton pm-small" title="Neue Mail mit neuem Link; der alte gilt dann nicht mehr" @onclick="() => MailErneuernAsync(mitglied.Id)">neue Mail</button>
+                                                }
+                                                @if (stand is Bestaetigungsstand.NichtBenachrichtigt or Bestaetigungsstand.Wartet or Bestaetigungsstand.Ueberfaellig || m.VonHandBestaetigt)
+                                                {
+                                                    <button type="button" class="pm-linkbutton pm-small" title="@(m.VonHandBestaetigt ? "Notiz der Bestätigung von Hand ändern oder Bestätigung zurücknehmen" : "Bestätigung, die nicht über den Link kam (z. B. telefonisch), mit Notiz eintragen")"
+                                                            @onclick="() => VonHandOeffnen(mitglied)">@(m.VonHandBestaetigt ? "Notiz ändern" : "von Hand bestätigen")</button>
                                                 }
                                                 @if (!person.Angemeldet)
                                                 {
                                                     <StatusPille Stil="krit">nicht in der Prüfungsliste</StatusPille>
                                                 }
                                             </div>
+                                            @if (m.VonHandBestaetigt && vonHandId != m.Id)
+                                            {
+                                                <div class="pm-small pm-muted">Notiz (@Zeit.Datum(m.Bestaetigt!.Value)): @m.BestaetigungNotiz</div>
+                                            }
+                                            @if (vonHandId == m.Id)
+                                            {
+                                                <div class="pm-field">
+                                                    <label class="pm-lbl" for="vonhand-@m.Id">Notiz zur Bestätigung von @person.VollerName</label>
+                                                    <input id="vonhand-@m.Id" class="pm-input" maxlength="@Teammitglied.BestaetigungNotizMaxLaenge" @bind="vonHandNotiz" @bind:event="oninput"
+                                                           placeholder="z. B. telefonisch bestätigt am @Zeit.Datum(jetzt)" />
+                                                </div>
+                                                <div class="pm-row-eng">
+                                                    <BegruendeterButton Text="Bestätigen" Haupt="true" Click="VonHandBestaetigenAsync" Beschaeftigt="@beschaeftigt"
+                                                                        Freigabe="@(string.IsNullOrWhiteSpace(vonHandNotiz) ? Freigabe.Nein("Bitte kurz notieren, wie bestätigt wurde.") : Freigabe.Ja)" />
+                                                    @if (m.VonHandBestaetigt)
+                                                    {
+                                                        <button type="button" class="pm-btn pm-btn-klein pm-btn-gefahr" @onclick="BestaetigungZuruecknehmenAsync">Bestätigung zurücknehmen</button>
+                                                    }
+                                                    <button type="button" class="pm-btn pm-btn-klein" @onclick="() => vonHandId = null">Abbrechen</button>
+                                                </div>
+                                            }
                                         }
                                     </td>
                                     <td class="pm-small">
@@ -545,6 +571,41 @@ else if (h is not null)
         await d.MailErneuernAsync(Id, mitgliedId);
         mailsErstellt = 1;
     }, "Neue Mail erstellt – der alte Link gilt nicht mehr.");
+
+    // ------------------------------------------------------------------ Bestätigung von Hand
+    private Guid? vonHandId;
+    private string? vonHandNotiz;
+
+    private void VonHandOeffnen(Teammitglied m) => (vonHandId, vonHandNotiz) = (m.Id, m.BestaetigungNotiz);
+
+    private async Task VonHandBestaetigenAsync()
+    {
+        if (vonHandId is not { } mitgliedId)
+        {
+            return;
+        }
+
+        var notiz = vonHandNotiz;
+        await AusfuehrenAsync(d => d.VonHandBestaetigenAsync(Id, mitgliedId, notiz), "Als bestätigt eingetragen.");
+        if (fehler is null)
+        {
+            vonHandId = null;
+        }
+    }
+
+    private async Task BestaetigungZuruecknehmenAsync()
+    {
+        if (vonHandId is not { } mitgliedId)
+        {
+            return;
+        }
+
+        await AusfuehrenAsync(d => d.BestaetigungZuruecknehmenAsync(Id, mitgliedId), "Bestätigung zurückgenommen.");
+        if (fehler is null)
+        {
+            vonHandId = null;
+        }
+    }
 
     // ------------------------------------------------------------------ Themen
     private void NeuesThema() => themaEntwurf = new ThemaEntwurf { Nr = h?.NaechsteThemennummer ?? 1 };
