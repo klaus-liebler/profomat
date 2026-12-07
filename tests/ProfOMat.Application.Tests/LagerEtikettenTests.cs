@@ -34,7 +34,7 @@ public sealed class LagerEtikettenTests
     public async Task Format_wird_am_Lager_gespeichert_und_bestimmt_die_Seitenzahl()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
         l.Etikettenformat.ShouldBe(Etikettenboegen.Standard.Schluessel);
 
@@ -59,7 +59,7 @@ public sealed class LagerEtikettenTests
     public async Task Auswahl_und_Umfang_waehlen_die_Faecher_in_Druckreihenfolge()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
         Etikettenauswahl.Faecher(l, Etikettenumfang.Elemente).Count.ShouldBe(12);
         Etikettenauswahl.Faecher(l, Etikettenumfang.Alle).Count.ShouldBe(16);
@@ -86,10 +86,10 @@ public sealed class LagerEtikettenTests
     public async Task Etiketten_nur_fuer_wer_das_Lager_sieht()
     {
         await using var u = await TestUmgebung.StartenAsync();
-        await u.AlsAsync("liebler");
+        await u.AlsAsync("lindenthal");
         var l = await BeispielAsync(u);
 
-        await u.AlsAsync("niemeyer");
+        await u.AlsAsync("nordhaus");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.EtikettenPdfAsync(l.Id, Etikettenumfang.Elemente, null)));
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.EtikettenformatSetzenAsync(l.Id, Etikettenboegen.E70x37.Schluessel)));
         u.Benutzer.Aktuell = Benutzer.Niemand;
