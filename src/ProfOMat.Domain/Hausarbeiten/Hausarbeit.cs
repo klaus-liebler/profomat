@@ -164,6 +164,14 @@ public sealed class Teammitglied
 
     public DateTimeOffset? Bestaetigt { get; private set; }
 
+    public const int BestaetigungNotizMaxLaenge = 500;
+
+    /// <summary>Notiz der betreuenden Person zu einer Bestätigung von Hand (z. B. „telefonisch bestätigt“); gesetzt = von Hand bestätigt.</summary>
+    public string? BestaetigungNotiz { get; private set; }
+
+    /// <summary>Von Hand (durch die betreuende Person) statt über den persönlichen Link bestätigt.</summary>
+    public bool VonHandBestaetigt => Bestaetigt is not null && BestaetigungNotiz is not null;
+
     public const int EinschraenkungenMaxLaenge = 1000;
 
     /// <summary>Terminliche Einschränkungen für das Erörterungsgespräch (bei der Bestätigung angegeben; leer = nichts gemeldet).</summary>
@@ -177,11 +185,15 @@ public sealed class Teammitglied
 
     internal void TerminMitteilen(DateTime termin) => TerminMitgeteilt = termin;
 
-    internal void Benachrichtigen(string tokenHash, DateTimeOffset jetzt) => (TokenHash, Benachrichtigt, Bestaetigt) = (tokenHash, jetzt, null);
+    internal void Benachrichtigen(string tokenHash, DateTimeOffset jetzt) => (TokenHash, Benachrichtigt, Bestaetigt, BestaetigungNotiz) = (tokenHash, jetzt, null, null);
 
-    internal void Zuruecksetzen() => (TokenHash, Benachrichtigt, Bestaetigt) = (null, null, null);
+    internal void Zuruecksetzen() => (TokenHash, Benachrichtigt, Bestaetigt, BestaetigungNotiz) = (null, null, null, null);
 
     internal void Bestaetigen(DateTimeOffset jetzt) => Bestaetigt ??= jetzt;
+
+    internal void VonHandBestaetigen(DateTimeOffset jetzt, string notiz) => (Bestaetigt, BestaetigungNotiz) = (Bestaetigt ?? jetzt, notiz);
+
+    internal void BestaetigungZuruecknehmen() => (Bestaetigt, BestaetigungNotiz) = (null, null);
 }
 
 /// <summary>Team (in der Regel zwei Personen) mit Sprecher/in, bis zu drei Themenwünschen und zugeteiltem Thema.</summary>
@@ -616,10 +628,10 @@ public sealed partial class Hausarbeit
             : Bestaetigungsstand.Wartet;
     }
 
-    /// <summary>Wer eine Mail mit persönlichem Link bekommen kann: Thema zugeteilt, noch nicht benachrichtigt, Mailadresse vorhanden.</summary>
+    /// <summary>Wer eine Mail mit persönlichem Link bekommen kann: Thema zugeteilt, noch nicht benachrichtigt und nicht von Hand bestätigt, Mailadresse vorhanden.</summary>
     public IReadOnlyList<(Team Team, Teammitglied Mitglied)> ZuBenachrichtigen()
         => TeamsSortiert.Where(t => t.ThemaId is not null)
-            .SelectMany(t => t.Mitglieder.Where(m => m.Benachrichtigt is null && Person(m.PersonId).Email is not null).Select(m => (t, m)))
+            .SelectMany(t => t.Mitglieder.Where(m => m.Benachrichtigt is null && m.Bestaetigt is null && Person(m.PersonId).Email is not null).Select(m => (t, m)))
             .ToList();
 
     public void Benachrichtigen(Guid mitgliedId, string tokenHash, DateTimeOffset jetzt)
@@ -648,6 +660,44 @@ public sealed partial class Hausarbeit
         }
 
         m.Bestaetigen(jetzt);
+    }
+
+    /// <summary>
+    /// Bestätigung von Hand durch die betreuende Person (z. B. telefonisch oder im Gespräch), auch ohne Mail; die Notiz ist Pflicht.
+    /// Bei einer Bestätigung von Hand lässt sich die Notiz später ändern. Wer schon selbst über den Link bestätigt hat, bleibt so.
+    /// </summary>
+    public void VonHandBestaetigen(Guid mitgliedId, DateTimeOffset jetzt, string? notiz)
+    {
+        var (team, m) = Mitglied(mitgliedId);
+        if (team.ThemaId is null)
+        {
+            throw new FachlicherFehler($"Team {team.Nr} hat noch kein Thema – erst zuteilen, dann bestätigen.");
+        }
+
+        if (m.Bestaetigt is not null && m.BestaetigungNotiz is null)
+        {
+            throw new FachlicherFehler("Diese Person hat ihr Thema schon selbst über den persönlichen Link bestätigt.");
+        }
+
+        if (string.IsNullOrWhiteSpace(notiz))
+        {
+            throw new FachlicherFehler("Bitte kurz notieren, wie bestätigt wurde (z. B. „telefonisch am 7.12.“).");
+        }
+
+        var text = notiz.Trim();
+        m.VonHandBestaetigen(jetzt, text[..Math.Min(text.Length, Teammitglied.BestaetigungNotizMaxLaenge)]);
+    }
+
+    /// <summary>Eine Bestätigung von Hand zurücknehmen (Versehen); Bestätigungen über den Link bleiben unberührt.</summary>
+    public void BestaetigungZuruecknehmen(Guid mitgliedId)
+    {
+        var (_, m) = Mitglied(mitgliedId);
+        if (!m.VonHandBestaetigt)
+        {
+            throw new FachlicherFehler("Zurücknehmen lässt sich nur eine Bestätigung von Hand.");
+        }
+
+        m.BestaetigungZuruecknehmen();
     }
 
     /// <summary>Einschränkungen nachträglich ändern (über den persönlichen Link, nach der Bestätigung).</summary>

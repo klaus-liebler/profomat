@@ -147,7 +147,7 @@
                     {
                         var p = H.Person(m.PersonId);
                         <dt>@p.VollerName</dt>
-                        <dd>@(m.Bestaetigt is null ? "Thema noch nicht bestätigt" : m.Einschraenkungen ?? "keine Einschränkungen gemeldet")
+                        <dd>@(m.Bestaetigt is null ? "Thema noch nicht bestätigt" : (m.VonHandBestaetigt ? $"von Hand bestätigt ({m.BestaetigungNotiz}) · " : "") + (m.Einschraenkungen ?? "keine Einschränkungen gemeldet"))
                             @(gt.Termin is not null && m.TerminMitgeteilt == gt.Termin ? " · Termin mitgeteilt" : gt.Termin is not null ? " · Termin noch nicht mitgeteilt" : "")</dd>
                     }
                 </dl>

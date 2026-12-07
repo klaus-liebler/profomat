@@ -120,6 +120,48 @@ public sealed class HausarbeitFachTests
     }
 
     [Fact]
+    public void Bestaetigung_von_Hand_mit_Pflichtnotiz_auch_ohne_Mail_zuruecknehmbar_Link_Bestaetigung_bleibt()
+    {
+        var h = Mit(("1000001", "A", "A"), ("1000002", "B", "B"));
+        h.ThemenEinlesen(Themenliste);
+        var t = h.ThemenSortiert.Select(x => x.Id).ToList();
+        var team = h.TeamSpeichern(null, h.PersonenSortiert.Select(x => x.Id).ToList(), null, [], null);
+        var (a, b) = (team.Mitglieder[0], team.Mitglieder[1]);
+        var jetzt = DateTimeOffset.UnixEpoch.AddDays(10);
+
+        Should.Throw<FachlicherFehler>(() => h.VonHandBestaetigen(a.Id, jetzt, "telefonisch")).Message.ShouldContain("kein Thema");
+        h.ThemaZuteilen(team.Id, t[0]);
+        Should.Throw<FachlicherFehler>(() => h.VonHandBestaetigen(a.Id, jetzt, "  ")).Message.ShouldContain("notieren");
+
+        // ohne Mail (z. B. keine Mailadresse) von Hand bestätigt; bekommt dann keine Bestätigungsmail mehr
+        h.VonHandBestaetigen(a.Id, jetzt, "  telefonisch bestätigt  ");
+        h.ZuBenachrichtigen().Select(x => x.Mitglied).ShouldBe([b]);
+        h.Stand(team, a, jetzt).ShouldBe(Bestaetigungsstand.Bestaetigt);
+        (a.VonHandBestaetigt, a.BestaetigungNotiz, a.Bestaetigt).ShouldBe((true, "telefonisch bestätigt", jetzt));
+
+        // Notiz ändern lässt den Zeitpunkt, lange Notizen werden gekürzt
+        h.VonHandBestaetigen(a.Id, jetzt.AddDays(1), new string('x', 600));
+        a.BestaetigungNotiz!.Length.ShouldBe(Teammitglied.BestaetigungNotizMaxLaenge);
+        a.Bestaetigt.ShouldBe(jetzt);
+
+        h.BestaetigungZuruecknehmen(a.Id);
+        (a.Bestaetigt, a.BestaetigungNotiz).ShouldBe((null, null));
+        h.Stand(team, a, jetzt).ShouldBe(Bestaetigungsstand.NichtBenachrichtigt);
+
+        // über den Link bestätigt: kein Überschreiben, kein Zurücknehmen
+        h.Benachrichtigen(b.Id, "hash", jetzt);
+        h.Bestaetigen(b.Id, jetzt);
+        Should.Throw<FachlicherFehler>(() => h.VonHandBestaetigen(b.Id, jetzt, "telefonisch")).Message.ShouldContain("persönlichen Link");
+        Should.Throw<FachlicherFehler>(() => h.BestaetigungZuruecknehmen(b.Id));
+        b.VonHandBestaetigt.ShouldBeFalse();
+
+        // von Hand bestätigt, dann neues Thema: Bestätigung und Notiz gelten nicht mehr
+        h.VonHandBestaetigen(a.Id, jetzt, "im Labor bestätigt");
+        h.ThemaZuteilen(team.Id, t[1]);
+        (a.Bestaetigt, a.BestaetigungNotiz).ShouldBe((null, null));
+    }
+
+    [Fact]
     public void Abgleich_markiert_Abmeldungen_von_Hand_Ergaenzte_bleiben()
     {
         var h = Mit(("1000001", "A", "A"), ("1000002", "B", "B"));
@@ -301,6 +343,28 @@ public sealed class HausarbeitTests
         await u.AlsAsync("mustermann");
         (await Mit(u, d => d.BestaetigungsmailsErstellenAsync(h.Id))).ShouldBe(2);
         (await u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().MeineAsync(false))).Count.ShouldBe(2);   // alte Entwürfe ersetzt
+    }
+
+    [Fact]
+    public async Task Bestaetigung_von_Hand_wird_gespeichert_und_ist_nur_fuer_Betreuende()
+    {
+        await using var u = await TestUmgebung.StartenAsync();
+        var h = await AnlegenAsync(u);
+        var personen = (await Mit(u, d => d.LadenAsync(h.Id))).Personen.Select(p => p.Id).ToList();
+        var team = await Mit(u, d => d.TeamSpeichernAsync(h.Id, null, personen, null, [], null));
+        var themaId = (await Mit(u, d => d.LadenAsync(h.Id))).ThemenSortiert.First().Id;
+        await Mit(u, d => d.ThemaZuteilenAsync(h.Id, team.Id, themaId));
+        var mitgliedId = team.Mitglieder[0].Id;
+
+        await u.AlsAsync("lindenthal");
+        await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.VonHandBestaetigenAsync(h.Id, mitgliedId, "telefonisch")));
+
+        await u.AlsAsync("mustermann");
+        await Mit(u, d => d.VonHandBestaetigenAsync(h.Id, mitgliedId, "telefonisch bestätigt"));
+        var m = (await Mit(u, d => d.LadenAsync(h.Id))).Mitglied(mitgliedId).Mitglied;
+        (m.VonHandBestaetigt, m.BestaetigungNotiz).ShouldBe((true, "telefonisch bestätigt"));
+        (await Mit(u, d => d.BestaetigungsmailsErstellenAsync(h.Id))).ShouldBe(1);     // nur noch für die andere Person
+        (await Mit(u, d => d.LadenAsync(h.Id))).Mitglied(mitgliedId).Mitglied.VonHandBestaetigt.ShouldBeTrue();  // Mails ändern nichts daran
     }
 
     private static ProfOMat.Application.Benutzer KontoDienstVerwaltung() => new("verwaltung", "Vera", Guid.NewGuid(), [ProfOMat.Domain.Konten.Rolle.Systemverwaltung]);

@@ -166,6 +166,13 @@ public sealed partial class HausarbeitDienst(IDaten daten, IAktuellerBenutzer ak
         await daten.SpeichernAsync(abbruch);
     }
 
+    /// <summary>Thema von Hand als bestätigt markieren (z. B. telefonisch), mit Pflichtnotiz; erneut aufgerufen ändert es die Notiz.</summary>
+    public Task VonHandBestaetigenAsync(Guid id, Guid mitgliedId, string? notiz, CancellationToken abbruch = default)
+        => AendernAsync(id, h => h.VonHandBestaetigen(mitgliedId, uhr.GetUtcNow(), notiz), "Hausarbeit.Bestaetigt", "Thema von Hand bestätigt", abbruch);
+
+    public Task BestaetigungZuruecknehmenAsync(Guid id, Guid mitgliedId, CancellationToken abbruch = default)
+        => AendernAsync(id, h => h.BestaetigungZuruecknehmen(mitgliedId), "Hausarbeit.BestaetigungZurueckgenommen", "Bestätigung von Hand zurückgenommen", abbruch);
+
     // ------------------------------------------------------------------ Studierende über den persönlichen Link
     public async Task<Themenbestaetigung?> BestaetigungAnsichtAsync(Guid mitgliedId, string token, CancellationToken abbruch = default)
         => await PerTokenAsync(mitgliedId, token, abbruch) is { } h ? Ansicht(h, mitgliedId) : null;

@@ -153,6 +153,16 @@ public static class SqliteAltbestand
             version = 22;
         }
 
+        if (version == 22)
+        {
+            // Themenbestätigung von Hand mit Notiz (FA-614); PostgreSQL: Migration BestaetigungNotiz
+            await SpaltenErgaenzenAsync(db, 23,
+            [
+                (typeof(ProfOMat.Domain.Hausarbeiten.Teammitglied), nameof(ProfOMat.Domain.Hausarbeiten.Teammitglied.BestaetigungNotiz), "TEXT NULL"),
+            ], abbruch);
+            version = 23;
+        }
+
         if (version != ProfOMatDbContext.Schemaversion)
         {
             throw new InvalidOperationException(
