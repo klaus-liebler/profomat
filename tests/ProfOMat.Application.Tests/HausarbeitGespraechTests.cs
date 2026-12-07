@@ -201,6 +201,7 @@ public sealed class HausarbeitGespraechTests
         await u.AlsAsync("mustermann");
         await Mit(u, d => d.GespraecheEinstellenAsync(h.Id, 30, [Mo, Di], new TimeOnly(9, 0), new TimeOnly(12, 0), "SI 0110"));
         h = await Mit(u, d => d.LadenAsync(h.Id));
+        h.TeamMit(team.Id).ThemaVonAllenBestaetigt.ShouldBeTrue();
         h.TeamMit(team.Id).Mitglieder.Select(m => m.Einschraenkungen).ShouldBe(["Dienstags nicht, montags erst ab 11 Uhr", "1. März ganztägig Klausur"], ignoreOrder: true);
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.TerminSetzenAsync(h.Id, team.Id, Um(Mo, 12))));
         await Mit(u, d => d.TerminSetzenAsync(h.Id, team.Id, Um(Mo, 11)));

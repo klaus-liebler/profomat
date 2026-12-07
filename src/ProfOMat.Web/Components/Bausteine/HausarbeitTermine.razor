@@ -72,7 +72,7 @@
         </div>
         <p class="pm-small pm-muted">Teams mit der Maus auf eine Uhrzeit ziehen (die Vorschau zeigt, wo das Gespräch landet; Esc bricht ab) – oder ein Team anklicken und dann die Uhrzeit.
             Ein Team zurück in die Liste ziehen entfernt den Termin.
-            ⚑ = Einschränkungen gemeldet (Details beim Anklicken).</p>
+            ⚑ = Einschränkungen gemeldet, ? = Thema noch nicht von allen bestätigt (gestrichelt; Details beim Anklicken).</p>
         @foreach (var (a, b) in konflikte)
         {
             <div class="pm-alert pm-warn" role="status">Überschneidung: Team @a.Nr (@a.Termin!.Value.ToString("ddd HH:mm", De)) und Team @b.Nr (@b.Termin!.Value.ToString("ddd HH:mm", De)).</div>
@@ -84,9 +84,9 @@
                 @foreach (var t in H.OhneTermin)
                 {
                     var team = t;
-                    <div class="pm-kal-karte @(gewaehlt == team.Id ? "on" : null)" data-zieh="@team.Id" data-name="@($"Team {team.Nr}")" data-titel="@ThemaText(team)"
+                    <div class="pm-kal-karte @(gewaehlt == team.Id ? "on" : null) @(team.ThemaVonAllenBestaetigt ? null : "pm-kal-offen")" data-zieh="@team.Id" data-name="@($"Team {team.Nr}")" data-titel="@ThemaText(team)"
                          @onclick="() => Waehlen(team.Id)" role="button" tabindex="0" @onkeydown="e => TasteWaehlen(e, team.Id)">
-                        <b>Team @team.Nr</b>@(Einschraenkungen(team).Count > 0 ? " ⚑" : "")
+                        <b>Team @team.Nr@Kennzeichen(team)</b>
                         <span class="pm-small pm-kal-thema">@ThemaText(team)</span>
                         <span class="pm-small">@Namen(team)</span>
                     </div>
@@ -123,12 +123,12 @@
                             {
                                 var team = t;
                                 var oben = ((team.Termin!.Value.Hour * 60) + team.Termin.Value.Minute - H.TagBeginnMinuten) / Hausarbeit.Raster;
-                                <div class="pm-kal-block @(gewaehlt == team.Id ? "on" : null) @(konfliktTeams.Contains(team.Id) ? "pm-kal-konflikt" : null)"
+                                <div class="pm-kal-block @(gewaehlt == team.Id ? "on" : null) @(konfliktTeams.Contains(team.Id) ? "pm-kal-konflikt" : null) @(team.ThemaVonAllenBestaetigt ? null : "pm-kal-offen")"
                                      style="top: calc(var(--zeile) * @oben); height: calc(var(--zeile) * @(H.GespraechMinuten / Hausarbeit.Raster) - 2px)"
                                      data-zieh="@team.Id" data-name="@($"Team {team.Nr}")" data-titel="@ThemaText(team)" data-slot="@oben" data-slots="@(H.GespraechMinuten / Hausarbeit.Raster)"
                                      @onclick="() => Waehlen(team.Id)" role="button" tabindex="0" @onkeydown="e => TasteWaehlen(e, team.Id)"
-                                     title="@($"Team {team.Nr}: {ThemaText(team)}\n{Namen(team)}{string.Concat(Einschraenkungen(team).Select(x => $"\n{x.Name}: {x.Text}"))}")">
-                                    <b>@team.Termin.Value.ToString("HH:mm") Team @team.Nr@(Einschraenkungen(team).Count > 0 ? " ⚑" : "")</b>
+                                     title="@($"Team {team.Nr}: {ThemaText(team)}\n{Namen(team)}{(team.ThemaVonAllenBestaetigt ? "" : "\nThema noch nicht von allen bestätigt")}{string.Concat(Einschraenkungen(team).Select(x => $"\n{x.Name}: {x.Text}"))}")">
+                                    <b>@team.Termin.Value.ToString("HH:mm") Team @team.Nr@Kennzeichen(team)</b>
                                     <span class="pm-kal-thema">@ThemaText(team)</span>
                                     <span>@Namen(team)</span>
                                 </div>
@@ -305,6 +305,15 @@
             }
         }
     }
+
+    /// <summary>⚑ = Einschränkungen gemeldet, ? = Thema noch nicht von allen bestätigt (über den Link oder von Hand).</summary>
+    private RenderFragment Kennzeichen(Team t) => @<text>@if (Einschraenkungen(t).Count > 0)
+        {
+            <span class="pm-kal-zeichen" title="Einschränkungen gemeldet"> ⚑</span>
+        }@if (!t.ThemaVonAllenBestaetigt)
+        {
+            <span class="pm-kal-zeichen pm-kal-unbestaetigt" title="Thema noch nicht von allen bestätigt">?</span>
+        }</text>;
 
     private string ThemaText(Team t) => H.Thema(t.ThemaId)?.Anzeige ?? "ohne Thema";
 
