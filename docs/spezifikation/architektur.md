@@ -334,8 +334,9 @@ Budgetzeilen (930300) keine Ausgaben sind.
   (verzögerte Blazor-Ereignisse, keine Vorschau). Touch und Tastatur: Team anklicken, dann Uhrzeit.
 - **Mailvorlagen** (Bestätigung FA-613, Termin FA-610) liegen je Hausarbeit; gespeichert wird nur eine Abweichung vom Standardtext (sonst null),
   damit spätere Verbesserungen des Standardtexts alle erreichen, die nichts geändert haben. Platzhalter `{Name}`; unbekannte werden abgelehnt.
-- **Terminmails** sind Entwürfe des persönlichen Postausgangs mit eigenem Bezug (abgeleitet aus der Mitglieds-Id), damit sie den Bestätigungsentwurf
-  nicht ersetzen. ZIP: `/entwuerfe/mails.zip?anlass=…`.
+- **Terminmails** sind Entwürfe des persönlichen Postausgangs, je Team einer an alle Mitglieder (mehrere Empfänger in `Mailentwurf.An`/`AnName`,
+  getrennt durch „; “, in der .eml alle im „To“). Eigener Bezug (abgeleitet aus der Team-Id), damit sie den Bestätigungsentwurf nicht ersetzen;
+  ältere Einzelentwürfe (Bezug aus der Mitglieds-Id) werden mit ersetzt. ZIP: `/entwuerfe/mails.zip?anlass=…`.
 - **Kalender:** RFC 5545, Zeiten in UTC, Text maskiert und auf 75 Oktette umbrochen, UID je Team (Outlook aktualisiert verschobene Termine).
   Abo-Link `/hausarbeit/kalender/{id}/{token}.ics` ohne Anmeldung, nur mit gültigem Token (gespeichert als SHA-256), `noindex`.
 

@@ -223,10 +223,10 @@
             <BegruendeterButton Text="Vorlage speichern" Click="VorlageAsync" Beschaeftigt="@beschaeftigt"
                                 Freigabe="@(!Geaendert0 ? Freigabe.Nein("Keine Änderung.") : Unbekannte.Count > 0 ? Freigabe.Nein("Erst die unbekannten Platzhalter korrigieren.") : Freigabe.Ja)" />
             <BegruendeterButton Text="@($"Terminmails erstellen ({offen})")" Haupt="true" Click="MailsAsync" Beschaeftigt="@beschaeftigt"
-                                Freigabe="@(Geaendert0 ? Freigabe.Nein("Erst die geänderte Vorlage speichern.") : offen == 0 ? Freigabe.Nein("Allen mit Termin ist ihr aktueller Termin schon mitgeteilt (nach einem Verschieben erscheinen sie hier wieder).") : Freigabe.Ja)" />
+                                Freigabe="@(Geaendert0 ? Freigabe.Nein("Erst die geänderte Vorlage speichern.") : offen == 0 ? Freigabe.Nein("Allen Teams mit Termin ist ihr aktueller Termin schon mitgeteilt (nach einem Verschieben erscheinen sie hier wieder).") : Freigabe.Ja)" />
             <button type="button" class="pm-linkbutton" @onclick="Standard">Standardtext</button>
         </div>
-        <p class="pm-small pm-muted">Die Mails entstehen als Entwürfe unter <a href="entwuerfe">Mails zum Versenden</a> (Versand aus Ihrem Outlook). Wird ein Team verschoben,
+        <p class="pm-small pm-muted">Je Team entsteht eine Mail an alle Mitglieder (alle im „An“) als Entwurf unter <a href="entwuerfe">Mails zum Versenden</a> (Versand aus Ihrem Outlook). Wird ein Team verschoben,
             braucht es eine neue Mail; der alte Entwurf wird ersetzt.</p>
         @if (erstellt > 0)
         {
@@ -264,14 +264,16 @@
     {
         get
         {
-            var team = H.MitTermin.FirstOrDefault();
-            if (team is null || team.Mitglieder.Count == 0)
+            var team = H.MitTermin.FirstOrDefault(t => H.TerminEmpfaenger(t).Count > 0);
+            if (team is null)
             {
                 return null;
             }
 
-            var werte = H.Terminwerte(team, team.Mitglieder[0], absender ?? "");
-            return (H.Person(team.Mitglieder[0].PersonId).VollerName, Terminplatzhalter.Ersetzen(betreff ?? "", werte), Terminplatzhalter.Ersetzen(vorlage ?? "", werte));
+            var empfaenger = H.TerminEmpfaenger(team);
+            var werte = H.Terminwerte(team, empfaenger, absender ?? "");
+            return (Hausarbeit.Aufzaehlung(empfaenger.Select(m => H.Person(m.PersonId).VollerName)), Terminplatzhalter.Ersetzen(betreff ?? "", werte),
+                Terminplatzhalter.Ersetzen(vorlage ?? "", werte));
         }
     }
 

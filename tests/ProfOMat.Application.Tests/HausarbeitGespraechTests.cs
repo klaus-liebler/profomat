@@ -73,6 +73,37 @@ public sealed class HausarbeitGespraechTests
     }
 
     [Fact]
+    public void Terminmail_geht_je_Team_an_alle_Mitglieder_mit_Mailadresse()
+    {
+        var h = new Hausarbeit(Guid.NewGuid(), "Informatik für Maschinenbau", null, null, DateTimeOffset.UnixEpoch);
+        h.Abgleichen([new Listenzeile(1, "1000001", "Lindenthal", "Konrad", "k.lindenthal@hs-osnabrueck.de"), new Listenzeile(2, "1000002", "Nordhaus", "Peter", "p.nordhaus@hs-osnabrueck.de"),
+            new Listenzeile(3, "1000003", "Ohnepost", "Uwe", null)]);
+        h.ThemenEinlesen(Themen);
+        var p = h.PersonenSortiert.ToDictionary(x => x.Nachname, x => x.Id);
+        var zwei = h.TeamSpeichern(null, [p["Lindenthal"], p["Nordhaus"]], p["Nordhaus"], [], null);
+        var ohne = h.TeamSpeichern(null, [p["Ohnepost"]], p["Ohnepost"], [], null);
+        h.ThemaZuteilen(zwei.Id, h.ThemenSortiert.First().Id);
+        h.ThemaZuteilen(ohne.Id, h.ThemenSortiert.First().Id);
+        h.GespraecheEinstellen(30, [Mo], new TimeOnly(9, 0), new TimeOnly(12, 0), "SI 0110");
+        h.TerminSetzen(zwei.Id, Um(Mo, 9));
+        h.TerminSetzen(ohne.Id, Um(Mo, 10));
+
+        h.TerminZuBenachrichtigen().ShouldBe([zwei]);   // ohne Mailadresse keine Mail
+        var empfaenger = h.TerminEmpfaenger(zwei);
+        empfaenger.Select(m => h.Person(m.PersonId).Nachname).ShouldBe(["Nordhaus", "Lindenthal"]);   // Sprecher zuerst
+        h.Terminwerte(zwei, empfaenger, "x")["Name"].ShouldBe("Peter Nordhaus und Konrad Lindenthal");
+        h.Terminwerte(zwei, empfaenger, "x")["Vorname"].ShouldBe("Peter und Konrad");
+        h.Terminwerte(zwei, [empfaenger[1]], "x")["Name"].ShouldBe("Konrad Lindenthal");
+
+        // Ist nur einem Mitglied der Termin schon mitgeteilt (z. B. alter Einzelentwurf), braucht das Team trotzdem eine Mail
+        h.TerminMitgeteilt(empfaenger[0].Id);
+        h.TerminZuBenachrichtigen().ShouldBe([zwei]);
+        h.TerminMitgeteilt(empfaenger[1].Id);
+        h.TerminZuBenachrichtigen().ShouldBeEmpty();
+        Hausarbeit.Aufzaehlung(["A", "B", "C"]).ShouldBe("A, B und C");
+    }
+
+    [Fact]
     public void Platzhalter_der_Terminmail_werden_geprueft_und_ersetzt()
     {
         var h = MitTeams(1);
@@ -81,7 +112,7 @@ public sealed class HausarbeitGespraechTests
         h.TerminSetzen(team.Id, Um(Mo, 9, 15));
         Should.Throw<FachlicherFehler>(() => h.TerminvorlageSetzen("Termin {Datum}", "Hallo {Vorname}, {Raum}")).Message.ShouldContain("{Raum}");
         h.TerminvorlageSetzen("Gespräch am {Wochentag}, {Datum}", "Hallo {Vorname} {Nachname}: {Uhrzeit}–{Ende} ({Dauer} min) in {Ort}, Thema {Thema}, {Absender}");
-        var (betreff, text) = HausarbeitDienst.Terminmail(h, team, team.Mitglieder[0], "Prof. Dr. Lindenthal");
+        var (betreff, text) = HausarbeitDienst.Terminmail(h, team, h.TerminEmpfaenger(team), "Prof. Dr. Lindenthal");
         betreff.ShouldBe("Gespräch am Montag, 01.03.2027");
         text.ShouldBe("Hallo Vorname1 Nachname1: 09:15–09:45 (30 min) in SI 0110, Thema 1. Zahnrad-Generator, Prof. Dr. Lindenthal");
 
@@ -176,39 +207,46 @@ public sealed class HausarbeitGespraechTests
         await u.AlsAsync("probst");
         await Should.ThrowAsync<FachlicherFehler>(() => Mit(u, d => d.TerminSetzenAsync(h.Id, team.Id, Um(Mo, 9))));
 
-        // Terminmails: je Person ein eigener Entwurf (der Bestätigungsentwurf bleibt), nicht doppelt, nach Verschieben neu
+        // Terminmails: je Team ein Entwurf an beide Mitglieder (der Bestätigungsentwurf bleibt), nicht doppelt, nach Verschieben neu
         await u.AlsAsync("mustermann");
         await Mit(u, d => d.TerminvorlageSetzenAsync(h.Id, "Gespräch {Datum} {Uhrzeit}", "Hallo {Vorname}, {Wochentag} {Datum} {Uhrzeit}–{Ende} in {Ort}. {Absender}"));
-        (await Mit(u, d => d.TerminmailsErstellenAsync(h.Id))).ShouldBe(2);
+        (await Mit(u, d => d.TerminmailsErstellenAsync(h.Id))).ShouldBe(1);
         (await Mit(u, d => d.TerminmailsErstellenAsync(h.Id))).ShouldBe(0);
         var termin = (await u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().MeineAsync(false))).Where(e => e.Anlass == HausarbeitDienst.AnlassTermin).ToList();
-        termin.Count.ShouldBe(2);
-        termin.Single(e => e.AnName == "Anna Alpha").Text.ShouldBe("Hallo Anna, Montag 01.03.2027 11:00–11:30 in SI 0110. Prof. Dr. Erika Mustermann");
-        termin[0].Betreff.ShouldBe("Gespräch 01.03.2027 11:00");
+        var teammail = termin.ShouldHaveSingleItem();
+        teammail.EmpfaengerListe().Select(e => e.Name).ShouldBe(["Anna Alpha", "Gina Gamma"]);   // Sprecherin zuerst
+        teammail.Anzeige.ShouldBe("Anna Alpha und Gina Gamma");
+        teammail.Text.ShouldBe("Hallo Anna und Gina, Montag 01.03.2027 11:00–11:30 in SI 0110. Prof. Dr. Erika Mustermann");
+        teammail.Betreff.ShouldBe("Gespräch 01.03.2027 11:00");
+        var adressen = teammail.EmpfaengerListe().Select(e => e.Email).ToList();
         u.Benutzer.Aktuell = Benutzer.Niemand;
         (await Mit(u, d => d.BestaetigungAnsichtAsync(anna, annaToken)))!.Termin.ShouldBe(Um(Mo, 11));
+        (await Mit(u, d => d.BestaetigungAnsichtAsync(gina, ginaToken)))!.Termin.ShouldBe(Um(Mo, 11));
 
         await u.AlsAsync("mustermann");
         await Mit(u, d => d.TerminSetzenAsync(h.Id, team.Id, Um(Di, 9, 30)));
         u.Benutzer.Aktuell = Benutzer.Niemand;
         (await Mit(u, d => d.BestaetigungAnsichtAsync(anna, annaToken)))!.Termin.ShouldBeNull();   // neuer Termin noch nicht mitgeteilt
         await u.AlsAsync("mustermann");
-        (await Mit(u, d => d.TerminmailsErstellenAsync(h.Id))).ShouldBe(2);
+        (await Mit(u, d => d.TerminmailsErstellenAsync(h.Id))).ShouldBe(1);
         var offen = await u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().MeineAsync(false));
-        (offen.Count(e => e.Anlass == HausarbeitDienst.AnlassTermin), offen.Count(e => e.Anlass == HausarbeitDienst.AnlassBestaetigung)).ShouldBe((2, 2));
+        (offen.Count(e => e.Anlass == HausarbeitDienst.AnlassTermin), offen.Count(e => e.Anlass == HausarbeitDienst.AnlassBestaetigung)).ShouldBe((1, 2));
 
-        // Alle .eml als ZIP (nur Terminmails bzw. alle offenen)
+        // Alle .eml als ZIP (nur Terminmails bzw. alle offenen); beide Mitglieder stehen im „To“
         var (zip, zipName, anzahl) = await u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().ZipAsync(HausarbeitDienst.AnlassTermin));
-        (zipName, anzahl).ShouldBe(("mails.zip", 2));
+        (zipName, anzahl).ShouldBe(("mails.zip", 1));
         using (var archiv = new ZipArchive(new MemoryStream(zip)))
         {
-            archiv.Entries.Count.ShouldBe(2);
-            archiv.Entries.ShouldAllBe(e => e.Name.EndsWith(".eml", StringComparison.Ordinal));
-            using var r = new StreamReader(archiv.Entries[0].Open());
-            (await r.ReadToEndAsync(TestContext.Current.CancellationToken)).ShouldStartWith("X-Unsent: 1");
+            var eintrag = archiv.Entries.ShouldHaveSingleItem();
+            eintrag.Name.ShouldEndWith(".eml");
+            using var r = new StreamReader(eintrag.Open());
+            var eml = await r.ReadToEndAsync(TestContext.Current.CancellationToken);
+            eml.ShouldStartWith("X-Unsent: 1");
+            var to = eml[eml.IndexOf("To: ", StringComparison.Ordinal)..eml.IndexOf("Subject: ", StringComparison.Ordinal)];
+            to.ShouldBe($"To: Anna Alpha <{adressen[0]}>,\r\n Gina Gamma <{adressen[1]}>\r\n");
         }
 
-        (await u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().ZipAsync())).Anzahl.ShouldBe(4);
+        (await u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().ZipAsync())).Anzahl.ShouldBe(3);
         (await u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().OffeneAsync())).ShouldBe(0);   // alle als geöffnet gemerkt
         await u.AlsAsync("probst");
         await Should.ThrowAsync<FachlicherFehler>(() => u.InBereichAsync(d => d.GetRequiredService<Mailentwuerfe>().ZipAsync()));
