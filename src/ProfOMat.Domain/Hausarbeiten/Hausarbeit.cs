@@ -237,6 +237,9 @@ public sealed class Team
 
     public IReadOnlyList<Teammitglied> Mitglieder => mitglieder;
 
+    /// <summary>Alle Mitglieder haben das zugeteilte Thema bestätigt (über ihren Link oder von Hand).</summary>
+    public bool ThemaVonAllenBestaetigt => mitglieder.Count > 0 && mitglieder.All(m => m.Bestaetigt is not null);
+
     internal void TerminSetzen(DateTime? beginn) => Termin = beginn;
 
     public IReadOnlyList<Guid> Wuensche => new[] { Wunsch1, Wunsch2, Wunsch3 }.OfType<Guid>().ToList();

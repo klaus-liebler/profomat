@@ -160,6 +160,8 @@ try {
     await seite.warteAuf(`document.body.innerText.includes('Montags erst ab 10 Uhr')`);   // Einschränkungen in der Auswahl
     await seite.eval(`document.querySelectorAll('.pm-kal-tag .pm-kal-slot')[8].click()`);  // 10:00
     await seite.warteAuf(`document.querySelectorAll('.pm-kal-block').length === 1 && document.querySelector('.pm-kal-block').textContent.includes('10:00')`);
+    pruefen(await seite.eval(`[...document.querySelectorAll('.pm-kal-block, .pm-kal-karte')].every(k => k.classList.contains('pm-kal-offen') === !!k.querySelector('.pm-kal-unbestaetigt'))`), 'Kennzeichen „Thema nicht von allen bestätigt“ uneinheitlich');
+    pruefen(await seite.eval(`document.querySelector('.pm-kal-block').textContent.includes('⚑')`), 'Einschränkungen nicht gekennzeichnet');
     pruefen(await seite.eval(`/^\\d+\\. /.test(document.querySelector('.pm-kal-block .pm-kal-thema')?.textContent ?? '')`), 'Thema fehlt im Kalenderblock');
     // Ziehen mit der Maus: unten anfassen, über den Spaltenkopf hinaus nach oben – rastet am Tagesanfang ein, Vorschau sofort sichtbar
     const blockRechteck = () => seite.eval(`(() => { const b = document.querySelector('.pm-kal-block'); b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top, h: r.height }; })()`);

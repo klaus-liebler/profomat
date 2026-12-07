@@ -378,6 +378,12 @@ kbd { font-family: var(--pm-mono); font-size: 11.5px; border: 1px solid var(--pm
 .pm-kal-block.pm-kal-konflikt { background: var(--pm-crit-weak); border-inline-start-color: var(--pm-crit); }
 .pm-kal-block b, .pm-kal-thema { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pm-kal-block .pm-kal-thema { color: var(--pm-fg); }
+/* Kennzeichen: ⚑ Einschränkungen, ? Thema noch nicht von allen bestätigt (dazu gestrichelter Rand) */
+.pm-kal-block .pm-kal-zeichen, .pm-kal-karte .pm-kal-zeichen { color: inherit; overflow: visible; }
+.pm-kal-block .pm-kal-unbestaetigt, .pm-kal-karte .pm-kal-unbestaetigt { display: inline-block; margin-inline-start: 4px; padding: 0 5px; border-radius: 8px; line-height: 1.3;
+    background: var(--pm-warn-weak); color: var(--pm-warn); font-weight: 700; }
+.pm-kal-block.pm-kal-offen, .pm-kal-karte.pm-kal-offen { border-inline-start-style: dashed; }
+.pm-kal-block.pm-kal-offen:not(.pm-kal-konflikt), .pm-kal-karte.pm-kal-offen { border-inline-start-color: var(--pm-warn); }
 /* Ziehen (termine.js): Quelle blass, Vorschau folgt dem Zeiger im Raster */
 .pm-kal-zieht, .pm-kal-zieht * { cursor: grabbing !important; }
 .pm-kal-zieht .pm-kal-slot:hover { background: transparent; }

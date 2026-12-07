@@ -377,6 +377,9 @@ public sealed class HausarbeitTests
         (m.VonHandBestaetigt, m.BestaetigungNotiz).ShouldBe((true, "telefonisch bestätigt"));
         (await Mit(u, d => d.BestaetigungsmailsErstellenAsync(h.Id))).ShouldBe(1);     // nur noch für die andere Person
         (await Mit(u, d => d.LadenAsync(h.Id))).Mitglied(mitgliedId).Mitglied.VonHandBestaetigt.ShouldBeTrue();  // Mails ändern nichts daran
+        (await Mit(u, d => d.LadenAsync(h.Id))).TeamMit(team.Id).ThemaVonAllenBestaetigt.ShouldBeFalse();     // die andere Person fehlt noch
+        await Mit(u, d => d.VonHandBestaetigenAsync(h.Id, team.Mitglieder[1].Id, "im Labor bestätigt"));
+        (await Mit(u, d => d.LadenAsync(h.Id))).TeamMit(team.Id).ThemaVonAllenBestaetigt.ShouldBeTrue();      // von Hand zählt als bestätigt
     }
 
     private static ProfOMat.Application.Benutzer KontoDienstVerwaltung() => new("verwaltung", "Vera", Guid.NewGuid(), [ProfOMat.Domain.Konten.Rolle.Systemverwaltung]);
