@@ -52,17 +52,25 @@ public sealed partial class HausarbeitDienst
     public Task TerminvorlageSetzenAsync(Guid id, string? betreff, string? text, CancellationToken abbruch = default)
         => AendernAsync(id, h => h.TerminvorlageSetzen(betreff, text), "Hausarbeit.Vorlage", "Vorlage der Terminmail geändert", abbruch);
 
-    /// <summary>Entwürfe der Terminmails für alle, deren aktueller Termin noch nicht mitgeteilt wurde (ersetzt ältere Terminentwürfe derselben Person).</summary>
+    /// <summary>
+    /// Entwürfe der Terminmails: je Team mit noch nicht mitgeteiltem Termin eine Mail an alle Mitglieder mit Mailadresse (alle im „An“).
+    /// Ersetzt ältere Terminentwürfe des Teams und seiner Mitglieder; der Bestätigungsentwurf bleibt. Ergebnis: Anzahl der Mails.
+    /// </summary>
     public async Task<int> TerminmailsErstellenAsync(Guid id, CancellationToken abbruch = default)
     {
         var (wer, h) = await LadenMitRechtAsync(id, abbruch);
         var offen = h.TerminZuBenachrichtigen();
-        foreach (var (team, m) in offen)
+        foreach (var team in offen)
         {
-            var person = h.Person(m.PersonId);
-            var (betreff, text) = Terminmail(h, team, m, wer.Name);
-            await entwuerfe.AnlegenAsync(wer.KontoIdPflicht, person.Email!, person.VollerName, betreff, text, AnlassTermin, TerminBezug(m.Id), abbruch);
-            h.TerminMitgeteilt(m.Id);
+            var empfaenger = h.TerminEmpfaenger(team);
+            var (betreff, text) = Terminmail(h, team, empfaenger, wer.Name);
+            var an = empfaenger.Select(m => h.Person(m.PersonId)).Select(p => (p.Email!, p.VollerName)).ToList();
+            Guid[] bezuege = [TerminBezug(team.Id), .. team.Mitglieder.Select(m => TerminBezug(m.Id))];
+            await entwuerfe.AnlegenAsync(wer.KontoIdPflicht, an, betreff, text, AnlassTermin, bezuege, abbruch);
+            foreach (var m in empfaenger)
+            {
+                h.TerminMitgeteilt(m.Id);
+            }
         }
 
         if (offen.Count > 0)
@@ -74,20 +82,19 @@ public sealed partial class HausarbeitDienst
         return offen.Count;
     }
 
-    public static (string Betreff, string Text) Terminmail(Hausarbeit h, Team team, Teammitglied m, string absender)
+    public static (string Betreff, string Text) Terminmail(Hausarbeit h, Team team, IReadOnlyList<Teammitglied> empfaenger, string absender)
     {
         ArgumentNullException.ThrowIfNull(h);
-        var werte = h.Terminwerte(team, m, absender);
+        var werte = h.Terminwerte(team, empfaenger, absender);
         return (Terminplatzhalter.Ersetzen(h.BetreffVorlage, werte).ReplaceLineEndings(" "), Terminplatzhalter.Ersetzen(h.TextVorlage, werte).ReplaceLineEndings("\n"));
     }
 
-    /// <summary>Bezug der Terminmail (eigener als der Bestätigungsentwurf, damit beide nebeneinander bestehen).</summary>
-    public static Guid TerminBezug(Guid mitgliedId)
+    /// <summary>Bezug der Terminmail eines Teams (bzw. früher eines Mitglieds); eigener als der Bestätigungsentwurf, damit beide nebeneinander bestehen.</summary>
+    public static Guid TerminBezug(Guid teamOderMitgliedId)
     {
-        var b = SHA256.HashData(Encoding.UTF8.GetBytes("termin:" + mitgliedId.ToString("N")));
+        var b = SHA256.HashData(Encoding.UTF8.GetBytes("termin:" + teamOderMitgliedId.ToString("N")));
         return new Guid(b.AsSpan(0, 16));
     }
-
     // ------------------------------------------------------------------ Kalender (Outlook)
 
     /// <summary>Alle Gesprächstermine als iCalendar-Datei (Outlook: öffnen bzw. importieren).</summary>

@@ -192,6 +192,18 @@ public sealed class EmlTests
         string.Concat(betreff.Split(' ').Select(w => Encoding.UTF8.GetString(Convert.FromBase64String(w[10..^2])))).ShouldBe("Hausarbeit: Ihr Thema – bitte bestätigen");
         Should.Throw<FachlicherFehler>(() => Eml.Erzeugen("a@b.de\r\nBcc: x@y.de", null, "x", "y"));
         Eml.Dateiname("Hausarbeit Informatik: Ihr Thema", "Anna Älpha").ShouldBe("Hausarbeit Informatik - Anna Älpha.eml");
+
+        // Mehrere Empfänger: alle im „To“, Namen kodiert, Adressen weiterhin geprüft
+        var zwei = Encoding.ASCII.GetString(Eml.Erzeugen([("k.lindenthal@hs-osnabrueck.de", "Konrad Lindenthal"), ("p.nordhaus@hs-osnabrueck.de", "Peter Nördhaus")], "Termin", "Text"));
+        zwei.ShouldContain("To: Konrad Lindenthal <k.lindenthal@hs-osnabrueck.de>,\r\n =?utf-8?B?");
+        zwei.ShouldContain("<p.nordhaus@hs-osnabrueck.de>\r\nSubject: Termin");
+        Should.Throw<FachlicherFehler>(() => Eml.Erzeugen([("a@b.de", "A"), ("x@y.de\r\nBcc: z@y.de", "B")], "x", "y"));
+        Should.Throw<FachlicherFehler>(() => Eml.Erzeugen([], "x", "y"));
+        var entwurf = new Mailentwurf(Guid.NewGuid(), [("k.lindenthal@hs-osnabrueck.de", "Konrad Lindenthal"), ("p.nordhaus@hs-osnabrueck.de", "Peter; Nordhaus")],
+            "Termin", "Text", DateTimeOffset.UnixEpoch, "Test", null);
+        entwurf.An.ShouldBe("k.lindenthal@hs-osnabrueck.de; p.nordhaus@hs-osnabrueck.de");
+        entwurf.EmpfaengerListe().ShouldBe([("k.lindenthal@hs-osnabrueck.de", "Konrad Lindenthal"), ("p.nordhaus@hs-osnabrueck.de", "Peter  Nordhaus")]);
+        entwurf.Anzeige.ShouldBe("Konrad Lindenthal und Peter  Nordhaus");
     }
 }
 

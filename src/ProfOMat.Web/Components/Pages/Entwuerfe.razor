@@ -43,7 +43,7 @@
                     {
                         var entwurf = e;
                         <tr>
-                            <td>@(e.AnName ?? e.An)<br /><span class="pm-small pm-muted">@e.An</span></td>
+                            <td>@e.Anzeige<br /><span class="pm-small pm-muted">@e.An</span></td>
                             <td>@e.Betreff<br /><span class="pm-small pm-muted">@e.Anlass · erstellt @Zeit.Kurz(e.Erstellt)</span></td>
                             <td>
                                 @if (e.Erledigt is { } erl)

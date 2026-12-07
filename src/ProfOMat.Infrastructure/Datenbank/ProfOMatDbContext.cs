@@ -462,6 +462,7 @@ public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> option
             e.HasIndex(x => x.BezugId);
             e.Property(x => x.Betreff).HasMaxLength(Mailentwurf.BetreffMaxLaenge);
             e.Property(x => x.Text).HasMaxLength(Mailentwurf.TextMaxLaenge);
+            e.Ignore(x => x.Anzeige);
             e.HasOne<Konto>().WithMany().HasForeignKey(x => x.KontoId).OnDelete(DeleteBehavior.Cascade);
         });
 

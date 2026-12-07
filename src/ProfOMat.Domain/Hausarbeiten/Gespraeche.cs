@@ -9,9 +9,9 @@ public static partial class Terminplatzhalter
 {
     public static IReadOnlyDictionary<string, string> Beschreibung { get; } = new Dictionary<string, string>
     {
-        ["Name"] = "Vor- und Nachname der Person",
-        ["Vorname"] = "Vorname",
-        ["Nachname"] = "Nachname",
+        ["Name"] = "Vor- und Nachname der Empfänger (im Team: „Anna Alpha und Gina Gamma“)",
+        ["Vorname"] = "Vorname(n) der Empfänger",
+        ["Nachname"] = "Nachname(n) der Empfänger",
         ["Team"] = "alle Mitglieder des Teams",
         ["Teamnummer"] = "Nummer des Teams",
         ["Thema"] = "Nummer und Titel des Themas",
@@ -220,9 +220,19 @@ public sealed partial class Hausarbeit
         }
     }
 
-    /// <summary>Wer eine (neue) Terminmail braucht: Team mit Termin, Mailadresse vorhanden, der mitgeteilte Termin ist ein anderer.</summary>
-    public IReadOnlyList<(Team Team, Teammitglied Mitglied)> TerminZuBenachrichtigen()
-        => [.. MitTermin.SelectMany(t => t.Mitglieder.Where(m => m.TerminMitgeteilt != t.Termin && Person(m.PersonId).Email is not null).Select(m => (t, m)))];
+    /// <summary>
+    /// Teams, die eine (neue) Terminmail brauchen: Termin gesetzt und mindestens einem Mitglied mit Mailadresse ist der aktuelle Termin
+    /// noch nicht mitgeteilt. Die Mail geht an alle Mitglieder mit Mailadresse zugleich.
+    /// </summary>
+    public IReadOnlyList<Team> TerminZuBenachrichtigen()
+        => [.. MitTermin.Where(t => t.Mitglieder.Any(m => m.TerminMitgeteilt != t.Termin && Person(m.PersonId).Email is not null))];
+
+    /// <summary>Empfänger der Terminmail eines Teams: alle Mitglieder mit Mailadresse (Sprecher/in zuerst).</summary>
+    public IReadOnlyList<Teammitglied> TerminEmpfaenger(Team team)
+    {
+        ArgumentNullException.ThrowIfNull(team);
+        return [.. team.Mitglieder.Where(m => Person(m.PersonId).Email is not null).OrderByDescending(m => m.PersonId == team.SprecherId)];
+    }
 
     public void TerminMitgeteilt(Guid mitgliedId)
     {
@@ -230,19 +240,19 @@ public sealed partial class Hausarbeit
         m.TerminMitteilen(team.Termin ?? throw new FachlicherFehler($"Team {team.Nr} hat keinen Termin."));
     }
 
-    /// <summary>Werte der Platzhalter für eine Person.</summary>
-    public IReadOnlyDictionary<string, string> Terminwerte(Team team, Teammitglied m, string absender)
+    /// <summary>Werte der Platzhalter für die Empfänger einer Terminmail; mehrere Namen werden mit „und“ verbunden.</summary>
+    public IReadOnlyDictionary<string, string> Terminwerte(Team team, IReadOnlyList<Teammitglied> empfaenger, string absender)
     {
         ArgumentNullException.ThrowIfNull(team);
-        ArgumentNullException.ThrowIfNull(m);
-        var p = Person(m.PersonId);
+        ArgumentNullException.ThrowIfNull(empfaenger);
+        var personen = (empfaenger.Count > 0 ? empfaenger : team.Mitglieder).Select(m => Person(m.PersonId)).ToList();
         var beginn = team.Termin ?? throw new FachlicherFehler($"Team {team.Nr} hat keinen Termin.");
         var thema = Thema(team.ThemaId);
         return new Dictionary<string, string>
         {
-            ["Name"] = p.VollerName,
-            ["Vorname"] = p.Vorname,
-            ["Nachname"] = p.Nachname,
+            ["Name"] = Aufzaehlung(personen.Select(p => p.VollerName)),
+            ["Vorname"] = Aufzaehlung(personen.Select(p => p.Vorname)),
+            ["Nachname"] = Aufzaehlung(personen.Select(p => p.Nachname)),
             ["Team"] = string.Join(", ", team.Mitglieder.Select(x => Person(x.PersonId).VollerName)),
             ["Teamnummer"] = team.Nr.ToString(CultureInfo.InvariantCulture),
             ["Thema"] = thema?.Anzeige ?? "–",
@@ -255,6 +265,14 @@ public sealed partial class Hausarbeit
             ["Modul"] = Titel,
             ["Absender"] = absender,
         };
+    }
+
+    /// <summary>„Anna“, „Anna und Gina“, „Anna, Gina und Uwe“.</summary>
+    public static string Aufzaehlung(IEnumerable<string> teile)
+    {
+        ArgumentNullException.ThrowIfNull(teile);
+        var liste = teile.ToList();
+        return liste.Count <= 1 ? string.Concat(liste) : $"{string.Join(", ", liste.Take(liste.Count - 1))} und {liste[^1]}";
     }
 
     public static string Uhr(int minuten) => $"{minuten / 60:00}:{minuten % 60:00}";
