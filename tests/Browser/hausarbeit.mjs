@@ -198,7 +198,8 @@ try {
     await seite.eingeben('#v-betreff', 'Gespräch am {Datum} um {Uhrzeit} Uhr');
     await seite.klickText('button', 'Vorlage speichern');
     await seite.warteAuf(`document.body.innerText.includes('Vorlage gespeichert')`);
-    await seite.klickText('button', 'Terminmails erstellen (3)');
+    pruefen(await seite.eval(`document.body.innerText.includes('Vorschau für Paul Wolf und Lena Becker')`), 'Terminmail nicht an alle Teammitglieder');
+    await seite.klickText('button', 'Terminmails erstellen (2)');   // je Team eine Mail an alle Mitglieder
     await seite.warteAuf(`document.body.innerText.includes('Alle Terminmails als ZIP')`);
     const zipHref = await seite.eval(`[...document.querySelectorAll('a')].find(a => a.textContent.includes('Alle Terminmails als ZIP')).getAttribute('href')`);
     const zip = await seite.eval(`(async () => { const r = await fetch(${JSON.stringify(zipHref)}); const b = new Uint8Array(await r.arrayBuffer());
