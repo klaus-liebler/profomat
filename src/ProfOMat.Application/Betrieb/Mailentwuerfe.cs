@@ -27,6 +27,22 @@ public sealed class Mailentwuerfe(IDaten daten, IAktuellerBenutzer aktuell, Mail
         return entwurf;
     }
 
+    /// <summary>Neuen Entwurf an mehrere Empfänger (alle im „An“) anlegen; offene Entwürfe mit einem der Bezüge werden ersetzt.</summary>
+    public async Task<Mailentwurf> AnlegenAsync(Guid kontoId, IReadOnlyList<(string Email, string Name)> empfaenger, string betreff, string text, string anlass,
+        IReadOnlyCollection<Guid> bezuege, CancellationToken abbruch = default)
+    {
+        ArgumentNullException.ThrowIfNull(bezuege);
+        var ids = bezuege.ToList();
+        foreach (var alt in await daten.ListeAsync(daten.Menge<Mailentwurf>().Where(e => e.KontoId == kontoId && e.BezugId != null && ids.Contains(e.BezugId.Value)), abbruch))
+        {
+            daten.Entfernen(alt);
+        }
+
+        var entwurf = new Mailentwurf(kontoId, empfaenger, betreff, text, uhr.GetUtcNow(), anlass, ids.Count > 0 ? ids[0] : null);
+        daten.Hinzufuegen(entwurf);
+        return entwurf;
+    }
+
     public async Task<IReadOnlyList<Mailentwurf>> MeineAsync(bool auchErledigte, CancellationToken abbruch = default)
     {
         var wer = await aktuell.ErmittelnAsync(abbruch);
@@ -55,7 +71,7 @@ public sealed class Mailentwuerfe(IDaten daten, IAktuellerBenutzer aktuell, Mail
         e.AlsGeoeffnetMarkieren(uhr.GetUtcNow());
         await daten.SpeichernAsync(abbruch);
         var signatur = await signaturen.VonAsync(e.KontoId, abbruch);
-        return (Eml.Erzeugen(e.An, e.AnName, e.Betreff, e.Text, signatur), Eml.Dateiname(e.Betreff, e.AnName ?? e.An));
+        return (Eml.Erzeugen(e.EmpfaengerListe(), e.Betreff, e.Text, signatur), Eml.Dateiname(e.Betreff, e.Anzeige));
     }
 
     /// <summary>
@@ -86,7 +102,7 @@ public sealed class Mailentwuerfe(IDaten daten, IAktuellerBenutzer aktuell, Mail
         {
             foreach (var e in liste)
             {
-                var name = Eml.Dateiname(e.Betreff, e.AnName ?? e.An);
+                var name = Eml.Dateiname(e.Betreff, e.Anzeige);
                 var basis = Path.GetFileNameWithoutExtension(name);
                 for (var i = 2; !namen.Add(name); i++)
                 {
@@ -96,7 +112,7 @@ public sealed class Mailentwuerfe(IDaten daten, IAktuellerBenutzer aktuell, Mail
                 var eintrag = zip.CreateEntry(name, System.IO.Compression.CompressionLevel.Optimal);
                 await using (var s = eintrag.Open())
                 {
-                    await s.WriteAsync(Eml.Erzeugen(e.An, e.AnName, e.Betreff, e.Text, signatur), abbruch);
+                    await s.WriteAsync(Eml.Erzeugen(e.EmpfaengerListe(), e.Betreff, e.Text, signatur), abbruch);
                 }
 
                 e.AlsGeoeffnetMarkieren(jetzt);
@@ -136,18 +152,30 @@ public sealed class Mailentwuerfe(IDaten daten, IAktuellerBenutzer aktuell, Mail
 public static partial class Eml
 {
     public static byte[] Erzeugen(string an, string? anName, string betreff, string text, Mailsignatur? signatur = null)
+        => Erzeugen([(an, anName)], betreff, text, signatur);
+
+    /// <summary>Mail an mehrere Empfänger, alle im „To“.</summary>
+    public static byte[] Erzeugen(IReadOnlyList<(string Email, string? Name)> empfaenger, string betreff, string text, Mailsignatur? signatur = null)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(an);
+        ArgumentNullException.ThrowIfNull(empfaenger);
         ArgumentNullException.ThrowIfNull(betreff);
         ArgumentNullException.ThrowIfNull(text);
-        if (an.IndexOfAny(['\r', '\n', '<', '>', ',', ';', '"']) >= 0)
+        if (empfaenger.Count == 0)
         {
-            throw new FachlicherFehler("Die Empfängeradresse ist ungültig.");
+            throw new FachlicherFehler("Die Mail hat keinen Empfänger.");
+        }
+
+        foreach (var (an, _) in empfaenger)
+        {
+            if (string.IsNullOrWhiteSpace(an) || an.IndexOfAny(['\r', '\n', '<', '>', ',', ';', '"']) >= 0)
+            {
+                throw new FachlicherFehler("Die Empfängeradresse ist ungültig.");
+            }
         }
 
         var sb = new StringBuilder();
         sb.Append("X-Unsent: 1\r\n");
-        sb.Append("To: ").Append(string.IsNullOrWhiteSpace(anName) ? an : $"{Wort(anName)} <{an}>").Append("\r\n");
+        sb.Append("To: ").Append(string.Join(",\r\n ", empfaenger.Select(e => string.IsNullOrWhiteSpace(e.Name) ? e.Email : $"{Wort(e.Name)} <{e.Email}>"))).Append("\r\n");
         sb.Append("Subject: ").Append(Wort(betreff)).Append("\r\n");
         sb.Append("MIME-Version: 1.0\r\n");
         if (signatur is null)

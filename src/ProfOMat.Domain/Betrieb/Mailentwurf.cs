@@ -11,6 +11,9 @@ public sealed class Mailentwurf
     public const int BetreffMaxLaenge = 300;
     public const int TextMaxLaenge = 20_000;
 
+    /// <summary>Trennt mehrere Empfänger in <see cref="An"/> und <see cref="AnName"/> (gleiche Reihenfolge).</summary>
+    public const string Trenner = "; ";
+
     private Mailentwurf()
     {
     }
@@ -29,6 +32,12 @@ public sealed class Mailentwurf
         Erstellt = erstellt;
         Anlass = anlass;
         BezugId = bezugId;
+    }
+
+    /// <summary>Entwurf an mehrere Empfänger (alle im „An“), z. B. beide Mitglieder eines Teams.</summary>
+    public Mailentwurf(Guid kontoId, IReadOnlyList<(string Email, string Name)> empfaenger, string betreff, string text, DateTimeOffset erstellt, string anlass, Guid? bezugId)
+        : this(kontoId, Verbinden(empfaenger, e => e.Email), Verbinden(empfaenger, e => e.Name), betreff, text, erstellt, anlass, bezugId)
+    {
     }
 
     public Guid Id { get; private set; }
@@ -57,6 +66,35 @@ public sealed class Mailentwurf
 
     /// <summary>Als versandt bzw. erledigt abgehakt.</summary>
     public DateTimeOffset? Erledigt { get; private set; }
+
+    /// <summary>Empfänger zum Anzeigen, z. B. „Anna Alpha und Gina Gamma“.</summary>
+    public string Anzeige
+    {
+        get
+        {
+            var namen = EmpfaengerListe().Select(e => e.Name ?? e.Email).ToList();
+            return namen.Count <= 1 ? string.Concat(namen) : $"{string.Join(", ", namen.Take(namen.Count - 1))} und {namen[^1]}";
+        }
+    }
+
+    /// <summary>Die Empfänger einzeln (Adresse, Name); Namen nur, wenn sie zu den Adressen passen.</summary>
+    public IReadOnlyList<(string Email, string? Name)> EmpfaengerListe()
+    {
+        var adressen = An.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var namen = AnName?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+        return [.. adressen.Select((a, i) => (a, namen.Length == adressen.Length ? namen[i] : adressen.Length == 1 ? AnName : null))];
+    }
+
+    private static string Verbinden(IReadOnlyList<(string Email, string Name)> empfaenger, Func<(string Email, string Name), string> teil)
+    {
+        ArgumentNullException.ThrowIfNull(empfaenger);
+        if (empfaenger.Count == 0)
+        {
+            throw new ArgumentException("Mindestens ein Empfänger.", nameof(empfaenger));
+        }
+
+        return string.Join(Trenner, empfaenger.Select(e => teil(e).Replace(';', ' ').Trim()));
+    }
 
     public void AlsGeoeffnetMarkieren(DateTimeOffset jetzt) => Geoeffnet = jetzt;
 
