@@ -84,6 +84,15 @@ public sealed record Gefachangaben
     /// <summary>Radius der Rundung zwischen Kistenboden und Wand.</summary>
     public decimal RadiusMm { get; init; } = 10m;
 
+    /// <summary>
+    /// Eckausschnitt an beiden unteren Ecken jeder Wand (z. B. für Verstärkungen oder Stufen im Kistenboden): so weit springt die Wand
+    /// unten nach innen. 0 = kein Ausschnitt.
+    /// </summary>
+    public decimal AusschnittBreiteMm { get; init; }
+
+    /// <summary>Höhe des Eckausschnitts ab Boden (bis zum Beginn des gerundeten Übergangs). 0 = kein Ausschnitt.</summary>
+    public decimal AusschnittHoeheMm { get; init; }
+
     public decimal DickeMm { get; init; } = 3m;
 
     public decimal PlatteLaengeMm { get; init; } = 800m;
@@ -136,6 +145,13 @@ public sealed record Gefachangaben
         }
 
         Bereich(RadiusMm, 0, 100, "Radius am Boden");
+        Bereich(AusschnittBreiteMm, 0, 200, "Breite des Eckausschnitts");
+        Bereich(AusschnittHoeheMm, 0, 1000, "Höhe des Eckausschnitts");
+        if ((AusschnittBreiteMm > 0) != (AusschnittHoeheMm > 0))
+        {
+            throw new FachlicherFehler("Eckausschnitt: bitte Breite und Höhe angeben (beide 0 = kein Ausschnitt).");
+        }
+
         Bereich(DickeMm, 1, 20, "Holzdicke");
         Bereich(PlatteLaengeMm, 50, 3000, "Plattenlänge");
         Bereich(PlatteBreiteMm, 50, 3000, "Plattenbreite");
@@ -192,6 +208,10 @@ public sealed class Gefach
 
     public decimal RadiusMm { get; private set; }
 
+    public decimal AusschnittBreiteMm { get; private set; }
+
+    public decimal AusschnittHoeheMm { get; private set; }
+
     public decimal DickeMm { get; private set; }
 
     public decimal PlatteLaengeMm { get; private set; }
@@ -230,6 +250,8 @@ public sealed class Gefach
         BodenLaengeMm = BodenLaengeMm,
         BodenBreiteMm = BodenBreiteMm,
         RadiusMm = RadiusMm,
+        AusschnittBreiteMm = AusschnittBreiteMm,
+        AusschnittHoeheMm = AusschnittHoeheMm,
         DickeMm = DickeMm,
         PlatteLaengeMm = PlatteLaengeMm,
         PlatteBreiteMm = PlatteBreiteMm,
@@ -254,6 +276,7 @@ public sealed class Gefach
             = (a.InnenLaengeMm, a.InnenBreiteMm, a.StapelhoeheMm, a.HoeheMm, a.BodenLaengeMm, a.BodenBreiteMm, a.RadiusMm);
         (DickeMm, PlatteLaengeMm, PlatteBreiteMm, SpielMm, SchlitzzugabeMm, AbstandMm, Gravur)
             = (a.DickeMm, a.PlatteLaengeMm, a.PlatteBreiteMm, a.SpielMm, a.SchlitzzugabeMm, a.AbstandMm, a.Gravur);
+        (AusschnittBreiteMm, AusschnittHoeheMm) = (a.AusschnittBreiteMm, a.AusschnittHoeheMm);
         (LaengeArt, LaengeAnzahl, LaengeMasse) = (a.Laenge.Art, a.Laenge.Anzahl, a.Laenge.Masse);
         (BreiteArt, BreiteAnzahl, BreiteMasse) = (a.Breite.Art, a.Breite.Anzahl, a.Breite.Masse);
     }

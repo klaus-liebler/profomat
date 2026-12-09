@@ -178,7 +178,7 @@ Browserprüfungen im Headless-Edge (Instanz muss laufen, je mit eigenem Ordner f
 | `node tests\Browser\klausur.mjs http://localhost:5310 <Ordner>` | Klausurablauf (frische Datenbank) |
 | `node tests\Browser\muendlich.mjs http://localhost:5310 <Ordner>` | Mündliche Prüfung live: Tastatur, Bemerkung, Protokoll-PDF |
 | `node tests\Browser\beschriftung.mjs http://localhost:5310 <Ordner>` | Verteiler beschriften: Klick, Ziehen, Pfeiltasten, PDF |
-| `node tests\Browser\gefach.mjs http://localhost:5310 <Ordner>` | Gefache lasern: 3D, Höhe ≤ Stapelhöhe, Fachgrößen, SVG/DXF/ZIP, öffentlich/Vorlage |
+| `node tests\Browser\gefach.mjs http://localhost:5310 <Ordner>` | Gefache lasern: 3D, Höhe ≤ Stapelhöhe, Fachgrößen, Eckausschnitt, SVG/DXF/ZIP, öffentlich/Vorlage |
 | `node tests\Browser\hausarbeit.mjs http://localhost:5310 <Ordner>` | Hausarbeit: Signatur, Themen, Teams, .eml, Bestätigung mit Einschränkungen, Gesprächskalender, Terminmails, ZIP, .ics/Abo (frische Datenbank) |
 | `node tests\Browser\finanzen.mjs http://localhost:5310 <Ordner>` | Finanzen: Team, SAP-Auszüge, Cockpit, Zeitachse, Aufteilen, Planung, Auslagen (XLSX), Hilfskräfte, SQM-Excel, KI-JSON |
 | `node tests\Browser\lager.mjs http://localhost:5310 <Ordner>` | Lager: 4 × 6 anlegen, unterteilen, Inhalte, Textsuche, Streben einrichten, WLED nicht erreichbar |

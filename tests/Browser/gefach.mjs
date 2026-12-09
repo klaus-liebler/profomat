@@ -1,5 +1,5 @@
 // Browserprüfung „Gefache lasern“: Gefach anlegen, 3D-Vorschau, Höhe (höchstens Stapelhöhe), Fachgrößen, Plattenansicht, SVG/DXF/ZIP,
-// öffentlich sichtbar (andere Person: ansehen, ausprobieren ohne Speichern, als Vorlage übernehmen), 390 px. Aufruf: node tests/Browser/gefach.mjs http://localhost:5310 <Ordner>
+// Eckausschnitt, öffentlich sichtbar (andere Person: ansehen, ausprobieren ohne Speichern, als Vorlage übernehmen), 390 px. Aufruf: node tests/Browser/gefach.mjs http://localhost:5310 <Ordner>
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -88,6 +88,28 @@ try {
     await seite.bild(join(bilder, 'g2-ohne-kiste.png'));
     await seite.klick('#gf-mitkiste');
     await warte(400);
+
+    console.log('• Eckausschnitt');
+    const boegen = () => seite.eval(`[...document.querySelectorAll('svg.pm-gf-platte path')].map(p => (p.getAttribute('d').match(/A/g) ?? []).length)`);
+    pruefe((await boegen()).every(n => n === 2), 'ohne Ausschnitt: zwei Bögen je Wand (Rundung am Boden)');
+    pruefe(await seite.eval(`!document.querySelector('#gf-ab-b')`), 'Felder des Ausschnitts erst nach dem Ankreuzen');
+    await seite.klick('#gf-ausschnitt');
+    await warte(700);
+    pruefe(await seite.eval(`document.querySelector('#gf-ab-b')?.value === '15' && document.querySelector('#gf-ab-h')?.value === '30'`), 'Ausschnitt vorgeschlagen (15 × 30 mm)');
+    pruefe((await boegen()).every(n => n === 6), 'mit Ausschnitt: je Ecke S-Bogen und Rundung (6 Bögen je Wand)');
+    await seite.bild(join(bilder, 'g2a-ausschnitt.png'));
+    await seite.eingeben('#gf-ab-b', '180');
+    await warte(600);
+    pruefe((await seite.text()).includes('am Boden zu wenig Länge'), 'zu breiter Ausschnitt begründet abgelehnt');
+    await seite.eingeben('#gf-ab-b', '20');
+    await seite.eingeben('#gf-ab-h', '40');
+    await warte(700);
+    pruefe(!(await seite.text()).includes('zu wenig Länge') && (await boegen()).every(n => n === 6), 'Ausschnitt 20 × 40 mm übernommen');
+    await seite.oeffnen(await seite.eval('location.href'));
+    await seite.warteAuf(`!!document.querySelector('#gf-ab-b')`);
+    await warte(800);
+    pruefe(await seite.eval(`document.querySelector('#gf-ausschnitt').checked && document.querySelector('#gf-ab-b').value === '20' && document.querySelector('#gf-ab-h').value === '40'`),
+        'Ausschnitt nach dem Neuladen gespeichert');
 
     console.log('• Schnittvorlagen');
     const zip = await abrufen(seite, 'a[href$="schnittvorlagen.zip"]');

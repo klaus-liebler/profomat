@@ -16,7 +16,7 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204120000_LagerEtikettenformat";
+    public override string LastMigrationId => "20261209154103_GefachEckausschnitt";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -1266,6 +1266,12 @@ partial class ProfOMatDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<long>("Angelegt")
                     .HasColumnType("bigint");
+
+                b.Property<decimal>("AusschnittBreiteMm")
+                    .HasColumnType("numeric");
+
+                b.Property<decimal>("AusschnittHoeheMm")
+                    .HasColumnType("numeric");
 
                 b.Property<string>("Bezeichnung")
                     .IsRequired()

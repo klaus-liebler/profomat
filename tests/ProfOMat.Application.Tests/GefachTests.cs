@@ -109,6 +109,89 @@ public sealed class GefachTests
     }
 
     [Fact]
+    public void Eckausschnitt_springt_unten_mit_S_Bogen_nach_innen_und_rundet_die_innere_Ecke()
+    {
+        var p = Gefachplan.Berechnen(Euro with { AusschnittBreiteMm = 15, AusschnittHoeheMm = 30 });
+        p.Freigabe.Erlaubt.ShouldBeTrue(p.Freigabe.Begruendung);
+        var k = p.Laengswaende.Single().Kontur;   // 568 mm lang, 204 mm hoch, Radius 10 → S-Bogen mit Radius 7,5
+        var viertel = Math.Tan(Math.PI / 8);
+        k[0].ShouldBe(new Ecke(25, 0));                                     // Boden beginnt hinter der Rundung an der inneren Ecke
+        k.ShouldContain(new Ecke(543, 0, viertel));
+        k.ShouldContain(new Ecke(553, 10));
+        k.ShouldContain(new Ecke(553, 15, -viertel));                       // innen nach außen: im Uhrzeigersinn
+        k.ShouldContain(new Ecke(560.5, 22.5, viertel));
+        k.ShouldContain(new Ecke(568, 30));
+        k.ShouldContain(new Ecke(0, 30, viertel));
+        k.ShouldContain(new Ecke(7.5, 22.5, -viertel));
+        k.ShouldContain(new Ecke(15, 15));
+        k[^1].ShouldBe(new Ecke(15, 10, viertel));
+        k.Count(e => e.Bulge != 0).ShouldBe(6);
+        p.Querwaende.First().Kontur.Count(e => e.Bulge != 0).ShouldBe(6);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0, 10)]          // ohne Ausschnitt, senkrecht
+    [InlineData(550, 350, 0, 10)]      // ohne Ausschnitt, schräg
+    [InlineData(570, 370, 40, 15)]     // breiter Ausschnitt: S-Bogen mit waagerechtem Stück
+    [InlineData(550, 350, 20, 40)]     // schräge Kiste, hoher Ausschnitt
+    [InlineData(550, 350, 30, 12)]     // niedriger Ausschnitt, Bogenradius durch die Höhe begrenzt
+    public void Alle_Boegen_gehen_tangential_in_die_Nachbarkanten_ueber(int bodenL, int bodenB, int ausschnittH, int ausschnittB)
+    {
+        var p = Gefachplan.Berechnen(Euro with
+        {
+            BodenLaengeMm = bodenL == 0 ? Euro.InnenLaengeMm : bodenL,
+            BodenBreiteMm = bodenB == 0 ? Euro.InnenBreiteMm : bodenB,
+            AusschnittHoeheMm = ausschnittH,
+            AusschnittBreiteMm = ausschnittH == 0 ? 0 : ausschnittB,
+        });
+        p.Freigabe.Erlaubt.ShouldBeTrue(p.Freigabe.Begruendung);
+        foreach (var w in p.Waende.Take(1).Concat(p.Querwaende.Take(1)))
+        {
+            var k = w.Kontur;
+            (double Anfang, double Ende) Richtung(int i)
+            {
+                var (a, b) = (k[i], k[(i + 1) % k.Count]);
+                var sehne = Math.Atan2(b.Y - a.Y, b.X - a.X);
+                var winkel = 4 * Math.Atan(a.Bulge);   // Öffnungswinkel, positiv = gegen den Uhrzeigersinn
+                return (sehne - winkel / 2, sehne + winkel / 2);
+            }
+
+            for (var i = 0; i < k.Count; i++)
+            {
+                var j = (i + 1) % k.Count;
+                if (k[i].Bulge == 0 && k[j].Bulge == 0)
+                {
+                    continue;
+                }
+
+                var knick = Richtung(j).Anfang - Richtung(i).Ende;
+                Math.Abs(Math.IEEERemainder(knick, 2 * Math.PI)).ShouldBeLessThan(1e-9, $"{w.Name}: Knick bei ({k[j].X:0.###}; {k[j].Y:0.###})");
+            }
+
+            k.ShouldAllBe(e => e.X >= -1e-9 && e.X <= w.Laenge + 1e-9 && e.Y >= -1e-9 && e.Y <= w.Hoehe + 1e-9);
+        }
+    }
+
+    [Fact]
+    public void Unpassende_Eckausschnitte_werden_begruendet_abgelehnt()
+    {
+        Should.Throw<FachlicherFehler>(() => (Euro with { AusschnittBreiteMm = 15 }).Geprueft()).Message.ShouldContain("Breite und Höhe");
+        Should.Throw<FachlicherFehler>(() => (Euro with { AusschnittHoeheMm = 30 }).Geprueft()).Message.ShouldContain("Breite und Höhe");
+        Should.Throw<FachlicherFehler>(() => (Euro with { AusschnittBreiteMm = 201, AusschnittHoeheMm = 30 }).Geprueft()).Message.ShouldContain("Eckausschnitts");
+
+        string Grund(Gefachangaben a) => Gefachplan.Berechnen(a).Freigabe.Begruendung ?? "";
+        Grund(Euro with { AusschnittBreiteMm = 15, AusschnittHoeheMm = 204 }).ShouldContain("höher als die");
+        Grund(Euro with { AusschnittBreiteMm = 15, AusschnittHoeheMm = 10.5m }).ShouldContain("zu niedrig");
+        Grund(Euro with { AusschnittBreiteMm = 180, AusschnittHoeheMm = 30 }).ShouldContain("am Boden zu wenig Länge");
+        Grund(Euro with { BodenLaengeMm = 530, BodenBreiteMm = 330, AusschnittBreiteMm = 2, AusschnittHoeheMm = 150 }).ShouldContain("zu schmal");
+        // Längswand bei 20,5 mm: unten zwischen innerer Ecke (15) + Radius (10) – trifft den Ausschnitt
+        Grund(Euro with { Breite = new Teilung(Teilungsart.Masse, 0, "20 *"), AusschnittBreiteMm = 15, AusschnittHoeheMm = 30 }).ShouldContain("Eckausschnitt");
+        // Querwand bei 12,5 mm: Schlitz von oben reicht bis 102 mm hinab, der Ausschnitt bis 150 mm hinauf
+        Grund(Euro with { Laenge = new Teilung(Teilungsart.Masse, 0, "12 *"), AusschnittBreiteMm = 15, AusschnittHoeheMm = 150 }).ShouldContain("Eckausschnitt");
+        Gefachplan.Berechnen(Euro with { Laenge = new Teilung(Teilungsart.Masse, 0, "12 *") }).Freigabe.Erlaubt.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Wand_zu_nah_an_der_Rundung_oder_zu_viele_Faecher_wird_begruendet()
     {
         var p = Gefachplan.Berechnen(Euro with { Breite = new Teilung(Teilungsart.Masse, 0, "12 *"), RadiusMm = 10 });
@@ -400,6 +483,34 @@ public sealed class GefachTests
         var geladen = await Mit(u, d => d.LadenAsync(g.Id));
         (geladen.HoeheMm, geladen.Oeffentlich).ShouldBe((150m, false));
         (await Mit(u, d => d.SichtbarkeitSetzenAsync(g.Id, true))).Oeffentlich.ShouldBeTrue();
+        (await u.InBereichAsync(d => d.GetRequiredService<ProfOMatDbContext>().Set<Schemainfo>().SingleAsync())).Version.ShouldBe(ProfOMatDbContext.Schemaversion);
+    }
+
+    [Fact]
+    public async Task Eckausschnitt_wird_gespeichert_und_Version_23_bekommt_die_Spalten_ohne_Datenverlust()
+    {
+        await using var u = await TestUmgebung.StartenAsync(sqlite: true);
+        await u.AlsAsync("lindenthal");
+        var mit = await Mit(u, d => d.AnlegenAsync("Werkzeugkiste Morgenrot", Euro with { AusschnittBreiteMm = 15, AusschnittHoeheMm = 30 }));
+        var geladen = await Mit(u, d => d.LadenAsync(mit.Id));
+        (geladen.AusschnittBreiteMm, geladen.AusschnittHoeheMm).ShouldBe((15m, 30m));
+        (geladen.Angaben.AusschnittBreiteMm, geladen.Angaben.AusschnittHoeheMm).ShouldBe((15m, 30m));
+
+        var vorher = await Mit(u, d => d.AnlegenAsync("Vorher angelegt", Euro with { HoeheMm = 150 }));
+        await u.InBereichAsync(async d =>
+        {
+            var db = d.GetRequiredService<ProfOMatDbContext>();
+            await db.Database.ExecuteSqlRawAsync("DELETE FROM \"Gefache\" WHERE \"AusschnittBreiteMm\" <> '0.0';");
+            await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Gefache\" DROP COLUMN \"AusschnittBreiteMm\";");
+            await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"Gefache\" DROP COLUMN \"AusschnittHoeheMm\";");
+            await db.Database.ExecuteSqlRawAsync("UPDATE \"Schemainfo\" SET \"Version\" = 23;");
+        });
+
+        await SqliteAltbestand.InitialisierenAsync(u.Dienste, TestContext.Current.CancellationToken);
+
+        var alt = await Mit(u, d => d.LadenAsync(vorher.Id));
+        (alt.HoeheMm, alt.AusschnittBreiteMm, alt.AusschnittHoeheMm).ShouldBe((150m, 0m, 0m));
+        (await Mit(u, d => d.EinstellenAsync(vorher.Id, alt.Angaben with { AusschnittBreiteMm = 20, AusschnittHoeheMm = 40 }))).AusschnittHoeheMm.ShouldBe(40m);
         (await u.InBereichAsync(d => d.GetRequiredService<ProfOMatDbContext>().Set<Schemainfo>().SingleAsync())).Version.ShouldBe(ProfOMatDbContext.Schemaversion);
     }
 

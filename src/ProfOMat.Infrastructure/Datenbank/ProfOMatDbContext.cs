@@ -26,7 +26,7 @@ public sealed class ProfOMatDbContext(DbContextOptions<ProfOMatDbContext> option
     /// Schemaversion der SQLite-Zeit (Tabelle Schemainfo). Die Übernahme wertet ältere Dateien vorher bis hierhin auf; kommt im Modell eine Spalte
     /// dazu (EF-Migration), braucht auch die Aufwertung in SqliteAltbestand einen Schritt, sonst fehlt sie beim Kopieren.
     /// </summary>
-    public const int Schemaversion = 23;
+    public const int Schemaversion = 24;
 
     /// <summary>Tabellen, die mit Version 10 dazugekommen sind (Aufwertung 9 → 10 legt nur diese an).</summary>
     internal static readonly string[] TabellenAbVersion10 = ["Hausarbeiten", "HausarbeitThemen", "HausarbeitPersonen", "HausarbeitTeams", "Teammitglieder", "Mailentwuerfe", "Mailsignaturen", "MailsignaturBilder"];

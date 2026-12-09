@@ -79,6 +79,17 @@ else
                     @Zahlfeld("r", "Radius der Rundung am Boden (mm)", "Übergang Boden – Wand; die unteren Ecken der Wände werden so abgerundet. Nachmessen, 0 = eckig.")
                 </div>
                 <label class="pm-check">
+                    <input type="checkbox" id="gf-ausschnitt" checked="@ausschnitt" @onchange="e => AusschnittAsync(e.Value is true)" />
+                    Ecken unten ausschneiden – z. B. für Stufen oder Verstärkungen im Kistenboden
+                </label>
+                @if (ausschnitt)
+                {
+                    <div class="pm-fields">
+                        @Zahlfeld("ab-b", "Breite des Eckausschnitts (mm)", "So weit springt jede Wand an beiden unteren Ecken nach innen.")
+                        @Zahlfeld("ab-h", "Höhe des Eckausschnitts (mm)", "Ab Boden bis zum Beginn des gerundeten Übergangs.")
+                    </div>
+                }
+                <label class="pm-check">
                     <input type="checkbox" id="gf-schraeg" checked="@schraeg" @onchange="e => SchraegAsync(e.Value is true)" />
                     Wände schräg – Kiste am Boden innen kleiner
                 </label>
@@ -238,6 +249,7 @@ else
         ["il"] = "Innenlänge", ["ib"] = "Innenbreite", ["hs"] = "Innenhöhe im Stapel", ["h"] = "Höhe des Gefachs", ["r"] = "Radius",
         ["bl"] = "Innenlänge am Boden", ["bb"] = "Innenbreite am Boden", ["t"] = "Holzdicke", ["pl"] = "Plattenlänge", ["pb"] = "Plattenbreite",
         ["sp"] = "Spiel", ["sz"] = "Schlitzzugabe", ["ab"] = "Abstand",
+        ["ab-b"] = "Breite des Eckausschnitts", ["ab-h"] = "Höhe des Eckausschnitts",
     };
 
     [Parameter]
@@ -249,7 +261,7 @@ else
     private readonly Dictionary<string, string?> eingabe = [];
     private Teilungsart laengeArt, breiteArt;
     private string? laengeAnzahl, breiteAnzahl, laengeMasse, breiteMasse;
-    private bool schraeg, gravur, mitKiste = true, loeschenBestaetigen, eingerichtet, beschaeftigt;
+    private bool schraeg, ausschnitt, gravur, mitKiste = true, loeschenBestaetigen, eingerichtet, beschaeftigt;
 
     /// <summary>Eigenes Gefach (Änderungen werden gespeichert) oder öffentliches einer anderen Person (nur ausprobieren).</summary>
     private bool eigenes = true, geaendert;
@@ -368,6 +380,8 @@ else
         eingabe["bl"] = Mm(a.BodenLaengeMm);
         eingabe["bb"] = Mm(a.BodenBreiteMm);
         eingabe["r"] = Mm(a.RadiusMm);
+        eingabe["ab-b"] = Mm(a.AusschnittBreiteMm);
+        eingabe["ab-h"] = Mm(a.AusschnittHoeheMm);
         eingabe["t"] = Mm(a.DickeMm);
         eingabe["pl"] = Mm(a.PlatteLaengeMm);
         eingabe["pb"] = Mm(a.PlatteBreiteMm);
@@ -378,6 +392,7 @@ else
         (breiteArt, breiteAnzahl, breiteMasse) = (a.Breite.Art, a.Breite.Anzahl.ToString(CultureInfo.InvariantCulture), a.Breite.Masse);
         schraeg = a.BodenLaengeMm != a.InnenLaengeMm || a.BodenBreiteMm != a.InnenBreiteMm;
         gravur = a.Gravur;
+        ausschnitt = a.AusschnittBreiteMm > 0 || a.AusschnittHoeheMm > 0;
     }
 
     /// <summary>Feldwert setzen; die Gefachhöhe folgt der Stapelhöhe, solange sie ihr gleich ist (oder sonst darüber läge).</summary>
@@ -431,6 +446,17 @@ else
         }
     });
 
+    private Task AusschnittAsync(bool an) => AendernAsync(() =>
+    {
+        ausschnitt = an;
+        if (an && Zahl(eingabe["ab-b"]) is null or 0 && Zahl(eingabe["ab-h"]) is null or 0)
+        {
+            // Vorschlag zum Nachmessen
+            eingabe["ab-b"] = Mm(15m);
+            eingabe["ab-h"] = Mm(30m);
+        }
+    });
+
     /// <summary>Liest alle Eingaben, speichert sie und aktualisiert Vorschau und Plan. Bei einem Fehler bleibt die Eingabe stehen.</summary>
     private async Task AendernAsync(Action aenderung)
     {
@@ -458,6 +484,8 @@ else
             BodenLaengeMm = W("bl"),
             BodenBreiteMm = W("bb"),
             RadiusMm = W("r"),
+            AusschnittBreiteMm = ausschnitt ? W("ab-b") : 0,
+            AusschnittHoeheMm = ausschnitt ? W("ab-h") : 0,
             DickeMm = W("t"),
             PlatteLaengeMm = W("pl"),
             PlatteBreiteMm = W("pb"),

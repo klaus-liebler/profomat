@@ -160,12 +160,13 @@ public sealed record Gefachplan(
         var h = (double)a.HoeheMm;
         var r = (double)a.RadiusMm;
         var schlitz = (double)(a.DickeMm + a.SchlitzzugabeMm);
+        var (ab, ah) = ((double)a.AusschnittBreiteMm, (double)a.AusschnittHoeheMm);
         var gravur = Math.Clamp(h / 8, 3, 7);
         var waende = new List<Wand>();
 
         // Längswände: Schlitze von oben dort, wo die Querwände kreuzen
         var (konturL, gravurL) = Kontur((double)a.InnenLaengeMm - 2 * s, (double)a.BodenLaengeMm - 2 * s, h, r,
-            [.. querMitten.Select(x => x - s)], schlitz, vonOben: true, "Längswand", "Querwand");
+            [.. querMitten.Select(x => x - s)], schlitz, vonOben: true, "Längswand", "Querwand", ab, ah);
         for (var i = 0; i < laengsMitten.Count; i++)
         {
             waende.Add(new(Wandart.Laengswand, i + 1, laengsMitten[i], (double)a.InnenLaengeMm - 2 * s, h, konturL,
@@ -174,7 +175,7 @@ public sealed record Gefachplan(
 
         // Querwände: Schlitze von unten dort, wo die Längswände kreuzen
         var (konturQ, gravurQ) = Kontur((double)a.InnenBreiteMm - 2 * s, (double)a.BodenBreiteMm - 2 * s, h, r,
-            [.. laengsMitten.Select(z => z - s)], schlitz, vonOben: false, "Querwand", "Längswand");
+            [.. laengsMitten.Select(z => z - s)], schlitz, vonOben: false, "Querwand", "Längswand", ab, ah);
         for (var i = 0; i < querMitten.Count; i++)
         {
             waende.Add(new(Wandart.Querwand, i + 1, querMitten[i], (double)a.InnenBreiteMm - 2 * s, h, konturQ,
@@ -187,10 +188,14 @@ public sealed record Gefachplan(
     /// <summary>
     /// Umriss einer Wand: Trapez (oben <paramref name="oben"/>, am Boden <paramref name="unten"/> lang, mittig), untere Ecken mit
     /// Radius <paramref name="radius"/> abgerundet (Rundung zwischen Kistenboden und -wand), Schlitze halb so tief wie die Wand.
-    /// Gegen den Uhrzeigersinn, Beginn am Boden links. Liefert außerdem einen freien Platz für die Gravur (links, in der ungeschlitzten Hälfte).
+    /// Mit Eckausschnitt (<paramref name="ausschnittBreite"/> × <paramref name="ausschnittHoehe"/>) springt die Kante an beiden
+    /// unteren Ecken ab der Ausschnitthöhe um die Ausschnittbreite nach innen, mit gerundetem Übergang (S-Bogen); die Rundung am Boden
+    /// sitzt dann an der inneren Ecke. Gegen den Uhrzeigersinn, Beginn am Boden links. Liefert außerdem einen freien Platz für die
+    /// Gravur (links, in der ungeschlitzten Hälfte).
     /// </summary>
     internal static (IReadOnlyList<Ecke> Kontur, (double X, double Y) Gravur) Kontur(double oben, double unten, double hoehe, double radius,
-        IReadOnlyList<double> schlitze, double schlitzbreite, bool vonOben, string wand, string andere)
+        IReadOnlyList<double> schlitze, double schlitzbreite, bool vonOben, string wand, string andere,
+        double ausschnittBreite = 0, double ausschnittHoehe = 0)
     {
         if (unten <= 0 || oben <= 0)
         {
@@ -199,33 +204,96 @@ public sealed record Gefachplan(
 
         var d = (oben - unten) / 2;          // Versatz der unteren Ecken (schräge Kistenwände)
         var seite = Math.Sqrt(d * d + hoehe * hoehe);
-        var (ux, uy) = (-d / seite, hoehe / seite);   // linke Seite von unten nach oben
-        var theta = Math.Acos(Math.Clamp(ux, -1, 1));     // Innenwinkel zwischen Boden (1,0) und linker Seite
-        var a = radius > 0 ? radius / Math.Tan(theta / 2) : 0;   // Tangentenlänge
-        if (2 * a > unten - 1 || a > seite / 2)
+        double XSeite(double y) => d * (1 - y / hoehe);   // linke (schräge) Seite auf Höhe y
+        var ausschnitt = ausschnittBreite > 0 && ausschnittHoehe > 0;
+
+        // linke Kante von oben nach unten bis zum Beginn des Bodens; Bulge jeweils für das folgende Stück
+        var links = new List<Ecke> { new(0, hoehe) };
+        double xFuss, a;   // x der unteren Ecke (vor der Rundung), Tangentenlänge der Rundung am Boden
+        if (ausschnitt)
         {
-            throw new FachlicherFehler($"Der Radius am Boden ({Mm(radius)} mm) ist für die {wand} zu groß.");
+            if (ausschnittHoehe > hoehe - 1)
+            {
+                throw new FachlicherFehler($"Der Eckausschnitt ({Mm(ausschnittHoehe)} mm hoch) ist höher als die {wand} – höchstens {Mm(hoehe - 1)} mm.");
+            }
+
+            xFuss = XSeite(ausschnittHoehe) + ausschnittBreite;
+            if (xFuss < d - 1e-9)
+            {
+                throw new FachlicherFehler($"Der Eckausschnitt ist zu schmal: Die {wand} stünde am Boden über die schräge Kistenwand hinaus – mindestens {Mm(d * ausschnittHoehe / hoehe)} mm breit.");
+            }
+
+            a = radius;   // innere Ecke ist rechtwinklig
+            var (vx, vy) = (d / seite, -hoehe / seite);            // Richtung der linken Seite nach unten
+            var s = Math.Min(ausschnittBreite / (1 + hoehe / seite), (ausschnittHoehe - a) / (2 - d / seite));   // Radius des S-Bogens
+            if (s < 0.5)
+            {
+                throw new FachlicherFehler($"Der Eckausschnitt ({Mm(ausschnittHoehe)} mm hoch) ist für den Radius am Boden ({Mm(radius)} mm) zu niedrig.");
+            }
+
+            var oberkante = new Ecke(XSeite(ausschnittHoehe), ausschnittHoehe, Math.Tan(Math.Acos(Math.Clamp(vx, -1, 1)) / 4));
+            var bogenEnde = (X: oberkante.X - vy * s, Y: oberkante.Y + vx * s - s);   // Mittelpunkt + (0, −s)
+            links.Add(oberkante);
+            links.Add(new(bogenEnde.X, bogenEnde.Y));                                  // waagerecht nach innen
+            links.Add(new(xFuss - s, bogenEnde.Y, -Math.Tan(Math.PI / 8)));           // zweiter Bogen im Uhrzeigersinn nach unten
+            links.Add(new(xFuss, bogenEnde.Y - s));
+            if (a > 0)
+            {
+                links.Add(new(xFuss, a, Math.Tan(Math.PI / 8)));
+            }
+
+            links.Add(new(xFuss + a, 0));
+        }
+        else
+        {
+            var (ux, uy) = (-d / seite, hoehe / seite);   // linke Seite von unten nach oben
+            var theta = Math.Acos(Math.Clamp(ux, -1, 1));     // Innenwinkel zwischen Boden (1,0) und linker Seite
+            a = radius > 0 ? radius / Math.Tan(theta / 2) : 0;   // Tangentenlänge
+            if (a > seite / 2)
+            {
+                throw new FachlicherFehler($"Der Radius am Boden ({Mm(radius)} mm) ist für die {wand} zu groß.");
+            }
+
+            xFuss = d;
+            if (a > 0)
+            {
+                links.Add(new(d + ux * a, uy * a, Math.Tan((Math.PI - theta) / 4)));
+            }
+
+            links.Add(new(d + a, 0));
         }
 
-        var bulge = radius > 0 ? Math.Tan((Math.PI - theta) / 4) : 0;
+        var boden = oben - 2 * xFuss;
+        if (2 * a > boden - 1)
+        {
+            throw new FachlicherFehler(ausschnitt
+                ? $"Die Eckausschnitte ({Mm(ausschnittBreite)} mm breit) lassen der {wand} am Boden zu wenig Länge."
+                : $"Der Radius am Boden ({Mm(radius)} mm) ist für die {wand} zu groß.");
+        }
+
         var tiefe = hoehe / 2;
-        var punkte = new List<Ecke>();
         var sortiert = schlitze.Order().ToList();
         foreach (var m in sortiert)
         {
             var (l, rr) = (m - schlitzbreite / 2, m + schlitzbreite / 2);
-            // unten verläuft die Kante zwischen den Rundungen, oben zwischen den (schrägen) Seiten auf Schlitztiefe
-            var (min, max) = vonOben ? (d * (1 - (hoehe - tiefe) / hoehe), oben - d * (1 - (hoehe - tiefe) / hoehe)) : (d + a, d + unten - a);
-            if (l < min + 1 || rr > max - 1)
+            // unten verläuft die Kante zwischen den Rundungen, oben zwischen den (schrägen) Seiten bzw. dem Ausschnitt auf Schlitztiefe
+            var rand = vonOben
+                ? (ausschnitt && hoehe - tiefe < ausschnittHoehe ? xFuss : XSeite(hoehe - tiefe))
+                : xFuss + a;
+            if (l < rand + 1 || rr > oben - rand - 1)
             {
                 throw new FachlicherFehler(vonOben
-                    ? $"Eine {andere} steht zu nah an der Kistenwand – das äußere Fach vergrößern."
-                    : $"Eine {andere} träfe unten die Rundung am Boden (Radius {Mm(radius)} mm) – das äußere Fach vergrößern oder den Radius prüfen.");
+                    ? ausschnitt && hoehe - tiefe < ausschnittHoehe
+                        ? $"Eine {andere} träfe den Eckausschnitt – das äußere Fach vergrößern oder den Ausschnitt verkleinern."
+                        : $"Eine {andere} steht zu nah an der Kistenwand – das äußere Fach vergrößern."
+                    : ausschnitt
+                        ? $"Eine {andere} träfe unten den Eckausschnitt – das äußere Fach vergrößern oder den Ausschnitt verkleinern."
+                        : $"Eine {andere} träfe unten die Rundung am Boden (Radius {Mm(radius)} mm) – das äußere Fach vergrößern oder den Radius prüfen.");
             }
         }
 
         // Boden von links nach rechts (Schlitze von unten)
-        punkte.Add(new(d + a, 0));
+        var punkte = new List<Ecke> { links[^1] };
         if (!vonOben)
         {
             foreach (var m in sortiert)
@@ -238,15 +306,10 @@ public sealed record Gefachplan(
             }
         }
 
-        // rechte untere Rundung, rechte Seite hinauf
-        if (a > 0)
+        // rechte Kante = linke gespiegelt und rückwärts (Spiegeln und Umkehren drehen beide den Bogensinn: Bulge bleibt)
+        for (var i = links.Count - 1; i >= 1; i--)
         {
-            punkte.Add(new(d + unten - a, 0, bulge));
-            punkte.Add(new(d + unten + d / seite * a, uy * a));
-        }
-        else
-        {
-            punkte.Add(new(d + unten, 0));
+            punkte.Add(new(oben - links[i].X, links[i].Y, links[i - 1].Bulge));
         }
 
         punkte.Add(new(oben, hoehe));
@@ -264,21 +327,17 @@ public sealed record Gefachplan(
             }
         }
 
-        punkte.Add(new(0, hoehe));
+        // linke Kante hinab zurück zum Anfang
+        punkte.AddRange(links.Take(links.Count - 1));
 
-        // linke Seite hinab, linke untere Rundung zurück zum Anfang
-        if (a > 0)
-        {
-            punkte.Add(new(d + ux * a, uy * a, bulge));
-        }
-        else
-        {
-            punkte[0] = new(d, 0);
-        }
-
-        // Gravur in der ungeschlitzten Hälfte, etwas rechts der linken Kante
+        // Gravur in der ungeschlitzten Hälfte, etwas rechts der linken Kante (und des Ausschnitts)
         var gy = vonOben ? hoehe / 4 : hoehe * 3 / 4;
-        var gx = Math.Max(d * (1 - gy / hoehe), d + a) + 4;
+        var gx = Math.Max(XSeite(gy), xFuss + a) + 4;
+        if (ausschnitt && gy - 8 < ausschnittHoehe)
+        {
+            gx = Math.Max(gx, xFuss + 4);
+        }
+
         return (Entdoppeln(punkte), (gx, gy));
     }
 

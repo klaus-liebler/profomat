@@ -163,6 +163,17 @@ public static class SqliteAltbestand
             version = 23;
         }
 
+        if (version == 23)
+        {
+            // Eckausschnitt an den unteren Wandecken der Gefache (FA-517); PostgreSQL: Migration GefachEckausschnitt
+            await SpaltenErgaenzenAsync(db, 24,
+            [
+                (typeof(ProfOMat.Domain.Gefache.Gefach), nameof(ProfOMat.Domain.Gefache.Gefach.AusschnittBreiteMm), "TEXT NOT NULL DEFAULT '0.0'"),
+                (typeof(ProfOMat.Domain.Gefache.Gefach), nameof(ProfOMat.Domain.Gefache.Gefach.AusschnittHoeheMm), "TEXT NOT NULL DEFAULT '0.0'"),
+            ], abbruch);
+            version = 24;
+        }
+
         if (version != ProfOMatDbContext.Schemaversion)
         {
             throw new InvalidOperationException(
