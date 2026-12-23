@@ -1,41 +1,41 @@
 @*
-    Alles-Suche (FA-812): Befehle und Ansichten aus webkern (nur erlaubte) und dazu Einträge aus allen Lagern, die die Person sehen darf und
+    Alles-Suche (FA-812): Befehle und Ansichten aus coreperfect (nur erlaubte) und dazu Einträge aus allen Lagern, die die Person sehen darf und
     die den eingegebenen Begriff wörtlich enthalten (ohne KI – die unscharfe Suche gibt es auf der Lager-Seite). Bedienung wie das
-    Befehlssuchfeld von webkern: ↑/↓ wählen, Enter oder Klick öffnet, Esc schließt; gleiche CSS-Klassen.
+    Befehlssuchfeld von coreperfect: ↑/↓ wählen, Enter oder Klick öffnet, Esc schließt; gleiche CSS-Klassen.
 *@
 @using System.Security.Claims
 @using ProfOMat.Application.Lagerverwaltung
-@using Webkern.Oberflaeche.Befehle
-@using Webkern.Oberflaeche.Suche
+@using CorePerfect.Oberflaeche.Befehle
+@using CorePerfect.Oberflaeche.Suche
 @implements IDisposable
 @inject BefehlsSuche Suche
 @inject Vorgang Vorgang
 @inject NavigationManager Nav
 @inject IJSRuntime JS
 
-<div class="webkern-suche" role="search" @onfocusout="ZuklappenSpaeter">
+<div class="coreperfect-suche" role="search" @onfocusout="ZuklappenSpaeter">
     <input id="@Id" type="search" @bind="text" @bind:event="oninput" @bind:after="SuchenVerzoegert" @onkeydown="Taste" autocomplete="off"
            placeholder="@T[Platzhalter]" aria-label="@T["Ansichten, Befehle und Teile im Lager suchen"]" role="combobox" aria-keyshortcuts="@Aria" aria-autocomplete="list"
            aria-expanded="@(offen ? "true" : "false")" aria-controls="@($"{Id}-liste")"
            aria-activedescendant="@(offen && eintraege.Count > 0 ? $"{Id}-{markiert}" : null)" />
     @if (offen && !string.IsNullOrWhiteSpace(text))
     {
-        <div class="webkern-suche-liste" id="@($"{Id}-liste")" role="listbox">
+        <div class="coreperfect-suche-liste" id="@($"{Id}-liste")" role="listbox">
             @if (!fertig)
             {
-                <div class="webkern-suche-leer">@T["Suche …"]</div>
+                <div class="coreperfect-suche-leer">@T["Suche …"]</div>
             }
             else if (!eintraege.Any(e => e.Gruppe != WeiterGruppe))
             {
-                <div class="webkern-suche-leer">@T["Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager."]</div>
+                <div class="coreperfect-suche-leer">@T["Nichts gefunden – weder eine Ansicht noch ein Eintrag im Lager."]</div>
             }
             @foreach (var (e, i) in eintraege.Select((e, i) => (e, i)))
             {
                 @if (i == 0 || eintraege[i - 1].Gruppe != e.Gruppe)
                 {
-                    <div class="webkern-suche-gruppe">@T[e.Gruppe]</div>
+                    <div class="coreperfect-suche-gruppe">@T[e.Gruppe]</div>
                 }
-                <a id="@($"{Id}-{i}")" href="@(e.Ziel ?? "")" role="option" class="webkern-suche-treffer @(i == markiert ? "markiert" : "")"
+                <a id="@($"{Id}-{i}")" href="@(e.Ziel ?? "")" role="option" class="coreperfect-suche-treffer @(i == markiert ? "markiert" : "")"
                    aria-selected="@(i == markiert ? "true" : "false")" @onmousedown="() => OeffnenAsync(e)" @onmousedown:preventDefault @onclick:preventDefault>
                     <span>@e.Titel</span>
                     <small>@e.Bereich</small>
@@ -45,7 +45,7 @@
                     }
                 </a>
             }
-            <div class="webkern-suche-hinweis"><kbd>↑</kbd> <kbd>↓</kbd> @T["wählen"] · <kbd>Enter</kbd> @T["öffnet"] · <kbd>Esc</kbd> @T["schließt"] · <kbd>?</kbd> @T["alle Kürzel"]</div>
+            <div class="coreperfect-suche-hinweis"><kbd>↑</kbd> <kbd>↓</kbd> @T["wählen"] · <kbd>Enter</kbd> @T["öffnet"] · <kbd>Esc</kbd> @T["schließt"] · <kbd>?</kbd> @T["alle Kürzel"]</div>
         </div>
     }
 </div>
@@ -61,10 +61,10 @@
     private CancellationTokenSource? verzoegerung;
 
     [Parameter]
-    public string Id { get; set; } = "webkern-suche";
+    public string Id { get; set; } = "coreperfect-suche";
 
     [Parameter]
-    public string Platzhalter { get; set; } = Webkern.Sprache.Texte.N("Ansicht, Befehl oder Teil suchen … (Strg+K)");
+    public string Platzhalter { get; set; } = CorePerfect.Sprache.Texte.N("Ansicht, Befehl oder Teil suchen … (Strg+K)");
 
     [Parameter]
     public int Hoechstens { get; set; } = 8;
@@ -117,8 +117,8 @@
             token.ThrowIfCancellationRequested();
             eintraege =
             [
-                .. befehle.Select(t => new Eintrag(Webkern.Sprache.Texte.N("Befehle"), t.Befehl.Titel, t.Befehl.Bereich, t.Befehl.KuerzelText, t.Befehl.Ziel, t.Befehl)),
-                .. funde.Select(f => new Eintrag(Webkern.Sprache.Texte.N("Im Lager"), f.Text, T["{0} · Fach {1}", f.Lager, f.Kennung], null,
+                .. befehle.Select(t => new Eintrag(CorePerfect.Sprache.Texte.N("Befehle"), t.Befehl.Titel, t.Befehl.Bereich, t.Befehl.KuerzelText, t.Befehl.Ziel, t.Befehl)),
+                .. funde.Select(f => new Eintrag(CorePerfect.Sprache.Texte.N("Im Lager"), f.Text, T["{0} · Fach {1}", f.Lager, f.Kennung], null,
                     $"lager/{f.LagerId}?fach={f.FachId}&suche={Uri.EscapeDataString(eingabe.Trim())}", null)),
             ];
             if (benutzer.Identity?.IsAuthenticated == true)
@@ -175,7 +175,7 @@
             text = "";
             try
             {
-                await JS.InvokeVoidAsync("webkern.ausfuehren", aktion);
+                await JS.InvokeVoidAsync("coreperfect.ausfuehren", aktion);
             }
             catch (JSDisconnectedException)
             {
@@ -183,7 +183,7 @@
             }
             catch (JSException)
             {
-                // webkern.js nicht geladen: Aktion entfällt, die Seite bleibt bedienbar
+                // coreperfect.js nicht geladen: Aktion entfällt, die Seite bleibt bedienbar
             }
         }
     }

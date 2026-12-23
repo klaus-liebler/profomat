@@ -7,13 +7,13 @@ using ProfOMat.Web;
 using ProfOMat.Web.Components;
 using ProfOMat.Web.Components.Layout;
 
-using Webkern.Oberflaeche;
-using Webkern.Oberflaeche.Befehle;
-using Webkern.Oberflaeche.Suche;
+using CorePerfect.Oberflaeche;
+using CorePerfect.Oberflaeche.Befehle;
+using CorePerfect.Oberflaeche.Suche;
 
 namespace ProfOMat.Web.Tests;
 
-/// <summary>Befehlssuche und Tastaturbefehle (webkern) in ProfOMat.</summary>
+/// <summary>Befehlssuche und Tastaturbefehle (coreperfect) in ProfOMat.</summary>
 public sealed class BefehleTests
 {
     private static readonly Befehlsregister Register = Befehlsregister.Erstellen(ProfOMatBefehle.Registrieren);

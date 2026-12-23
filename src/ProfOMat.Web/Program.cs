@@ -8,7 +8,7 @@ using ProfOMat.Application.Konten;
 using ProfOMat.Domain.Gemeinsam;
 using ProfOMat.Infrastructure;
 using ProfOMat.Infrastructure.Datenbank;
-using Webkern.Oberflaeche;
+using CorePerfect.Oberflaeche;
 using ProfOMat.Web.Betrieb;
 using ProfOMat.Web;
 using ProfOMat.Web.Components;
@@ -41,8 +41,8 @@ var schluesselOrdner = Path.Combine(builder.Environment.ContentRootPath, builder
 
 // Anmeldung über ASP.NET Core Identity; die Verfahren (SAML, OIDC, Passwort + TOTP, Passkey) schaltet die Konfiguration je Instanz frei.
 builder.Services.AddProfOMatAnmeldung(builder.Configuration, schluesselOrdner, builder.Environment.IsDevelopment());
-// Mehrsprachige Oberfläche (webkern, WK-701 ff.): Sprachpakete dieses Systems vor denen von webkern.
-Webkern.Oberflaeche.Sprache.SprachenErweiterungen.AddWebkernSprachen(builder.Services, builder.Configuration, typeof(ProfOMat.Web.Components.App).Assembly);
+// Mehrsprachige Oberfläche (coreperfect, WK-701 ff.): Sprachpakete dieses Systems vor denen von coreperfect.
+CorePerfect.Oberflaeche.Sprache.SprachenErweiterungen.AddCorePerfectSprachen(builder.Services, builder.Configuration, typeof(ProfOMat.Web.Components.App).Assembly);
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider, Sitzungspruefung>();
@@ -51,7 +51,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<BenutzerKontext>();
 builder.Services.AddScoped<IAktuellerBenutzer, AktuellerBenutzer>();
 builder.Services.AddScoped<Vorgang>();
-builder.Services.AddBefehle(ProfOMatBefehle.Registrieren);   // Befehlssuche und Tastaturbefehle (webkern)
+builder.Services.AddBefehle(ProfOMatBefehle.Registrieren);   // Befehlssuche und Tastaturbefehle (coreperfect)
 builder.Services.AddRateLimits(builder.Configuration);
 builder.Services.AddProfOMatBetrieb(builder.Configuration, Betriebsdienste.DatenOrdner(builder.Configuration, builder.Environment.ContentRootPath), schluesselOrdner);
 
@@ -197,7 +197,7 @@ if (app.Services.GetRequiredService<Anmeldeangebot>().Hat(ProfOMat.Application.K
 }
 
 app.UseAuthentication();
-Webkern.Oberflaeche.Sprache.SprachenErweiterungen.UseWebkernSprachen(app);   // Sprache je Anfrage (Konto, Cookie, Browser); Formate bleiben deutsch
+CorePerfect.Oberflaeche.Sprache.SprachenErweiterungen.UseCorePerfectSprachen(app);   // Sprache je Anfrage (Konto, Cookie, Browser); Formate bleiben deutsch
 app.UseAuthorization();
 app.UseAntiforgery();
 app.MapStaticAssets();
@@ -205,7 +205,7 @@ app.MapStaticAssets();
 app.MapProfOMatBetrieb();
 
 app.MapAnmeldung();
-Webkern.Oberflaeche.Sprache.SprachenErweiterungen.MapWebkernSprachen(app);
+CorePerfect.Oberflaeche.Sprache.SprachenErweiterungen.MapCorePerfectSprachen(app);
 
 // Sicherheitsbericht für Prüfende (Revision, Systemverwaltung); der Abruf steht im Sicherheitsprotokoll
 app.MapGet("/revision/sicherheitsbericht.json", async (HttpContext http, ProfOMat.Application.Betrieb.RevisionDienst revision) =>

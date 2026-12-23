@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Components;
 namespace ProfOMat.Web.Components.Bausteine;
 
 /// <summary>
-/// Übersetzter Satz mit hervorgehobenen Teilen (mehrsprachige Oberfläche, webkern WK-701 ff.): Platzhalter <c>{0}</c>, <c>{1}</c> … im
+/// Übersetzter Satz mit hervorgehobenen Teilen (mehrsprachige Oberfläche, coreperfect WK-701 ff.): Platzhalter <c>{0}</c>, <c>{1}</c> … im
 /// Satz werden zu <c>&lt;b&gt;</c> bzw. <c>&lt;i&gt;</c> um den jeweiligen Teil. Satz und Teile werden kodiert, Markup kommt nur von hier.
 /// </summary>
 public static class Hervorhebung

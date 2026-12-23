@@ -2,7 +2,7 @@ using ProfOMat.Application;
 using ProfOMat.Application.Drittpruefung;
 using ProfOMat.Domain.Gemeinsam;
 
-using Webkern.Sprache;
+using CorePerfect.Sprache;
 
 namespace ProfOMat.Web.Components.Layout;
 
@@ -11,7 +11,7 @@ public sealed record Navigationspunkt(string Gruppe, string Titel, string Ziel, 
     string? Geplant = null, string? Ausser = null, string? Stichwoerter = null, int? Nummer = null);
 
 /// <summary>
-/// Hauptmenü (eine Quelle für <see cref="MainLayout"/> und die Befehlssuche aus webkern, <see cref="ProfOMatBefehle"/>). Jeder umgesetzte
+/// Hauptmenü (eine Quelle für <see cref="MainLayout"/> und die Befehlssuche aus coreperfect, <see cref="ProfOMatBefehle"/>). Jeder umgesetzte
 /// Punkt hat eine feste Nummer für Alt+Nummer (Alt halten, Ziffern tippen, loslassen) – fest vergeben, nicht aus der Reihenfolge errechnet:
 /// 1–12 die Punkte von Start bis Lager, 21–29 Persönlich, 91–99 Verwaltung. Nummern nie umnummerieren, nur neue vergeben. Gruppe, Titel und Stichwörter sind deutsch (Schlüssel der
 /// Sprachpakete) und werden über <c>T[…]</c> angezeigt.

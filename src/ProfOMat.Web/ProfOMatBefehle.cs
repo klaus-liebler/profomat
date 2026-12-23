@@ -3,18 +3,18 @@ using ProfOMat.Domain.Gemeinsam;
 using ProfOMat.Web.Components.Layout;
 using ProfOMat.Web.Sicherheit;
 
-using Webkern.Oberflaeche.Befehle;
-using Webkern.Sprache;
+using CorePerfect.Oberflaeche.Befehle;
+using CorePerfect.Sprache;
 
 namespace ProfOMat.Web;
 
 /// <summary>
-/// Befehle für die Befehlssuche und die Tastaturbefehle (webkern): alle Menüpunkte mit denselben Rechten wie im Menü, dazu weitere
+/// Befehle für die Befehlssuche und die Tastaturbefehle (coreperfect): alle Menüpunkte mit denselben Rechten wie im Menü, dazu weitere
 /// Ansichten. Jede Ansicht hat eine feste Nummer (Alt+Nummer, siehe <see cref="Hauptmenue"/>). Strg+K springt ins Suchfeld.
 /// </summary>
 public static class ProfOMatBefehle
 {
-    public const string Suchfeld = "#webkern-suche";
+    public const string Suchfeld = "#coreperfect-suche";
 
     public static void Registrieren(BefehlsBauer b)
     {
@@ -28,7 +28,7 @@ public static class ProfOMatBefehle
         }
 
         b.Ansicht(Texte.N("Anmeldung und Sicherheit"), "profil/sicherheit", Texte.N("Stichwörter", "passwort zweiter faktor passkey sitzungen"), Texte.N("Persönlich"), nummer: 23);
-        b.Aktion(Texte.N("Tastenkürzel anzeigen"), "webkern:kuerzel", Texte.N("Stichwörter", "hilfe tastatur kürzel tastenkürzel"), Texte.N("Hilfe"));
+        b.Aktion(Texte.N("Tastenkürzel anzeigen"), "coreperfect:kuerzel", Texte.N("Stichwörter", "hilfe tastatur kürzel tastenkürzel"), Texte.N("Hilfe"));
 
         b.Ausnehmen("/anmelden", "Anmeldeseite, erreichbar ohne Anmeldung über die Kopfzeile")
             .Ausnehmen("/anmelden/zweiter-faktor", "Schritt innerhalb der Anmeldung")

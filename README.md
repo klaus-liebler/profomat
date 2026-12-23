@@ -54,8 +54,8 @@ Alle Personen in Demodaten, Testdaten und Beispielen (z. B. *Prof. Dr. Erika Mus
 | Daten | PostgreSQL 17 nur lokal bzw. im Container-Netz, eigenes Passwort je Instanz; **Feldverschlüsselung** (AES-256-GCM) für Matrikelnummern und Noten mündlicher Prüfungen; Sicherungen mit `age` verschlüsselbar (auf dem Server noch einzurichten). |
 | Betrieb | systemd mit Härtung, Sicherung mit Rücksicherungsprobe, automatischer Rückweg; Gesundheitsendpunkte, OpenTelemetry und `/metrics` vorbereitet (Standard aus); Sicherheitsprotokoll und Rolle Revision. |
 
-Zielbild, Anforderungen und [Präsentation (PDF)](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)
-gelten gemeinsam für alle Anwendungen auf Basis von webkern. Systemprofil und Stand je Anforderung mit Fundstellen im Code:
+Zielbild, Anforderungen und [Präsentation (PDF)](https://github.com/klaus-liebler/coreperfect/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf)
+gelten gemeinsam für alle Anwendungen auf Basis von coreperfect. Systemprofil und Stand je Anforderung mit Fundstellen im Code:
 [sicherheit-und-betrieb.md](docs/sicherheit-und-betrieb.md).
 
 ## Grundsätze
@@ -96,14 +96,14 @@ gelten gemeinsam für alle Anwendungen auf Basis von webkern. Systemprofil und S
 - Anmeldung mit Passwort und zweitem Faktor, Passkey oder über die Hochschule (SAML/OIDC); Einladungslinks statt offener Registrierung.
 - Katalog der Fakultäten, Studiengänge und Prüfungen, nachts mit dem Hochschulsystem abgeglichen; nie gelöscht, nur „alt“.
 - Postausgang für alle Mails, persönlicher Postausgang mit Outlook-Signatur, Protokoll jeder fachlichen Aktion.
-- Mehrsprachige Oberfläche (Deutsch, Englisch, Spanisch, Arabisch, Ukrainisch) über webkern.
+- Mehrsprachige Oberfläche (Deutsch, Englisch, Spanisch, Arabisch, Ukrainisch) über coreperfect.
 
 ## Schnellstart
 
 Voraussetzungen: .NET SDK 11 und Docker (unter Windows Docker Desktop).
 
 ```powershell
-git submodule update --init                           # gemeinsame Bausteine in extern/webkern (einmalig nach dem Klonen)
+git submodule update --init                           # gemeinsame Bausteine in extern/coreperfect (einmalig nach dem Klonen)
 docker compose -f deploy/docker-compose.yml up -d     # PostgreSQL 17 auf 127.0.0.1:5443 (einmalig; auch für die Tests)
 dotnet run --project src\ProfOMat.Web --launch-profile http
 ```
@@ -151,12 +151,12 @@ oder User-Secrets; in WLED unter Sync → MQTT denselben Broker (ohne TLS, siehe
 Server die Controller nicht, dort „Browser am Regal“ wählen und die Controller-Adressen in `Lager:BrowserZiele` eintragen
 (z. B. `"http://192.168.10.40"`); das klappt in Chrome/Edge nach einmaliger Erlaubnis für das lokale Netz.
 
-### Befehlssuche und Tastenkürzel (webkern)
+### Befehlssuche und Tastenkürzel (coreperfect)
 
 Die Suche in der Kopfzeile (Strg+K) findet Ansichten und Befehle, unscharf und nur mit Recht. Jede Ansicht hat eine feste Nummer:
 Alt gedrückt halten, Nummer tippen, Alt loslassen (1 Start, 2 Anträge, 3 Einladung erstellen, 4 Klausuren, 5 Räume, 6 Live-Protokoll,
 7 Hausarbeiten, 8 Finanzen, 9 Studiengänge und Prüfungen, 10 Verteiler beschriften, 11 Gefache lasern, 12 Lager, 21–23 Persönlich,
-91–94 Verwaltung). „?“ zeigt alle Kürzel. Quelle: `extern/webkern` (Git-Submodul, MIT), Registrierung in
+91–94 Verwaltung). „?“ zeigt alle Kürzel. Quelle: `extern/coreperfect` (Git-Submodul, MIT), Registrierung in
 `src/ProfOMat.Web/ProfOMatBefehle.cs`, Menü in `Components/Layout/Hauptmenue.cs`. Neue Seite = Befehl mit neuer Nummer eintragen oder ausnehmen
 (Test `BefehleTests` prüft das); vergebene Nummern nie ändern.
 
@@ -233,14 +233,14 @@ Die Spezifikation in [`docs/spezifikation/`](docs/spezifikation/) ist führend; 
 | [Anforderungen](docs/spezifikation/anforderungen.md) | Fachliche und nichtfunktionale Anforderungen (FA-/NFA-Nummern) mit Stand |
 | [Architektur](docs/spezifikation/architektur.md) | Aufbau, Entscheidungen (Signaturkette statt PDF), SSO der Hochschule, Katalogabgleich, Finanzen, Pick-by-Light |
 | [Fahrplan](docs/spezifikation/fahrplan.md) | Iterationen und offene Abklärungen |
-| [Sicherheit und Betrieb](docs/sicherheit-und-betrieb.md) | Systemprofil und Ist-Stand je WK-Nummer (Zielbild in webkern) |
+| [Sicherheit und Betrieb](docs/sicherheit-und-betrieb.md) | Systemprofil und Ist-Stand je WK-Nummer (Zielbild in coreperfect) |
 | [Bereitstellung](docs/deploy.md) | Einrichtung des Testsystems, Ausrollen, Sicherung |
 
 ## Technik
 
 | Schicht | Umsetzung |
 | --- | --- |
-| Oberfläche | Blazor Server mit Radzen, Befehlssuche und Mehrsprachigkeit aus webkern, CSP ohne Inline-Skripte |
+| Oberfläche | Blazor Server mit Radzen, Befehlssuche und Mehrsprachigkeit aus coreperfect, CSP ohne Inline-Skripte |
 | Fachlogik | .NET 11, Fachregeln rein und testbar (xUnit v3, Shouldly), Rechte im Dienst |
 | Daten | PostgreSQL 17 mit EF Core (Npgsql), Feldverschlüsselung AES-256-GCM |
 | Unterschrift | ECDSA P-256 im Browser (WebCrypto), Signaturkette, Systemsiegel, PDF mit PDFsharp/MigraDoc und QR-Code (QRCoder) |
@@ -252,4 +252,4 @@ Die Spezifikation in [`docs/spezifikation/`](docs/spezifikation/) ist führend; 
 
 Kontakt über [GitHub](https://github.com/klaus-liebler) bzw. Issues in diesem Repository. Aufbau, Leitlinien und Bausteine folgen
 [VhsPerfekt](https://github.com/klaus-liebler/vhsperfekt) und [SchulPerfekt](https://github.com/klaus-liebler/schulperfekt); gemeinsame
-Bausteine liegen in [webkern](https://github.com/klaus-liebler/webkern).
+Bausteine liegen in [coreperfect](https://github.com/klaus-liebler/coreperfect).

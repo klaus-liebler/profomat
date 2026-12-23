@@ -31,7 +31,7 @@ internal sealed class Anmeldeangebot(IReadOnlySet<Anmeldeverfahren> verfahren, s
 /// <summary>Feste Fehlermeldungen der Anmeldung (per Code in der Adresse, damit niemand fremden Text auf die Anmeldeseite bringt).</summary>
 internal static class Anmeldefehler
 {
-    private static Webkern.Sprache.Texte T => Webkern.Sprache.Texte.Aktuell;
+    private static CorePerfect.Sprache.Texte T => CorePerfect.Sprache.Texte.Aktuell;
 
     public const string NichtErreichbar = "nicht-erreichbar";
     public const string Antwort = "antwort";

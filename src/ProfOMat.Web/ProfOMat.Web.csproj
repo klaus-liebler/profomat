@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Sprachpakete der Oberfläche (webkern, WK-701 ff.): Sprachen/<sprache>.po, gepflegt mit dem Werkzeug „texte“ -->
+    <!-- Sprachpakete der Oberfläche (coreperfect, WK-701 ff.): Sprachen/<sprache>.po, gepflegt mit dem Werkzeug „texte“ -->
     <EmbeddedResource Include="Sprachen\*.po" LogicalName="Sprachen.%(Filename).po" />
   </ItemGroup>
 
@@ -31,8 +31,8 @@
     <ProjectReference Include="..\ProfOMat.Application\ProfOMat.Application.csproj" />
     <ProjectReference Include="..\ProfOMat.Infrastructure\ProfOMat.Infrastructure.csproj" />
     <ProjectReference Include="..\ProfOMat.Adapters.Mocks\ProfOMat.Adapters.Mocks.csproj" />
-    <!-- Gemeinsame Bausteine (Git-Submodul extern/webkern): Befehlssuche und Tastaturbefehle -->
-    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Oberflaeche\Webkern.Oberflaeche.csproj" />
+    <!-- Gemeinsame Bausteine (Git-Submodul extern/coreperfect): Befehlssuche und Tastaturbefehle -->
+    <ProjectReference Include="..\..\extern\coreperfect\src\CorePerfect.Oberflaeche\CorePerfect.Oberflaeche.csproj" />
   </ItemGroup>
 
 </Project>

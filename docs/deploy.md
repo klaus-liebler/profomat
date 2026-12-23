@@ -4,11 +4,11 @@
 > `deploy/server/konfiguration.lokal.env` (nicht im Repository), `-Server <ziel>` überschreibt es für einen Lauf; der Lauf lädt das Kit
 > einmal hoch, prüft auf dem Server umfassend vor (ändert nichts), zeigt den Plan und setzt ihn nach „ja“ um – Einrichten und
 > Datenbank-Container nur, wenn sie fehlen. Trockenlauf: `-NurPruefen`; Tests nur noch mit `-Tests`. Alle Optionen:
-> [`extern/webkern/deploy/server/README.md`](../extern/webkern/deploy/server/README.md) bzw. `Get-Help .\extern\webkern\deploy\server\deploy.ps1 -Detailed`.
+> [`extern/coreperfect/deploy/server/README.md`](../extern/coreperfect/deploy/server/README.md) bzw. `Get-Help .\extern\coreperfect\deploy\server\deploy.ps1 -Detailed`.
 
 Ziel: **https://liebler.iui.hs-osnabrueck.de/profomat/** auf demselben Server wie VhsPerfekt, FraktionPerfekt und Podium. Ausgerollt
-wird mit dem **gemeinsamen Deploy-Kit** aus webkern (Submodul `extern/webkern`, Beschreibung:
-[`extern/webkern/deploy/server/README.md`](../extern/webkern/deploy/server/README.md)); ProfOMat-eigen sind nur `konfiguration.env`, `umgebung.kit`,
+wird mit dem **gemeinsamen Deploy-Kit** aus coreperfect (Submodul `extern/coreperfect`, Beschreibung:
+[`extern/coreperfect/deploy/server/README.md`](../extern/coreperfect/deploy/server/README.md)); ProfOMat-eigen sind nur `konfiguration.env`, `umgebung.kit`,
 `umgebung.beispiel` und `nginx/locations.conf`. Drei Betriebsarten (framework-abhängig mit der gemeinsamen ASP.NET-Core-Runtime 11,
 self-contained, Docker), Datenbank PostgreSQL 17 im eigenen Container, nginx davor (TLS, ohne Passwort – die App meldet selbst an).
 
@@ -93,11 +93,11 @@ persönliche Links der Studierenden sind ohne Anmeldung erreichbar. Auf dem Serv
 .\deploy\server\deploy.ps1 -Neustart         # nach Änderungen an /etc/profomat/profomat.env
 ```
 
-Ablauf, Prüfungen, Konfigurationsabgleich, Rückweg und Betriebsarten beschreibt [`extern/webkern/deploy/server/README.md`](../extern/webkern/deploy/server/README.md).
+Ablauf, Prüfungen, Konfigurationsabgleich, Rückweg und Betriebsarten beschreibt [`extern/coreperfect/deploy/server/README.md`](../extern/coreperfect/deploy/server/README.md).
 Neue EF-Migrationen spielt die Anwendung beim Start ein; der Prüflauf zeigt sie vorher als „Migrierbar“, die Sicherung davor setzt
 ein Rückweg wieder ein. Eine Datenbank mit Migrationen, die das Paket nicht kennt (ältere Version), bricht vor jeder Änderung ab.
 
-**Getestet:** `extern/webkern/deploy/test/simulation.sh` spielt das Kit in einem Wegwerf-Container mit echtem PostgreSQL durch (56 Prüfungen:
+**Getestet:** `extern/coreperfect/deploy/test/simulation.sh` spielt das Kit in einem Wegwerf-Container mit echtem PostgreSQL durch (56 Prüfungen:
 Einrichtung, Datenbank, SQLite-Übernahme mit Probe, Absturz, Hänger, Migration, Rückweg mit Datenbank, fremder Stand, `-DbNeu`,
 Konflikte in Unit, nginx und Port, verbotene Schalter, Prüfsumme, Sicherung mit Rücksicherungsprobe). Der Docker-Modus ist noch nicht
 auf einem echten Server gelaufen.
